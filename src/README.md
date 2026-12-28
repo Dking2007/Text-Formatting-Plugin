@@ -1,4 +1,4 @@
-# Add-in ND30, bản v0.5 chạy thử
+# Add-in ND30, bản v0.5.1 chạy thử
 
 **Chưa được mở bằng Word thật.** File `.dotm` được đóng gói bằng Python theo đặc tả công khai của Microsoft, nên lần đầu hãy thử với một văn bản nháp.
 
@@ -6,11 +6,22 @@
 
 Cần Word trên Windows.
 
-1. Tải `ND30.zip` ở mục [Releases](https://github.com/Dking2007/Text-Formatting-Plugin/releases) và giải nén.
-2. Đóng Word.
-3. Nhấn `Windows + R`, dán `%APPDATA%\Microsoft\Word\Startup` rồi Enter. Nếu báo không có, tạo thư mục `Startup` trong `%APPDATA%\Microsoft\Word`.
-4. Chép cả `ND30.dotm` và thư mục `ND30-khung` vào đó.
-5. Mở Word. Tab **Thể thức** nằm sau tab Xem lại.
+1. Tải `ND30.zip` ở mục [Releases](https://github.com/Dking2007/Text-Formatting-Plugin/releases). Bấm chuột phải vào file, chọn **Giải nén tất cả**.
+2. Đóng hết cửa sổ Word.
+3. Mở thư mục vừa giải nén, chạy `Cai-dat-ND30.cmd`. Đây là file chữ, mở bằng Notepad xem được nó làm gì. Nó chỉ chép file và đọc vài thông tin về Word, không sửa cài đặt nào.
+4. Mở Microsoft Word. Tab **Thể thức** nằm sau tab Xem lại.
+
+Nếu máy không cho chạy file `.cmd` thì cài tay: nhấn `Windows + R`, dán `%APPDATA%\Microsoft\Word\Startup` rồi Enter, chép `ND30.dotm` và thư mục `ND30-khung` vào đó.
+
+### Không thấy tab Thể thức
+
+1. **Đang mở bằng chương trình nào?** ND30 chỉ chạy trong Microsoft Word trên Windows. Biểu tượng hay tên cửa sổ là WPS Office thì tab không hiện.
+2. **Word đã nạp ND30 chưa?** Vào Tệp, Tùy chọn, Phần bổ trợ (File, Options, Add-ins), tìm `ND30.dotm`.
+   - Có trong danh sách đang hoạt động: vào Tùy chọn, Tùy chỉnh Ribbon, xem **Thể thức** có bị bỏ dấu chọn không.
+   - Có trong danh sách bị tắt (Disabled): ở ô Quản lý chọn mục Disabled Items, bấm Đi, chọn ND30 rồi bấm Bật.
+   - Không có: chạy lại `Cai-dat-ND30.cmd` và đọc các dòng có dấu `[!]`.
+3. **Xem Word có báo lỗi gì:** Tùy chọn, Nâng cao, mục Chung, đánh dấu "Hiển thị lỗi giao diện người dùng của bổ trợ" (Show add-in user interface errors), rồi mở lại Word.
+4. Vẫn không được thì mở Issue, kèm ảnh cửa sổ cài, ảnh trang Phần bổ trợ và phiên bản Word.
 
 Gỡ: đóng Word rồi xóa hai thứ vừa chép.
 

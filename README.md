@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/github/license/Dking2007/Text-Formatting-Plugin?label=gi%E1%BA%A5y%20ph%C3%A9p"></a>
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Phiên bản 0.5 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.5%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
+  <a href="CHANGELOG.md"><img alt="Phiên bản 0.5.1 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.5.1%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
   <img alt="Word trên Windows" src="https://img.shields.io/badge/Word-Windows-1D4B8F">
 </p>
 
@@ -126,9 +126,9 @@ ND30 không dùng AI và không gửi gì ra ngoài. Mỗi kết luận đều t
 
 Cần Word trên Windows.
 
-1. Tải `ND30.zip` ở mục [Releases](https://github.com/Dking2007/Text-Formatting-Plugin/releases), giải nén và đóng Word.
-2. Nhấn `Windows + R`, dán `%APPDATA%\Microsoft\Word\Startup` rồi Enter.
-3. Chép `ND30.dotm` và thư mục `ND30-khung` vào đó, mở lại Word. Tab **Thể thức** nằm sau tab Xem lại.
+1. Tải `ND30.zip` ở mục [Releases](https://github.com/Dking2007/Text-Formatting-Plugin/releases) rồi giải nén hết ra một thư mục.
+2. Đóng Word, chạy `Cai-dat-ND30.cmd` trong thư mục đó và đọc các dòng nó báo.
+3. Mở Microsoft Word. Tab **Thể thức** nằm sau tab Xem lại. [Không thấy tab?](src/README.md#không-thấy-tab-thể-thức)
 
 Cách gỡ và việc nên thử lần đầu: [hướng dẫn cài và dùng](src/README.md). Không cần tắt phần mềm diệt virus hay hạ mức bảo mật của Word.
 
@@ -165,6 +165,7 @@ python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 | Soát chính tả: mã VBA cho kết quả giống bản Python trên hơn 1.200 dòng, có 4.000 chữ bị làm hỏng ngẫu nhiên | Đạt |
 | Chuyển phông cũ: 252 dòng ở cả hai mã, và một văn bản có chữ đậm xen kẽ trên mô hình Word giả lập | Đạt |
 | Báo oan trên tài liệu của dự án này, khoảng 13.000 chữ | 0, sau khi đã bỏ các cụm từng báo oan |
+| Bộ cài: 5 tình huống trong môi trường giả | Đạt |
 | Mở bằng Word, hộp thoại, Ctrl+Z | **Chưa thử** |
 
 ## Giới hạn

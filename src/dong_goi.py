@@ -229,6 +229,8 @@ def main():
         def ghi(ten, b):
             z.writestr(zipfile.ZipInfo(ten, (2026, 1, 1, 0, 0, 0)), b, zipfile.ZIP_DEFLATED)
         ghi("ND30.dotm", dotm())
+        cai = (GOC / "src/Cai-dat-ND30.cmd").read_text(encoding="ascii")      # cmd cần ASCII và xuống dòng CRLF
+        ghi("Cai-dat-ND30.cmd", cai.replace("\n", "\r\n").encode("ascii"))
         ghi("ND30-khung/rieng/DOC-TRUOC.txt", "Chép khung .dotx riêng của đơn vị vào đây, tên file không dấu, "
             "ví dụ giay-moi-hop.dotx. Mở lại cửa sổ Tạo văn bản là thấy.\r\n".encode("utf-8-sig"))
         khung = sorted((GOC / "khung").glob("*/*.dotx"))

@@ -1,5 +1,12 @@
 # Lịch sử thay đổi
 
+## 0.5.1, thử nghiệm, 29/12/2026
+
+- Có người báo cài xong **không thấy tab Thể thức**. Đã soi lại file add-in và chưa thấy lỗi giải thích được việc này, nên **nguyên nhân chưa được xác nhận**. Bản này xử lý khâu cài.
+- Thêm `Cai-dat-ND30.cmd`: tự chép vào đúng thư mục Startup của Word, và báo khi chưa giải nén, Word còn chạy, máy không có Microsoft Word, Word dùng thư mục Startup riêng hoặc Word đang tắt một add-in.
+- Hướng dẫn có thêm mục "Không thấy tab Thể thức".
+- `ND30.dotm` và các khung không đổi so với 0.5.
+
 ## 0.5, thử nghiệm, 29/12/2026
 
 - **Chuyển phông cũ:** đổi TCVN3 và VNI sang Unicode, giữ đậm, nghiêng, cỡ chữ. Làm cả đầu trang, chân trang và bảng.
