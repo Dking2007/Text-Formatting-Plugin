@@ -1,0 +1,37 @@
+name: Phát hành
+# Đẩy thẻ v0.5 thì tạo Release từ mục "## 0.5" trong CHANGELOG.md. Bản 0.x được đánh dấu là thử nghiệm.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  phat-hanh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install python-docx==1.2.0
+      - run: python khung/kiem_tra.py
+      - run: python src/thu.py
+      - name: Tạo Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          so="${GITHUB_REF_NAME#v}"
+          awk -v d="## $so," 'index($0, "## ") == 1 { trong = (index($0, d) == 1); next } trong' CHANGELOG.md > muc.md
+          grep -q '[^[:space:]]' muc.md || { echo "CHANGELOG.md chưa có mục $so"; exit 1; }
+          thu=()
+          {
+            if [[ "$so" == 0.* ]]; then
+              printf '> **Bản thử nghiệm, chưa được mở bằng Word thật.** Hãy thử trên bản sao của văn bản.\n\n'
+            fi
+            printf '## Có gì mới\n'
+            cat muc.md
+            printf '\n## Cài\n\nCần Word trên Windows. Tải `ND30.zip` ở dưới, rồi làm theo [hướng dẫn](https://github.com/%s/blob/%s/src/README.md).\n' "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
+            printf '\nSHA-256 của `ND30.zip`: `%s`\n' "$(sha256sum phat-hanh/ND30.zip | cut -d' ' -f1)"
+          } > ghi-chu.md
+          if [[ "$so" == 0.* ]]; then thu=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" phat-hanh/ND30.zip --verify-tag --title "ND30 $so" --notes-file ghi-chu.md "${thu[@]}"

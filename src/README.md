@@ -6,7 +6,7 @@
 
 Cần Word trên Windows.
 
-1. Tải [ND30.zip](../phat-hanh/ND30.zip) và giải nén.
+1. Tải `ND30.zip` ở mục [Releases](https://github.com/Dking2007/Text-Formatting-Plugin/releases) và giải nén.
 2. Đóng Word.
 3. Nhấn `Windows + R`, dán `%APPDATA%\Microsoft\Word\Startup` rồi Enter. Nếu báo không có, tạo thư mục `Startup` trong `%APPDATA%\Microsoft\Word`.
 4. Chép cả `ND30.dotm` và thư mục `ND30-khung` vào đó.
@@ -55,3 +55,12 @@ python src/dong_goi.py
 Thêm cụm hay viết nhầm: sửa `NHAM` trong `src/chinh_ta.py`, chạy `thu.py` rồi đóng gói lại.
 
 Sửa số trong `khung/tao_khung.py` hoặc `khung/kiem_tra.py` rồi đóng gói lại, add-in tự lấy số mới. Thêm khung vào bộ chung cũng vậy: khai báo trong `tao_khung.py`, không chỉ chép file vào thư mục.
+
+## Phát hành
+
+Ghi mục mới trong `CHANGELOG.md`, đóng gói, commit và đẩy lên. Rồi gắn thẻ, GitHub tự tạo Release:
+
+```
+git tag v0.5
+git push origin v0.5
+```

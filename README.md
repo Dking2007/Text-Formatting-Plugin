@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="phat-hanh/ND30.zip"><b>Tải về</b></a> ·
+  <a href="https://github.com/Dking2007/Text-Formatting-Plugin/releases"><b>Tải về</b></a> ·
   <a href="src/README.md"><b>Cài và dùng</b></a> ·
   <a href="#tài-liệu"><b>Tài liệu</b></a> ·
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/issues"><b>Báo lỗi</b></a>
@@ -126,7 +126,7 @@ ND30 không dùng AI và không gửi gì ra ngoài. Mỗi kết luận đều t
 
 Cần Word trên Windows.
 
-1. Tải [ND30.zip](phat-hanh/ND30.zip), giải nén và đóng Word.
+1. Tải `ND30.zip` ở mục [Releases](https://github.com/Dking2007/Text-Formatting-Plugin/releases), giải nén và đóng Word.
 2. Nhấn `Windows + R`, dán `%APPDATA%\Microsoft\Word\Startup` rồi Enter.
 3. Chép `ND30.dotm` và thư mục `ND30-khung` vào đó, mở lại Word. Tab **Thể thức** nằm sau tab Xem lại.
 
