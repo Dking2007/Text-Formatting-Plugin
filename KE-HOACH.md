@@ -7,24 +7,31 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - Add-in `.dotm` viết bằng VBA, gắn vào Word trên Windows.
 - Offline, không dùng AI.
 - Dùng khung có ô điền sẵn để tool biết chắc từng thành phần, không phải đoán.
-- Làm **công văn** trước, sau đó đến quyết định và báo cáo.
+- **Hoàn thiện bộ quy tắc trước**, duyệt xong mới dựng khung.
+- Dựng **công văn** đầu tiên, các loại khác theo thứ tự trong [quy tắc từng loại](QUY-TAC-TUNG-LOAI.md).
 
 ## Tổng quan
 
 | Giai đoạn | Kết quả | Phiên bản |
 |---|---|---|
-| 1. Chốt quy tắc | Bảng quy tắc được duyệt | - |
+| 1. Thu thập và chốt quy tắc | Bộ quy tắc đủ các loại văn bản, được duyệt | - |
 | 2. Khung công văn | File mẫu mở lên điền được ngay | v0.1 |
 | 3. Add-in | Tab riêng trong Word, có nút Tạo công văn và Chuẩn hóa | v0.2 |
 | 4. Xử lý file cũ | Các nút gắn loại, dọn văn bản copy từ PDF | v0.3 |
 | 5. Thử thật và chia sẻ | Bản ổn định kèm hướng dẫn cài | v1.0 |
-| 6. Thêm mẫu | Quyết định, báo cáo | v1.1 trở đi |
+| 6. Thêm khung | Các loại hành chính còn lại, sau đó đến văn bản Đảng | v1.1 trở đi |
 
-## Giai đoạn 1: Chốt quy tắc
+## Giai đoạn 1: Thu thập và chốt quy tắc
 
-- [x] Đọc Phụ lục I, lập [bảng quy tắc](QUY-TAC.md)
-- [ ] Người dùng duyệt các giá trị mặc định
-- [ ] Người dùng gửi 1-2 công văn mẫu đã xóa thông tin nhạy cảm (nếu có)
+- [x] Tìm và đọc văn bản gốc, ghi [nguồn và hiệu lực](NGUON.md)
+- [x] Lập [quy tắc chung](QUY-TAC.md) và quy tắc viết hoa
+- [x] Lập [quy tắc riêng cho 29 loại văn bản hành chính](QUY-TAC-TUNG-LOAI.md), gom thành 8 khung
+- [x] Lập [quy tắc văn bản của Đảng](QUY-TAC-DANG.md)
+- [ ] Bổ sung quy định riêng của đơn vị, ngành hoặc trường (nếu có)
+- [ ] Bổ sung mẫu hợp đồng, bản ghi nhớ, bản thỏa thuận, thư công (nếu cần dùng)
+- [ ] Người dùng duyệt các giá trị "Mặc định" và "Tự chọn"
+
+**Xong khi:** người dùng duyệt bộ quy tắc. Chưa duyệt thì chưa sang giai đoạn 2.
 
 ## Giai đoạn 2: Khung công văn (v0.1)
 
@@ -63,10 +70,13 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - [ ] Thử trên một máy khác
 - [ ] Viết hướng dẫn cài, gồm cả bước bỏ chặn file tải từ mạng
 
-## Giai đoạn 6: Thêm mẫu
+## Giai đoạn 6: Thêm khung
 
-- [ ] Quyết định (có căn cứ và Điều)
-- [ ] Báo cáo (có tên loại và mục 1, 2, 3)
+- [ ] Khung C: 17 loại có tên loại (báo cáo, kế hoạch, thông báo, tờ trình...)
+- [ ] Khung B và D: quyết định, nghị quyết, văn bản ban hành kèm theo
+- [ ] Khung G, F, E: biên bản, giấy mời, giấy giới thiệu, giấy nghỉ phép, công điện
+- [ ] Khung Đ1-Đ4: văn bản của Đảng
+- [ ] Khung H: khi có mẫu thật
 
 ## Cách cập nhật
 

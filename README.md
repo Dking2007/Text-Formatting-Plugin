@@ -2,7 +2,10 @@
 
 Add-in cho Word trên Windows, giúp tạo khung văn bản hành chính và chuẩn hóa định dạng theo Phụ lục I Nghị định 30/2020/NĐ-CP. Chạy offline, không dùng AI.
 
-**Trạng thái:** đang lên kế hoạch, chưa có bản dùng được.
+**Trạng thái:** đang chốt bộ quy tắc, chưa có bản dùng được.
 
 - [Kế hoạch từng bước](KE-HOACH.md)
-- [Bảng quy tắc định dạng](QUY-TAC.md)
+- [Quy tắc chung](QUY-TAC.md)
+- [Quy tắc 29 loại văn bản hành chính](QUY-TAC-TUNG-LOAI.md)
+- [Quy tắc văn bản của Đảng](QUY-TAC-DANG.md)
+- [Nguồn và chỗ còn thiếu](NGUON.md)
