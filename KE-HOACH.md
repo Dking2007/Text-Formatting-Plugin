@@ -58,6 +58,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 
 ## Giai đoạn 3: Add-in (v0.2)
 
+- [x] Thiết kế giao diện và bản mẫu ([giao-dien](giao-dien/README.md)), chờ duyệt
 - [ ] Tab riêng trên thanh công cụ
 - [ ] Nút **Tạo công văn**: mở khung mới
 - [ ] Nút **Kiểm tra**: chỉ liệt kê lỗi, không sửa gì

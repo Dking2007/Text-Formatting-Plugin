@@ -2,11 +2,12 @@
 
 Add-in cho Word trên Windows, giúp tạo khung văn bản hành chính và chuẩn hóa định dạng theo Phụ lục I Nghị định 30/2020/NĐ-CP. Chạy offline, không dùng AI. Mã nguồn mở, miễn phí cho mọi người.
 
-**Trạng thái:** đã có [64 khung văn bản](khung/README.md) để dùng thử, chưa kiểm tra trên Word. Chưa có add-in.
+**Trạng thái:** đã có [64 khung văn bản](khung/README.md) để dùng thử, chưa kiểm tra trên Word. Chưa có add-in, mới có [bản mẫu giao diện](giao-dien/README.md).
 
 - [Khung văn bản và cách dùng](khung/README.md)
 - [Kế hoạch từng bước](KE-HOACH.md)
 - [Thiết kế tool](THIET-KE.md)
+- [Thiết kế giao diện và bản mẫu](giao-dien/README.md)
 - [Quy tắc chung](QUY-TAC.md)
 - [Quy tắc 29 loại văn bản hành chính](QUY-TAC-TUNG-LOAI.md)
 - [Quy tắc văn bản của Đảng](QUY-TAC-DANG.md)

@@ -48,6 +48,7 @@ src/KiemTra.bas         đọc và liệt kê lỗi
 src/ChuanHoa.bas        sửa lỗi, so chữ, hoàn tác
 src/Ribbon.bas          nối các nút với lệnh
 src/ribbon.xml          tab và nút trên Word
+giao-dien/              thiết kế giao diện và bản mẫu bấm thử
 thu-nghiem/             công văn giả theo 24 ca
 ```
 
