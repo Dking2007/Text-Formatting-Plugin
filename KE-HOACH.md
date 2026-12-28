@@ -31,7 +31,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - [x] [Khảo sát các công cụ đang có](KHAO-SAT.md), chọn điểm nên học
 - [x] [Nghiên cứu các kênh video](NGHIEN-CUU-VIDEO.md), lập 24 ca kiểm thử
 - [x] Đọc mã các dự án mở, viết [bản thiết kế](THIET-KE.md)
-- [ ] Chọn giấy phép cho repo
+- [x] Chọn giấy phép cho repo: [MIT](LICENSE)
 - [ ] Tạo công văn giả cài sẵn lỗi theo 24 ca, thử trên vài công cụ có sẵn
 - [ ] Bổ sung quy định riêng của đơn vị, ngành hoặc trường (nếu có)
 - [ ] Bổ sung mẫu hợp đồng, bản ghi nhớ, bản thỏa thuận, thư công (nếu cần dùng)

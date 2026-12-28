@@ -72,4 +72,4 @@ WPS, Word trên Mac, Word trên web, soát chính tả, đọc PDF. Có người
 
 ## 7. Giấy phép
 
-Mã sẽ tự viết, không chép từ dự án nào. Dự án không ghi giấy phép chỉ dùng để tham khảo ý tưởng. Nếu sau này lấy một đoạn từ dự án MIT thì phải giữ ghi chú bản quyền của họ. Repo này **chưa chọn giấy phép**, nên người khác chưa có quyền rõ ràng để dùng lại mã.
+Mã sẽ tự viết, không chép từ dự án nào. Dự án không ghi giấy phép chỉ dùng để tham khảo ý tưởng. Nếu sau này lấy một đoạn từ dự án MIT thì phải giữ ghi chú bản quyền của họ. Repo này dùng [giấy phép MIT](LICENSE).

@@ -12,3 +12,7 @@ Add-in cho Word trên Windows, giúp tạo khung văn bản hành chính và chu
 - [Nguồn và chỗ còn thiếu](NGUON.md)
 - [Khảo sát các công cụ đang có](KHAO-SAT.md)
 - [Nghiên cứu các kênh video và 24 ca kiểm thử](NGHIEN-CUU-VIDEO.md)
+
+## Giấy phép
+
+[MIT](LICENSE): được dùng, sửa và chia sẻ tự do, miễn là giữ ghi chú bản quyền.
