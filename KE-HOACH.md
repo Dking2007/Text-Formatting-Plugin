@@ -1,0 +1,76 @@
+# Kế hoạch từng bước
+
+Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết thúc bằng một phiên bản trên GitHub.
+
+## Đã chốt
+
+- Add-in `.dotm` viết bằng VBA, gắn vào Word trên Windows.
+- Offline, không dùng AI.
+- Dùng khung có ô điền sẵn để tool biết chắc từng thành phần, không phải đoán.
+- Làm **công văn** trước, sau đó đến quyết định và báo cáo.
+
+## Tổng quan
+
+| Giai đoạn | Kết quả | Phiên bản |
+|---|---|---|
+| 1. Chốt quy tắc | Bảng quy tắc được duyệt | - |
+| 2. Khung công văn | File mẫu mở lên điền được ngay | v0.1 |
+| 3. Add-in | Tab riêng trong Word, có nút Tạo công văn và Chuẩn hóa | v0.2 |
+| 4. Xử lý file cũ | Các nút gắn loại, dọn văn bản copy từ PDF | v0.3 |
+| 5. Thử thật và chia sẻ | Bản ổn định kèm hướng dẫn cài | v1.0 |
+| 6. Thêm mẫu | Quyết định, báo cáo | v1.1 trở đi |
+
+## Giai đoạn 1: Chốt quy tắc
+
+- [x] Đọc Phụ lục I, lập [bảng quy tắc](QUY-TAC.md)
+- [ ] Người dùng duyệt các giá trị mặc định
+- [ ] Người dùng gửi 1-2 công văn mẫu đã xóa thông tin nhạy cảm (nếu có)
+
+## Giai đoạn 2: Khung công văn (v0.1)
+
+- [ ] Đặt khổ giấy, lề, số trang
+- [ ] Tạo style riêng cho từng thành phần
+- [ ] Đầu trang: bảng ẩn viền hai cột (cơ quan, số/ký hiệu, "V/v" | Quốc hiệu, Tiêu ngữ, địa danh, ngày tháng)
+- [ ] Phần "Kính gửi" và phần nội dung
+- [ ] Cuối trang: bảng ẩn viền hai cột (Nơi nhận | chức vụ, họ tên người ký)
+- [ ] Gắn nhãn từng ô điền để add-in tìm được
+
+**Xong khi:** mở bằng Word, điền thử một công văn dài hơn một trang, in ra PDF và mọi mục đều khớp bảng quy tắc.
+
+## Giai đoạn 3: Add-in (v0.2)
+
+- [ ] Tab riêng trên thanh công cụ
+- [ ] Nút **Tạo công văn**: mở khung mới
+- [ ] Nút **Chuẩn hóa**: áp lại style theo nhãn ô, chỉnh lề và số trang
+- [ ] Gộp mỗi lần chuẩn hóa thành một bước Ctrl+Z
+- [ ] Đóng gói `.dotm`, cài vào thư mục Startup của Word
+
+**Xong khi:** làm lệch định dạng một công văn rồi bấm Chuẩn hóa thì về đúng, chữ không đổi, Ctrl+Z hoàn tác được.
+
+## Giai đoạn 4: Xử lý file cũ (v0.3)
+
+- [ ] Nút gắn loại: Chương, Mục, Điều, Khoản, Điểm, Nội dung, Nơi nhận
+- [ ] Tự gắn các dòng có dấu hiệu rõ ("Điều 1.", "1.", "a)")
+- [ ] Nút **Dọn văn bản**: khoảng trắng thừa, dòng trống thừa, dòng bị ngắt
+- [ ] Tô vàng chỗ không chắc, không tự sửa
+
+**Xong khi:** thử trên bản sao của file cũ, ngoài phần dọn dẹp thì không mất hay đổi chữ nào.
+
+## Giai đoạn 5: Thử thật và chia sẻ (v1.0)
+
+- [ ] Dùng trên bản sao của 5-10 file thật, ghi lỗi vào Issues
+- [ ] Kiểm tra file có bảng, ảnh, chân trang
+- [ ] Thử trên một máy khác
+- [ ] Viết hướng dẫn cài, gồm cả bước bỏ chặn file tải từ mạng
+
+## Giai đoạn 6: Thêm mẫu
+
+- [ ] Quyết định (có căn cứ và Điều)
+- [ ] Báo cáo (có tên loại và mục 1, 2, 3)
+
+## Cách cập nhật
+
+1. Lỗi và ý tưởng mới ghi vào Issues trên GitHub.
+2. Mã VBA lưu dạng chữ (`.bas`) để xem được từng lần sửa đã đổi gì.
+3. File `.dotm` hoàn chỉnh đăng ở mục Releases theo số phiên bản.
+4. Không đưa công văn thật hay dữ liệu nhạy cảm lên repo, kể cả repo riêng tư.
