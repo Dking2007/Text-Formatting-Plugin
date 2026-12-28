@@ -9,7 +9,8 @@ Tên cơ quan, người và số liệu đều bịa. Tạo lại bằng `python
 | [cong-van-dung-L24.docx](cong-van-dung-L24.docx) | Đúng nhưng khác giá trị mặc định | Không có lỗi định dạng, Chuẩn hóa không đổi gì |
 | [bao-cao-dang-loi.docx](bao-cao-dang-loi.docx) | Lề phải, giãn dòng, kết thúc `./.` | 2 lỗi định dạng, 1 việc cần xem |
 | [dau-cach-L23.docx](dau-cach-L23.docx) | L23, hai cột căn bằng dấu cách | 5 đoạn báo chưa rõ loại, không đoán bừa |
+| [chinh-ta-loi.docx](chinh-ta-loi.docx) | Lỗi chính tả, và một câu đúng dễ bị báo oan | Bấm Soát chính tả: 10 chữ nghi sai, 11 chỗ ("xử dụng" 2 chỗ). Câu cuối không bị báo |
 
-Ngày 29/12/2026 đã chạy mã nhận diện, kiểm tra, dọn và chuẩn hóa trên năm văn bản này bằng LibreOffice với mô hình Word giả lập, kết quả đúng như bảng. Mô hình giả lập không có phần vẽ trang nên **chưa kiểm được** số trang (L18), bảng sang trang và tìm chữ "điều 5" viết thường. Chưa chạy trên Word.
+Ngày 29/12/2026 đã chạy mã nhận diện, kiểm tra, dọn và chuẩn hóa trên năm văn bản đầu bằng LibreOffice với mô hình Word giả lập, kết quả đúng như bảng. Mô hình giả lập không có phần vẽ trang nên **chưa kiểm được** số trang (L18), bảng sang trang và tìm chữ "điều 5" viết thường. Chưa chạy trên Word.
 
 **Chưa có trong các file này:** L04, L06, L07. Riêng L07 (độ dài đường kẻ) tool chưa kiểm ở file cũ.

@@ -1,6 +1,7 @@
 """Tự kiểm bộ đóng gói: python src/thu.py"""
 import re
 
+import chinh_ta as ct
 import dong_goi as d
 import vba_bin as v
 
@@ -29,4 +30,18 @@ for sai in ('Private Const A = "Sở"', 'x = "Sở ~"'):
         continue
     raise AssertionError(sai)
 assert d.dotm()[:2] == b"PK"
+
+# Soát chính tả
+sai = {"nghành": "ngành", "đựơc": "được", "tòan": "toàn", "qúy": "quý", "trưòng": "trường", "kũng": "cũng", "viêc": "việc", "sát nhập": "sáp nhập",
+       "của của": "của", "nay , mai": "nay,", "Nội,ngày": "Nội, ngày", "Hòan Kiếm": "hoàn"}
+for a, b in sai.items():
+    assert [x[1] for x in ct.kiem(a)] == [b], (a, ct.kiem(a))
+for x in ("hòa hoà thủy thuỷ khuỷu giếng gìn quốc uỷ ngoằn ngoèo khuya xoong gì yêu huỳnh", "khả năng xuất khẩu, hồ sơ xuất cảnh, giám sát nhập khẩu",
+          "lịch sử lý luận", "Bắc Kạn, Đắk Lắk", "điểm đ) khoản 1; UBND, HĐND", "số 05/BC-SVH, a@b.vn, 1.250,5", "tiếp xúc tích cực", "Mát-xcơ-va", "BCHTƯ"):
+    assert not ct.kiem(x), (x, ct.kiem(x))
+for b in ct.NHAM.values():
+    assert all(map(ct.hop_le, b.split())), b
+for f in (d.GOC / "docs").glob("*.md"):      # văn bản đã soát tay thì không được báo
+    for dong in f.read_text(encoding="utf-8").splitlines():
+        assert not ct.kiem(dong), (f.name, ct.kiem(dong))
 print("Đạt")

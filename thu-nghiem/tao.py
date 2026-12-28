@@ -57,6 +57,16 @@ def so_trang(noi):
         r.append(e)
 
 
+def chinh_ta():
+    d = van_ban((210, 297), (20, 20, 30, 15))
+    for chu in ("Các nghành, địa phương đựơc giao xử dụng kinh phí phải báo cáo trứơc ngày 15 hàng tháng.",
+                "Trưòng hợp chậm chễ , đơn vị phải giãi trình bằng văn bản với với Sở.",
+                "Không xử dụng kinh phí sai mục đích,đúng quy định.",
+                "Câu này đúng: giám sát nhập khẩu, hồ sơ xuất cảnh, Bắc Kạn, Đắk Lắk, UBND, HĐND, Mát-xcơ-va, thủy lợi, thuỷ lợi."):
+        doan(d, chu, thut=10, sau=6)
+    return d
+
+
 def cong_van_loi():
     d = van_ban((215.9, 279.4), (25.4, 25.4, 25.4, 25.4))                         # L01, L02
     a = dict(phong="Arial")
@@ -152,7 +162,7 @@ def dau_cach():
 
 
 VAN_BAN = {"cong-van-loi": cong_van_loi, "quyet-dinh-loi": quyet_dinh_loi, "cong-van-dung-L24": cong_van_dung, "bao-cao-dang-loi": dang_loi,
-           "dau-cach-L23": dau_cach}
+           "dau-cach-L23": dau_cach, "chinh-ta-loi": chinh_ta}
 
 if __name__ == "__main__":
     for ten, ham in VAN_BAN.items():

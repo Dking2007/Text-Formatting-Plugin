@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/github/license/Dking2007/Text-Formatting-Plugin?label=gi%E1%BA%A5y%20ph%C3%A9p"></a>
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Phiên bản 0.3 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.3%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
+  <a href="CHANGELOG.md"><img alt="Phiên bản 0.4 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.4%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
   <img alt="Word trên Windows" src="https://img.shields.io/badge/Word-Windows-1D4B8F">
 </p>
 
@@ -61,8 +61,9 @@
 | | Gắn loại | Tự chọn loại cho đoạn mà tool không chắc |
 | | Dọn khoảng trắng | Xóa dấu cách thụt dòng, dấu cách đôi, dòng trống thừa |
 | | Nối dòng bị ngắt | Ghép các dòng chép từ PDF thành một đoạn |
-| **2. Soát thể thức** | Kiểm tra | Khổ giấy, lề, phông, cỡ, căn lề, giãn dòng và lỗi trong lời văn. Chỉ đọc, không sửa |
+| **2. Soát văn bản** | Kiểm tra | Khổ giấy, lề, phông, cỡ, căn lề, giãn dòng và lỗi trong lời văn. Chỉ đọc, không sửa |
 | | Chuẩn hóa | Sửa lỗi định dạng, giữ nguyên chữ. Một lần Ctrl+Z là hoàn tác |
+| | Soát chính tả | Chữ sai luật tiếng Việt, cụm hay nhầm, chữ lặp, dấu cách quanh dấu câu. Bạn duyệt từng chữ |
 | **Tiện ích** | Đọc số ra chữ | `1.250.000 đồng` thêm `(Bằng chữ: Một triệu hai trăm năm mươi nghìn đồng)` |
 | | Thông tin đơn vị | Hai bộ riêng cho hành chính và Đảng, chỉ lưu trên máy |
 
@@ -76,6 +77,7 @@ flowchart LR
     A[Văn bản mới] --> T[Tạo văn bản] --> S[Điền nội dung] --> K
     B[File cũ] --> N[Nhận diện] --> D[Dọn khoảng trắng] --> K[Kiểm tra]
     K -->|sai định dạng| C[Chuẩn hóa] --> K
+    K -->|hết lỗi định dạng| CT[Soát chính tả]
     K -->|cần xem lại| X[Người soạn tự sửa] --> K
 ```
 
@@ -122,8 +124,8 @@ không cần Word, mã nguồn là file chữ nên xem được từng thay đ�
 ```
 pip install python-docx
 python khung/kiem_tra.py       # 64 khung theo bộ quy tắc
-python src/thu.py              # bộ đóng gói
-python thu-nghiem/tao.py       # sinh 5 văn bản giả có sẵn lỗi
+python src/thu.py              # bộ đóng gói và luật chính tả
+python thu-nghiem/tao.py       # sinh 6 văn bản giả có sẵn lỗi
 ```
 
 | Đã kiểm ngày 29/12/2026 | Kết quả |
@@ -131,6 +133,8 @@ python thu-nghiem/tao.py       # sinh 5 văn bản giả có sẵn lỗi
 | 64 khung theo khoảng cho phép | Đạt |
 | Nạp và biên dịch mã VBA bằng LibreOffice | Đạt |
 | Nhận diện, dọn, kiểm tra, chuẩn hóa trên [5 văn bản giả](thu-nghiem/README.md), chạy với mô hình Word giả lập | Đạt |
+| Soát chính tả: mã VBA cho kết quả giống bản Python trên hơn 1.200 dòng, có 4.000 chữ bị làm hỏng ngẫu nhiên | Đạt |
+| Báo oan trên tài liệu của dự án này, khoảng 13.000 chữ | 0, sau khi đã bỏ các cụm từng báo oan |
 | Mở bằng Word, hộp thoại, Ctrl+Z | **Chưa thử** |
 
 ## Giới hạn
@@ -138,7 +142,8 @@ python thu-nghiem/tao.py       # sinh 5 văn bản giả có sẵn lỗi
 - Chưa được mở bằng Word thật. Chưa hỗ trợ WPS, Word trên Mac và Word trên web.
 - Không kiểm được thẩm quyền ký, căn cứ pháp lý và nội dung. Người soạn tự chịu trách nhiệm.
 - Đoạn đánh số tự động của Word chưa được nhận diện, vì đổi style sẽ làm mất số. Tool chỉ báo.
-- Phông cũ TCVN3, VNI chỉ được cảnh báo, chưa chuyển mã. Chưa soát chính tả.
+- Phông cũ TCVN3, VNI chỉ được cảnh báo, chưa chuyển mã.
+- Soát chính tả chỉ thấy chữ viết sai luật và các cụm có trong danh sách. Chữ đúng luật nhưng dùng sai nghĩa ("bàn bạc" thành "bàn bạt") thì không thấy. Chữ không dấu và phần lớn tên riêng được bỏ qua.
 - Chưa đo tốc độ trên văn bản dài.
 
 ## Tài liệu

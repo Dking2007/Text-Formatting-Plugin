@@ -52,7 +52,7 @@ End Sub
 Public Function CoMuc(ds As Collection, ByVal khoa As String) As Boolean
     Dim x As Boolean
     On Error Resume Next
-    x = IsObject(ds(khoa))
+    x = IsObject(ds.Item(khoa))
     CoMuc = (Err.Number = 0)
     Err.Clear
 End Function

@@ -78,7 +78,7 @@ thu-nghiem/             công văn giả theo 24 ca
 
 ## 6. Chưa làm
 
-WPS, Word trên Mac, Word trên web, soát chính tả, đọc PDF. Có người cần thì mở Issue.
+WPS, Word trên Mac, Word trên web, đọc PDF. Có người cần thì mở Issue.
 
 ## 7. Giấy phép
 

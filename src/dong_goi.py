@@ -13,12 +13,13 @@ from docx import Document
 
 GOC = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(GOC / "khung"))
+import chinh_ta  # noqa: E402
 import kiem_tra  # noqa: E402
 import tao_khung as tk  # noqa: E402
 import vba_bin  # noqa: E402
 
 MODULES = [("ThisDocument", "doc"), ("Chung", "bas"), ("DuLieu", "bas"), ("clsLoi", "cls"), ("clsNut", "cls"),
-           ("frmHop", "frm"), ("KiemTra", "bas"), ("ChuanHoa", "bas"), ("NhanDien", "bas"), ("DonDep", "bas"), ("TaoMoi", "bas"), ("GiaoDien", "bas"), ("Ribbon", "bas")]
+           ("frmHop", "frm"), ("KiemTra", "bas"), ("ChuanHoa", "bas"), ("NhanDien", "bas"), ("DonDep", "bas"), ("ChinhTa", "bas"), ("TaoMoi", "bas"), ("GiaoDien", "bas"), ("Ribbon", "bas")]
 HAY_DUNG = {"18-cong-van", "02a-quyet-dinh-truc-tiep", "16-to-trinh", "14-bao-cao", "10-ke-hoach", "07-thong-bao", "15-bien-ban"}
 CAN = {"both": 3, "center": 1, "left": 0}
 # style -> (tên hiện ra, ô trên tờ giấy)
@@ -132,6 +133,17 @@ def du_lieu():
     ten = sorted({khong_dau(x[1]) for x in [*tk.LOAI_HC, *tk.loai_dang()] if x[1] and "{" not in x[1]})
     dong += ["    End Select", "End Function", "", "Public Function TenCacLoai() As String",
              f'    TenCacLoai = ",{",".join(ten)},"', "End Function"]
+    dong += ["", "Public Function VanCho(ByVal dau As String) As String", "    Select Case dau"]
+    for d, v in chinh_ta.CHO.items():
+        if v is not chinh_ta.VAN:
+            dong.append(f'        Case "{d or 0}": VanCho = "{" ".join(filter(None, v))}"')
+    dong += [f'        Case Else: VanCho = "{" ".join(chinh_ta.VAN)}"', "    End Select", "End Function", "",
+             "Public Function CumNham() As String", "    Dim s As String", '    s = "|"']
+    nham = [f"{a}>{b}" for a, b in chinh_ta.NHAM.items()]
+    dong += [f'    s = s & "{"|".join(nham[i:i + 8])}|"' for i in range(0, len(nham), 8)]
+    dong += ["    CumNham = s", "End Function"]
+    for ten_ham, ds_tu in (("TuLap", chinh_ta.LAP), ("TenRieng", chinh_ta.TEN_RIENG), ("TiengSau", chinh_ta.SAU_DUNG)):
+        dong += ["", f"Public Function {ten_ham}() As String", f'    {ten_ham} = " {" ".join(ds_tu)} "', "End Function"]
     return "\n".join(dong)
 
 
@@ -173,7 +185,7 @@ def dotm():
     goc = io.BytesIO()
     d.save(goc)
     ra = io.BytesIO()
-    anh = ("tao", "nhan", "kiem", "chuan")
+    anh = ("tao", "nhan", "kiem", "chuan", "chinhta")
     qh = "http://schemas.openxmlformats.org/"
     with zipfile.ZipFile(goc) as z, zipfile.ZipFile(ra, "w", zipfile.ZIP_DEFLATED) as m:
         def ghi(ten, b):

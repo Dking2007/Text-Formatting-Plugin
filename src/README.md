@@ -1,4 +1,4 @@
-# Add-in ND30, bản v0.3 chạy thử
+# Add-in ND30, bản v0.4 chạy thử
 
 **Chưa được mở bằng Word thật.** File `.dotm` được đóng gói bằng Python theo đặc tả công khai của Microsoft, nên lần đầu hãy thử với một văn bản nháp.
 
@@ -26,6 +26,8 @@ Gỡ: đóng Word rồi xóa hai thứ vừa chép.
 - **Kiểm tra:** liệt kê chỗ sai (sửa được) và chỗ cần tự xem lại. Không sửa gì.
 - **Chuẩn hóa:** sửa mọi lỗi định dạng, giữ nguyên chữ. Ctrl+Z một lần là hoàn tác.
 
+- **Soát chính tả:** liệt kê chữ nghi sai, mỗi chữ kèm câu chứa nó. Bấm **Sửa chỗ này**, **Sửa cả … chỗ**, **Bỏ qua chữ này**, hoặc **Thêm vào từ điển** để không báo lại nữa. Không sửa gì khi bạn chưa bấm.
+
 Khung riêng của đơn vị: chép file `.dotx` vào `ND30-khung/rieng`, tên file không dấu. Muốn điền tự động thì ô trong khung phải có nhãn giống [khung có sẵn](../khung/README.md).
 
 ## Thử lần đầu
@@ -37,6 +39,8 @@ Khung riêng của đơn vị: chép file `.dotx` vào `ND30-khung/rieng`, tên 
 - [ ] Bấm Chuẩn hóa: định dạng về đúng, Ctrl+Z một lần thì trở lại như trước
 - [ ] Mở [công văn giả có lỗi](../thu-nghiem/README.md), bấm Nhận diện, so với bảng kết quả mong đợi
 
+- [ ] Mở [văn bản giả sai chính tả](../thu-nghiem/chinh-ta-loi.docx), bấm Soát chính tả: có danh sách, bấm từng dòng thì Word tới đúng chữ, sửa được và Ctrl+Z được
+
 ## Đóng gói lại
 
 ```
@@ -44,5 +48,7 @@ pip install python-docx
 python src/thu.py
 python src/dong_goi.py
 ```
+
+Thêm cụm hay viết nhầm: sửa `NHAM` trong `src/chinh_ta.py`, chạy `thu.py` rồi đóng gói lại.
 
 Sửa số trong `khung/tao_khung.py` hoặc `khung/kiem_tra.py` rồi đóng gói lại, add-in tự lấy số mới. Thêm khung vào bộ chung cũng vậy: khai báo trong `tao_khung.py`, không chỉ chép file vào thư mục.

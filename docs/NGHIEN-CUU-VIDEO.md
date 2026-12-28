@@ -94,7 +94,7 @@ L24 quan trọng nhất: tool sửa nhầm file đã đúng thì tệ hơn là k
 | Định dạng theo Nghị định 30 | Có, kèm danh sách lỗi và con số quy định |
 | Đọc số ra chữ | Có từ 0.3 |
 | Kiểm tra logic văn bản (trang không nói kiểm gì) | Có từ 0.3, liệt kê rõ từng luật |
-| Soát chính tả offline | Chưa, cần từ điển có giấy phép mở |
+| Soát chính tả offline | Có từ 0.4, theo luật âm tiết và danh sách cụm tự lập |
 | Trộn thư, gửi mail, mã QR, in và khóa PDF | Không làm: ngoài việc soát thể thức, trộn thư đã có sẵn trong Word |
 
 - **Học theo:** thư viện mẫu là một thư mục, thêm file vào là dùng được, không phải sửa mã.

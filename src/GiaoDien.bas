@@ -16,6 +16,13 @@ Private loi As Collection
 Private daSua As Collection
 Private chuSauSua As String
 Private thu As Long
+' Hộp Soát chính tả (mở cạnh văn bản)
+Private hopCt As frmHop
+Private vbCt As Document
+Private loiCt As Collection
+Private boQuaCt As String         ' các chữ bỏ qua trong lần soát này, dạng "|a|b|"
+Private thuCt As Long
+Private luuTd As Boolean
 
 Private Function MauNhan() As Long
     MauNhan = RGB(29, 75, 143)
@@ -32,6 +39,10 @@ Public Sub SuKien(f As frmHop, ByVal ten As String, ByVal viec As String)
         Case "tao": SuKienTao f, ten, viec
         Case "donvi": SuKienDonVi f, ten, viec
         Case "kiem": SuKienKiem f, ten, viec
+        Case "chinhta": SuKienCt f, ten, viec
+        Case "tudien"
+            If ten = "luu" Then luuTd = True
+            If ten = "luu" Or ten = "thoi" Or ten = "huy" Then f.Hide
         Case "bao": If ten = "dong" Or ten = "huy" Then f.Hide
     End Select
     Exit Sub
@@ -445,10 +456,10 @@ Private Function KhungCua(doc As Document) As String
     Next
 End Function
 
-Private Function ConMo() As Boolean
+Private Function ConMo(doc As Document) As Boolean
     Dim s As String
     On Error Resume Next
-    s = vb.Name
+    s = doc.Name
     ConMo = (Err.Number = 0 And s <> "")
 End Function
 
@@ -571,7 +582,7 @@ Private Sub SuKienKiem(f As frmHop, ByVal ten As String, ByVal viec As String)
         f.Hide
         Exit Sub
     End If
-    If Not ConMo() Then
+    If Not ConMo(vb) Then
         f.Hide
         Bao "Văn bản này đã đóng. Mở lại rồi bấm Kiểm tra."
         Exit Sub
@@ -687,3 +698,207 @@ Public Sub ChenSoBangChu()
         r.InsertAfter " (Bằng chữ: " & chu & IIf(dong, " đồng", "") & ")"
     End If
 End Sub
+
+' ---------- Soát chính tả ----------
+Private Function DocTuDien() As String
+    DocTuDien = V(GetSetting("ND30-AddIn", "CHINHTA", "tu_dien", ""))
+End Function
+
+Private Sub GhiTuDien(ByVal s As String)
+    SaveSetting "ND30-AddIn", "CHINHTA", "tu_dien", MaHoa(s)
+End Sub
+
+Public Sub MoChinhTa()
+    Dim c As Object
+    If Not hopCt Is Nothing Then
+        hopCt.Thao
+        Unload hopCt
+        Set hopCt = Nothing
+    End If
+    Set vbCt = ActiveDocument
+    boQuaCt = "|"
+    Set hopCt = New frmHop
+    With hopCt
+        .Tag = "chinhta"
+        .DatKho 270, 420
+        Set c = .Them("Label", "tong", 12, 10, 246, 20)
+        c.Font.Size = 14
+        c.Font.Bold = True
+        Set c = .Them("Label", "phu", 12, 32, 246, 28, "Tool chỉ thấy chữ viết sai luật và cụm hay nhầm. Chữ đúng luật nhưng dùng sai nghĩa thì bạn tự đọc lại.")
+        c.ForeColor = MauPhu
+        c.Font.Size = 8.25
+        Set c = .Them("ListBox", "loi", 12, 66, 246, 138)
+        c.ColumnCount = 2
+        c.ColumnWidths = "190 pt;46 pt"
+        Set c = .Them("Label", "cau", 12, 212, 246, 56)
+        c.BackStyle = 1
+        c.BackColor = RGB(255, 255, 255)
+        .Them "Label", "n_thay", 12, 276, 246, 14, "Sửa thành"
+        .Them "TextBox", "thay", 12, 291, 246, 21
+        Set c = .Them("CommandButton", "mot", 12, 320, 118, 22, "Sửa chỗ này")
+        NutChinh c
+        .Them "CommandButton", "het", 136, 320, 122, 22
+        .Them "CommandButton", "tiep", 12, 348, 118, 22, "Tới chỗ tiếp theo"
+        .Them "CommandButton", "bo", 136, 348, 122, 22, "Bỏ qua chữ này"
+        .Them "CommandButton", "them", 12, 386, 118, 22, "Thêm vào từ điển"
+        .Them "CommandButton", "td", 136, 386, 58, 22, "Từ điển"
+        .Them "CommandButton", "lai", 198, 386, 60, 22, "Soát lại"
+        .StartUpPosition = 0
+        .Left = Application.Left + Application.Width - .Width - 24
+        .Top = Application.Top + 130
+    End With
+    NutEsc hopCt
+    SoatLai
+    hopCt.Show vbModeless
+End Sub
+
+Private Sub SoatLai()
+    Set loiCt = SoatVanBan(vbCt, "|" & DocTuDien() & boQuaCt)
+    LietKeCt 0
+End Sub
+
+Private Sub LietKeCt(ByVal chon As Long)
+    Dim l As clsLoi, c As Object, i As Long
+    For i = loiCt.Count To 1 Step -1
+        If loiCt(i).Vung.Count = 0 Then loiCt.Remove i
+    Next
+    ban = True
+    Set c = hopCt.Controls("loi")
+    c.Clear
+    For Each l In loiCt
+        ThemDong c, l.Ten, l.Vung.Count & " chỗ"
+    Next
+    hopCt.Controls("tong").Caption = IIf(loiCt.Count = 0, "Không thấy chữ nghi sai", loiCt.Count & " chữ nghi sai")
+    If chon >= loiCt.Count Then chon = loiCt.Count - 1
+    If chon >= 0 Then c.ListIndex = chon
+    ban = False
+    thuCt = 1
+    HienCt
+End Sub
+
+Private Function DangChonCt() As clsLoi
+    Dim i As Long
+    i = hopCt.Controls("loi").ListIndex
+    If i >= 0 And i < loiCt.Count Then Set DangChonCt = loiCt(i + 1)
+End Function
+
+Private Sub HienCt()
+    Dim l As clsLoi, x As Variant, co As Boolean, r As Range, s As String, i As Long
+    Set l = DangChonCt()
+    co = Not l Is Nothing
+    For Each x In Array("mot", "het", "tiep", "bo", "them", "thay")
+        hopCt.Controls(x).Enabled = co
+    Next
+    ban = True
+    hopCt.Controls("cau").Caption = ""
+    hopCt.Controls("thay").Text = ""
+    hopCt.Controls("het").Caption = "Sửa mọi chỗ"
+    If co Then
+        If thuCt > l.Vung.Count Then thuCt = 1
+        Set r = l.Vung(thuCt)
+        ' Câu chứa chữ đó, cắt ngắn quanh chỗ sai
+        s = Replace(Replace(r.Paragraphs(1).Range.Text, vbCr, ""), Chr$(7), "")
+        i = InStr(1, s, l.Ten, vbBinaryCompare)
+        If i > 45 Then s = "…" & Mid$(s, i - 40)
+        If Len(s) > 130 Then s = Left$(s, 130) & "…"
+        hopCt.Controls("cau").Caption = s
+        hopCt.Controls("thay").Text = IIf(l.Dung = "", l.Ten, l.Dung)
+        hopCt.Controls("n_thay").Caption = IIf(l.Dung = "", "Chưa có gợi ý, bạn gõ chữ đúng", "Sửa thành")
+        hopCt.Controls("het").Enabled = (l.Vung.Count > 1)
+        If l.Vung.Count > 1 Then hopCt.Controls("het").Caption = "Sửa cả " & l.Vung.Count & " chỗ"
+        hopCt.Controls("tiep").Enabled = (l.Vung.Count > 1)
+        hopCt.Controls("them").Enabled = (InStr(l.Ten, " ") = 0 And InStr(l.Ten, ",") = 0 And InStr(l.Ten, ";") = 0)
+        vbCt.Activate
+        r.Select
+        ActiveWindow.ScrollIntoView r, True
+    End If
+    ban = False
+End Sub
+
+Private Sub SuaCt(ByVal cho As Long)
+    Dim l As clsLoi, moi As String, n As Long, lyDo As String, i As Long
+    Set l = DangChonCt()
+    If l Is Nothing Then Exit Sub
+    If BiKhoa(vbCt) Then Exit Sub
+    moi = Trim$(hopCt.Controls("thay").Text)
+    If moi = "" Or moi = l.Ten Then
+        Bao "Gõ chữ đúng vào ô Sửa thành rồi bấm lại. Nếu chữ này đã đúng thì bấm Bỏ qua chữ này."
+        Exit Sub
+    End If
+    i = hopCt.Controls("loi").ListIndex
+    lyDo = ThayChu(vbCt, l, moi, cho, n)
+    If lyDo <> "" Then
+        SoatLai
+        Bao lyDo
+        Exit Sub
+    End If
+    LietKeCt i
+    Application.StatusBar = "Đã sửa " & n & " chỗ. Ctrl+Z để hoàn tác."
+    If n = 0 Then Bao "Chỗ này đã thay đổi từ lúc soát nên không sửa. Bấm Soát lại."
+End Sub
+
+Private Sub SuKienCt(f As frmHop, ByVal ten As String, ByVal viec As String)
+    Dim l As clsLoi, s As String
+    If ten = "huy" Then
+        f.Hide
+        Exit Sub
+    End If
+    If Not ConMo(vbCt) Then
+        f.Hide
+        Bao "Văn bản này đã đóng. Mở lại rồi bấm Soát chính tả."
+        Exit Sub
+    End If
+    Set l = DangChonCt()
+    Select Case ten
+        Case "loi"
+            thuCt = 1
+            HienCt
+        Case "tiep"
+            thuCt = thuCt + 1
+            HienCt
+        Case "mot": SuaCt thuCt
+        Case "het": SuaCt 0
+        Case "lai": SoatLai
+        Case "td"
+            If SuaTuDien() Then SoatLai
+        Case "bo", "them"
+            If l Is Nothing Then Exit Sub
+            If ten = "them" Then
+                s = DocTuDien()
+                GhiTuDien IIf(s = "", "", s & "|") & LCase$(l.Ten)
+            End If
+            boQuaCt = boQuaCt & LCase$(l.Ten) & "|"
+            Do While l.Vung.Count > 0
+                l.Vung.Remove 1
+            Loop
+            LietKeCt f.Controls("loi").ListIndex
+    End Select
+End Sub
+
+' Xem và sửa các chữ người dùng đã cho là đúng
+Private Function SuaTuDien() As Boolean
+    Dim f As New frmHop, c As Object, x As Variant, s As String
+    f.Tag = "tudien"
+    f.DatKho 260, 250
+    f.Them "Label", "n", 12, 10, 236, 28, "Các chữ bạn đã cho là đúng, mỗi dòng một chữ. Xóa dòng nào thì tool báo lại chữ đó."
+    Set c = f.Them("TextBox", "ds", 12, 44, 236, 164)
+    c.MultiLine = True
+    c.EnterKeyBehavior = True
+    c.ScrollBars = 2
+    c.Text = Replace(DocTuDien(), "|", vbCrLf)
+    Set c = f.Them("CommandButton", "luu", 96, 218, 76, 22, "Lưu")
+    NutChinh c
+    f.Them "CommandButton", "thoi", 178, 218, 70, 22, "Hủy"
+    NutEsc f
+    luuTd = False
+    f.Show
+    If luuTd Then
+        For Each x In Split(Replace(f.Controls("ds").Text, vbLf, ""), vbCr)
+            If Trim$(x) <> "" Then s = s & IIf(s = "", "", "|") & LCase$(Trim$(x))
+        Next
+        GhiTuDien s
+    End If
+    f.Thao
+    Unload f
+    SuaTuDien = luuTd
+End Function

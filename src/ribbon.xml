@@ -44,9 +44,10 @@
           <button id="nd30Don" label="Dọn khoảng trắng" tag="don" onAction="Lenh" screentip="Dọn khoảng trắng" supertip="Xóa dấu cách thụt dòng, dấu cách đôi và dòng trống thừa. Các từ giữ nguyên."/>
           <button id="nd30Noi" label="Nối dòng bị ngắt" tag="noi" onAction="Lenh" screentip="Nối dòng bị ngắt" supertip="Bôi đen các dòng của một đoạn chép từ PDF rồi bấm để nối lại."/>
         </group>
-        <group id="nd30Soat" label="2. Soát thể thức">
+        <group id="nd30Soat" label="2. Soát văn bản">
           <button id="nd30BtnKiem" size="large" label="Kiểm tra" image="kiem" tag="kiem" onAction="Lenh" screentip="Kiểm tra thể thức" supertip="Chỉ liệt kê chỗ sai và chỗ cần xem lại, không sửa gì trong văn bản."/>
           <button id="nd30BtnChuan" size="large" label="Chuẩn hóa" image="chuan" tag="chuan" onAction="Lenh" screentip="Chuẩn hóa định dạng" supertip="Sửa định dạng nằm ngoài quy định, giữ nguyên chữ. Bấm Ctrl+Z một lần là hoàn tác."/>
+          <button id="nd30Ct" size="large" label="Soát chính tả" image="chinhta" tag="chinhta" onAction="Lenh" screentip="Soát chính tả offline" supertip="Tìm chữ viết sai luật, cụm từ hay nhầm, chữ lặp và lỗi dấu câu. Bạn duyệt từng chữ, tool không tự sửa."/>
         </group>
         <group id="nd30ThietLap" label="Tiện ích">
           <button id="nd30So" label="Đọc số ra chữ" tag="so" onAction="Lenh" screentip="Đọc số ra chữ" supertip="Bôi đen một số, tool ghi thêm phần bằng chữ ở phía sau."/>

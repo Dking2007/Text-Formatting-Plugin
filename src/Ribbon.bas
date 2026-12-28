@@ -10,7 +10,7 @@ Public Sub Lenh(control As Object)
         Case "tao": MoTao
         Case "donvi": MoDonVi 0
         Case "huongdan": ThisDocument.FollowHyperlink TRANG
-        Case "kiem", "chuan", "nhan", "don", "noi", "so"
+        Case "kiem", "chuan", "nhan", "don", "noi", "so", "chinhta"
             LenhVanBan t
         Case Else
             If Left$(t, 4) = "gan:" Then LenhVanBan t Else MoTao t
@@ -33,6 +33,7 @@ Private Sub LenhVanBan(ByVal t As String)
         Case "don": DonRoiBao
         Case "noi": NoiDongChon
         Case "so": ChenSoBangChu
+        Case "chinhta": MoChinhTa
         Case Else: GanDoanChon Mid$(t, 5)
     End Select
 End Sub

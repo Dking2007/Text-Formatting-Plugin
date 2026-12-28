@@ -1,5 +1,12 @@
 # Lịch sử thay đổi
 
+## 0.4, thử nghiệm, 29/12/2026
+
+- Thêm **Soát chính tả**, chạy offline: chữ sai luật ghép âm tiết, đặt sai chỗ dấu thanh, cụm hay nhầm, chữ lặp, dấu cách quanh dấu phẩy và hai chấm.
+- Duyệt từng chữ: sửa một chỗ, sửa mọi chỗ, bỏ qua, hoặc thêm vào từ điển riêng trên máy.
+- Luật và danh sách cụm tự lập, không dùng bộ từ điển nào có sẵn.
+- Nhóm "Soát thể thức" trên tab đổi tên thành "Soát văn bản".
+
 ## 0.3, thử nghiệm, 29/12/2026
 
 - Thêm nhóm **File cũ**: Nhận diện, Gắn loại, Dọn khoảng trắng, Nối dòng bị ngắt.
