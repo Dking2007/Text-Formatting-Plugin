@@ -6,6 +6,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 
 - Add-in `.dotm` viết bằng VBA, gắn vào Word trên Windows.
 - Offline, không dùng AI.
+- Mã nguồn mở, miễn phí cho mọi người. Học cách làm từ nhiều dự án rồi tự viết lại, xem [thiết kế](THIET-KE.md).
 - Dùng khung có ô điền sẵn để tool biết chắc từng thành phần, không phải đoán.
 - **Hoàn thiện bộ quy tắc trước**, duyệt xong mới dựng khung.
 - Dựng **công văn** đầu tiên, các loại khác theo thứ tự trong [quy tắc từng loại](QUY-TAC-TUNG-LOAI.md).
@@ -29,12 +30,14 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - [x] Lập [quy tắc văn bản của Đảng](QUY-TAC-DANG.md)
 - [x] [Khảo sát các công cụ đang có](KHAO-SAT.md), chọn điểm nên học
 - [x] [Nghiên cứu các kênh video](NGHIEN-CUU-VIDEO.md), lập 24 ca kiểm thử
+- [x] Đọc mã các dự án mở, viết [bản thiết kế](THIET-KE.md)
+- [ ] Chọn giấy phép cho repo
 - [ ] Tạo công văn giả cài sẵn lỗi theo 24 ca, thử trên vài công cụ có sẵn
 - [ ] Bổ sung quy định riêng của đơn vị, ngành hoặc trường (nếu có)
 - [ ] Bổ sung mẫu hợp đồng, bản ghi nhớ, bản thỏa thuận, thư công (nếu cần dùng)
-- [ ] Người dùng duyệt các giá trị "Mặc định" và "Tự chọn"
+- [x] Người dùng duyệt các giá trị "Mặc định" và "Tự chọn"
 
-**Xong khi:** người dùng duyệt bộ quy tắc. Chưa duyệt thì chưa sang giai đoạn 2.
+**Xong khi:** người dùng duyệt bộ quy tắc. Đã duyệt ngày 28/12/2026, các mục còn trống làm song song với giai đoạn 2.
 
 ## Giai đoạn 2: Khung công văn (v0.1)
 
@@ -58,6 +61,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - [ ] Lưu thông tin đơn vị: tên cơ quan, địa danh, người ký, nơi nhận
 - [ ] Tự thêm "Như trên", gạch đầu dòng, dấu câu ở Kính gửi và Nơi nhận
 - [ ] Khung đặt trong một thư mục, thêm file vào là có thêm mẫu
+- [ ] So chữ trước và sau khi chuẩn hóa, lệch thì tự hoàn tác
 - [ ] Gộp mỗi lần chuẩn hóa thành một bước Ctrl+Z
 - [ ] Đóng gói `.dotm`, cài vào thư mục Startup của Word
 
@@ -68,6 +72,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - [ ] Nút gắn loại: Chương, Mục, Điều, Khoản, Điểm, Nội dung, Nơi nhận
 - [ ] Tự gắn các dòng có dấu hiệu rõ ("Điều 1.", "1.", "a)")
 - [ ] Nút **Dọn văn bản**: khoảng trắng thừa, dòng trống thừa, dòng bị ngắt
+- [ ] Tìm chữ `Ð` sai mã và ô còn để trống
 - [ ] Tô vàng chỗ không chắc, không tự sửa
 
 **Xong khi:** thử trên bản sao của file cũ, ngoài phần dọn dẹp thì không mất hay đổi chữ nào.
@@ -79,7 +84,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - [ ] Kiểm tra file có bảng, ảnh, chân trang
 - [ ] Bảng: lặp dòng tiêu đề, không cắt đôi hàng, không tràn lề
 - [ ] Thử trên một máy khác
-- [ ] Viết hướng dẫn cài, gồm cả bước bỏ chặn file tải từ mạng
+- [ ] Viết hướng dẫn cài, chép vào thư mục Startup, không yêu cầu hạ mức bảo mật của Word
 
 ## Giai đoạn 6: Thêm khung
 

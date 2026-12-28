@@ -1,0 +1,75 @@
+# Thiết kế tool
+
+Xem cách các dự án mở đang làm, chọn cách tốt nhất cho từng phần, rồi **tự viết lại từ đầu**. Đọc mã ngày 28/12/2026.
+
+Mục tiêu: add-in Word **mã nguồn mở, miễn phí cho mọi người**, chạy offline, bên trong không dùng AI.
+
+## 1. Đã học từ đâu
+
+Chỉ đọc mã, chưa chạy dự án nào. Cột "Đã xem" ghi đúng phần đã đọc.
+
+| Dự án | Giấy phép | Đã xem | Bài học |
+|---|---|---|---|
+| [gw](https://github.com/xkonglong/gw) (Trung Quốc, VBA) | MIT | Phần đầu macro tự định dạng | Chia mỗi việc một thủ tục. Nhưng macro này xóa định dạng cũ, bỏ trường tự động và đánh số lại: **không làm theo** |
+| [gongwen-formatter](https://github.com/liuhanning/gongwen-formatter) (Trung Quốc, VBA) | Không ghi | Ghi chú lỗi mã hóa và WPS | Ký tự lạ trong mã VBA có thể bị vỡ. WPS cần sửa riêng |
+| [chinese-formal-document-format](https://github.com/ianlinkstudy/chinese-formal-document-format) | MIT | Giới thiệu, danh sách hàm | "Chỉ sửa định dạng, không đổi một chữ": so lại nội dung, lệch thì dừng |
+| [CoolWord](https://github.com/phongvanvu/CoolWord) (C#) | Không ghi | Phần chuẩn hóa và khối đầu trang | Gộp thành một lần Ctrl+Z. Bỏ qua bảng, trường, ảnh, danh sách tự động. Khối đầu và cuối là bảng ẩn viền |
+| [nd30fmt](https://github.com/TrungXibia/nd30fmt) (Python) | MIT | Quy tắc mẫu, nhận diện, kiểm tra | Mỗi thông số có khoảng cho phép và giá trị sửa. Chỗ không chắc chỉ báo, không sửa |
+| [vanban-formatter](https://github.com/cuongbkcareer/vanban-formatter) | Không ghi | Hướng dẫn cài, đầu file kiểm tra | Nằm trong khoảng là đạt. Thiếu thành phần thì báo |
+| [nd30](https://github.com/kanazawahere/nd30) | MIT | Luật thể thức, lỗi hay gặp | Tìm chỗ còn để trống. Phân biệt `Ð` (U+00D0) với `Đ` (U+0110), nhìn giống hệt nhau |
+| [vietnamese-docs-style](https://github.com/bGiaHuy/vietnamese-docs-style) | MIT | Giới thiệu, luật công văn | Bảng: lặp tiêu đề, không cắt hàng. Có danh sách "chưa kiểm được" |
+| [viet-style](https://github.com/sefxvn16/viet-style) | CC BY-NC 4.0, cấm thương mại | Giới thiệu, giấy phép | Không lấy nội dung, vì giấy phép không hợp với dự án mở cho mọi người |
+
+**Chỗ cần tránh khi đối chiếu với Phụ lục I:** nd30 chỉ chấp nhận lề 3-2-2-2 cm, trong khi quy định cho khoảng (trên, dưới 20-25 mm; trái 30-35 mm; phải 15-20 mm). Tool của mình không được báo lỗi giá trị nằm trong khoảng.
+
+## 2. Chọn cách làm
+
+| Phần | Cách chọn | Lý do |
+|---|---|---|
+| Nhận ra từng thành phần | Đọc **style** của khung. File cũ thì người dùng bấm nút gắn loại | Biết chắc, không phải đoán |
+| Quy tắc | Giá trị mặc định nằm trong style của khung. Khoảng cho phép nằm trong một bảng ở mã | Mỗi con số chỉ có một chỗ để sửa |
+| Kiểm tra | Chỉ đọc, chia ba nhóm: sai, cần xem lại, chưa kiểm được | Không để người dùng tưởng đã kiểm hết |
+| Chuẩn hóa | Chỉ sửa chỗ nằm ngoài khoảng | File đúng thì giữ nguyên (ca L24) |
+| Giữ nguyên chữ | Chép chữ trước khi sửa, so lại sau khi sửa. Lệch thì hoàn tác và báo | Lỗi nặng nhất là làm mất chữ mà không ai biết |
+| Dọn khoảng trắng | Nút riêng. So chữ sau khi bỏ hết khoảng trắng | Việc này có đổi ký tự, không trộn với Chuẩn hóa |
+| Hoàn tác | [`UndoRecord`](https://learn.microsoft.com/office/vba/word/concepts/working-with-word/working-with-the-undorecord-object) của Word, luôn đóng lại kể cả khi lỗi | Một lần Ctrl+Z là về như cũ |
+| Đường kẻ dưới chữ | Viền dưới của đoạn, thụt hai bên theo độ rộng chữ do Word đo | Không dùng hình vẽ nổi, đỡ bị trôi |
+| Số trang | Đầu trang, căn giữa, bật "Trang đầu khác" trong khung | Có sẵn trong Word |
+
+## 3. Cấu trúc
+
+```text
+khung/cong-van.dotx     khung công văn, chứa toàn bộ style
+src/QuyTac.bas          khoảng cho phép của từng style
+src/KiemTra.bas         đọc và liệt kê lỗi
+src/ChuanHoa.bas        sửa lỗi, so chữ, hoàn tác
+src/Ribbon.bas          nối các nút với lệnh
+src/ribbon.xml          tab và nút trên Word
+thu-nghiem/             công văn giả theo 24 ca
+```
+
+- **Chữ tiếng Việt không viết thẳng trong mã VBA.** Mã VBA phụ thuộc bảng mã của máy nên dễ vỡ dấu. Chữ hiện ra đặt trong một bảng của file `.dotm`, mã chỉ gọi theo tên. `ribbon.xml` là UTF-8 nên viết tiếng Việt bình thường.
+- Hai file khi phát hành: add-in `.dotm` và khung `.dotx`. File trong thư mục Startup được Word nạp ngầm, [không dùng để tạo văn bản mới](https://learn.microsoft.com/answers/a/11935367), nên khung phải để riêng.
+
+## 4. Cài đặt an toàn
+
+- Word chặn macro trong file tải từ mạng. Thư mục `%APPDATA%\Microsoft\Word\Startup` là [vị trí tin cậy mặc định](https://learn.microsoft.com/microsoft-365-apps/security/trusted-locations), và vị trí tin cậy [được xét trước bước chặn đó](https://learn.microsoft.com/microsoft-365-apps/security/internet-macros-blocked). Vì vậy chỉ cần chép file vào đây.
+- Máy cơ quan có thể bị quản trị viên khóa macro. Khi đó phải hỏi quản trị viên, không tìm cách lách.
+- **Không bao giờ** bảo người dùng tắt Windows Defender hoặc bật "Enable all macros".
+- Mã nguồn để công khai cho ai cũng đọc được trước khi cài.
+
+## 5. Phải thử trên Word trước khi tin
+
+- [ ] Đọc chữ tiếng Việt từ bảng trong `.dotm` và hiện đúng dấu trong hộp thoại
+- [ ] Đo độ rộng tên cơ quan để đặt đường kẻ, kể cả khi tên dài hai dòng
+- [ ] Hoàn tác tự động khi chữ bị lệch
+- [ ] Khối chữ ký không bị tách trang
+- [ ] Tốc độ trên văn bản khoảng 50 trang
+
+## 6. Chưa làm
+
+WPS, Word trên Mac, Word trên web, soát chính tả, đọc PDF. Có người cần thì mở Issue.
+
+## 7. Giấy phép
+
+Mã sẽ tự viết, không chép từ dự án nào. Dự án không ghi giấy phép chỉ dùng để tham khảo ý tưởng. Nếu sau này lấy một đoạn từ dự án MIT thì phải giữ ghi chú bản quyền của họ. Repo này **chưa chọn giấy phép**, nên người khác chưa có quyền rõ ràng để dùng lại mã.
