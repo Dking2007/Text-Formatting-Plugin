@@ -28,7 +28,8 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - [x] Lập [quy tắc riêng cho 29 loại văn bản hành chính](QUY-TAC-TUNG-LOAI.md), gom thành 8 khung
 - [x] Lập [quy tắc văn bản của Đảng](QUY-TAC-DANG.md)
 - [x] [Khảo sát các công cụ đang có](KHAO-SAT.md), chọn điểm nên học
-- [ ] Thử vài công cụ bằng một công văn giả, ghi chỗ sai làm ca kiểm thử
+- [x] [Nghiên cứu các kênh video](NGHIEN-CUU-VIDEO.md), lập 24 ca kiểm thử
+- [ ] Tạo công văn giả cài sẵn lỗi theo 24 ca, thử trên vài công cụ có sẵn
 - [ ] Bổ sung quy định riêng của đơn vị, ngành hoặc trường (nếu có)
 - [ ] Bổ sung mẫu hợp đồng, bản ghi nhớ, bản thỏa thuận, thư công (nếu cần dùng)
 - [ ] Người dùng duyệt các giá trị "Mặc định" và "Tự chọn"
@@ -44,6 +45,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - [ ] Cuối trang: bảng ẩn viền hai cột (Nơi nhận | chức vụ, họ tên người ký)
 - [ ] Giữ khối Nơi nhận và chữ ký không bị tách sang hai trang
 - [ ] Gắn nhãn từng ô điền để add-in tìm được
+- [ ] Lưu dạng file mẫu, mỗi lần mở ra một văn bản mới, không ghi đè bản gốc
 
 **Xong khi:** mở bằng Word, điền thử một công văn dài hơn một trang, in ra PDF và mọi mục đều khớp bảng quy tắc.
 
@@ -55,6 +57,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - [ ] Nút **Chuẩn hóa**: sửa lỗi theo nhãn ô, giữ nguyên giá trị đã nằm trong khoảng cho phép, sau đó báo đã sửa gì và còn chỗ nào cần điền
 - [ ] Lưu thông tin đơn vị: tên cơ quan, địa danh, người ký, nơi nhận
 - [ ] Tự thêm "Như trên", gạch đầu dòng, dấu câu ở Kính gửi và Nơi nhận
+- [ ] Khung đặt trong một thư mục, thêm file vào là có thêm mẫu
 - [ ] Gộp mỗi lần chuẩn hóa thành một bước Ctrl+Z
 - [ ] Đóng gói `.dotm`, cài vào thư mục Startup của Word
 
@@ -71,6 +74,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 
 ## Giai đoạn 5: Thử thật và chia sẻ (v1.0)
 
+- [ ] Chạy đủ 24 ca kiểm thử, trong đó file đã đúng (L24) không bị sửa
 - [ ] Dùng trên bản sao của 5-10 file thật, ghi lỗi vào Issues
 - [ ] Kiểm tra file có bảng, ảnh, chân trang
 - [ ] Bảng: lặp dòng tiêu đề, không cắt đôi hàng, không tràn lề
@@ -84,7 +88,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - [ ] Khung G, F, E: biên bản, giấy mời, giấy giới thiệu, giấy nghỉ phép, công điện
 - [ ] Khung Đ1-Đ4: văn bản của Đảng
 - [ ] Khung H: khi có mẫu thật
-- [ ] Bộ thông số riêng cho từng trường hoặc đơn vị
+- [ ] Bộ thông số riêng cho từng trường hoặc đơn vị, gồm cả bỏ số trang ở bìa
 - [ ] Cảnh báo phông cũ TCVN3, VNI
 
 ## Cách cập nhật

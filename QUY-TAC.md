@@ -52,17 +52,17 @@ Cả ba hệ đều dùng khổ A4, Times New Roman, Unicode TCVN 6909:2001, mà
 | Thành phần | Loại chữ | Cỡ | Kiểu | Chi tiết | Mặc định |
 |---|---|---|---|---|---|
 | Quốc hiệu | In hoa | 12-13 | Đứng, đậm | Trên cùng, bên phải trang đầu | 13 |
-| Tiêu ngữ | In thường | 13-14 | Đứng, đậm | Giữa dưới Quốc hiệu, kẻ dưới dài bằng dòng chữ | 14 |
-| Cơ quan chủ quản | In hoa | 12-13 | Đứng | Dòng trên, nếu có | 13 |
+| Tiêu ngữ | In thường | 13-14 | Đứng, đậm | Giữa dưới Quốc hiệu, chỉ hoa chữ đầu mỗi cụm từ, giữa các cụm từ là ` - ` có cách chữ, kẻ dưới dài bằng dòng chữ | 14 |
+| Cơ quan chủ quản | In hoa | 12-13 | Đứng | Dòng trên, nếu có, được viết tắt cụm từ thông dụng | 13 |
 | Cơ quan ban hành | In hoa | 12-13 | Đứng, đậm | Kẻ dưới dài 1/3-1/2 dòng chữ | 13 |
 | Số, ký hiệu | "Số" in thường, ký hiệu in hoa | 13 | Đứng | Số nhỏ hơn 10 thêm 0, sau số là `/`, giữa các nhóm chữ là `-`, không cách | 13 |
-| Địa danh, thời gian | In thường | 13-14 | Nghiêng | Ngày nhỏ hơn 10 và tháng 1, 2 thêm 0 | 14 |
+| Địa danh, thời gian | In thường | 13-14 | Nghiêng | Sau địa danh có dấu `,`; ngày nhỏ hơn 10 và tháng 1, 2 thêm 0 | 14 |
 | Tên loại | In hoa | 13-14 | Đứng, đậm | Canh giữa | 14 |
 | Trích yếu | In thường | 13-14 | Đứng, đậm | Dưới tên loại, kẻ dưới dài 1/3-1/2 dòng chữ | 14 |
 | Trích yếu công văn | In thường | 12-13 | Đứng | Sau "V/v", giữa dưới số/ký hiệu, cách 6pt | 13 |
 | Căn cứ ban hành | In thường | 13-14 | Nghiêng | Mỗi căn cứ một dòng, cuối dòng `;`, dòng cuối `.` | 14 |
-| Kính gửi | In thường | 13-14 | Đứng | Gửi một nơi: cùng dòng. Từ hai nơi: mỗi nơi một dòng, có `-`, cuối dòng `;`, dòng cuối `.` | 14 |
-| Quyền hạn, chức vụ | In hoa | 13-14 | Đứng, đậm | TM., Q., KT., TL., TUQ. | 14 |
+| Kính gửi | In thường | 13-14 | Đứng | Gửi một nơi: cùng dòng. Từ hai nơi: mỗi nơi một dòng, có `-` thẳng hàng dưới dấu `:`, cuối dòng `;`, dòng cuối `.` | 14 |
+| Quyền hạn, chức vụ | In hoa | 13-14 | Đứng, đậm | TM., Q., KT., TL., TUQ. Ký thay, thừa lệnh, thừa ủy quyền: dòng dưới ghi chức vụ của người ký | 14 |
 | Họ tên người ký | In thường | 13-14 | Đứng, đậm | Không ghi học hàm, học vị, danh hiệu, trừ ngành có quy định riêng | 14 |
 | "Nơi nhận:" | In thường | 12 | Nghiêng, đậm | Sát lề trái, ngang hàng chức vụ người ký | 12 |
 | Danh sách nơi nhận | In thường | 11 | Đứng | Có `-`, cuối dòng `;`, dòng cuối `Lưu: VT, ...` và dấu `.` | 11 |
@@ -84,7 +84,7 @@ Cả ba hệ đều dùng khổ A4, Times New Roman, Unicode TCVN 6909:2001, mà
 | Ký hiệu người soạn, số bản | Ký hiệu in hoa | 11 | Đứng |
 | Địa chỉ, điện thoại, email | In thường | 11-12 | Đứng, cuối trang đầu, dưới đường kẻ hết chiều ngang |
 
-Số trang của phụ lục đánh riêng theo từng phụ lục.
+Số trang của phụ lục đánh riêng theo từng phụ lục. Dòng "Kèm theo văn bản số..." ghi đủ với văn bản giấy, để trống số và ngày với văn bản điện tử.
 
 ## 4. Bố cục nội dung (hệ hành chính)
 

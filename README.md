@@ -10,3 +10,4 @@ Add-in cho Word trên Windows, giúp tạo khung văn bản hành chính và chu
 - [Quy tắc văn bản của Đảng](QUY-TAC-DANG.md)
 - [Nguồn và chỗ còn thiếu](NGUON.md)
 - [Khảo sát các công cụ đang có](KHAO-SAT.md)
+- [Nghiên cứu các kênh video và 24 ca kiểm thử](NGHIEN-CUU-VIDEO.md)

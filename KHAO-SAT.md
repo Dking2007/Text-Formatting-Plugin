@@ -13,6 +13,7 @@ Khảo sát ngày 28/12/2026, dựa trên trang giới thiệu, README và bài 
 | [Soạn thảo văn bản](https://soanthaovanban.vn/) | Web, dùng AI | Tải lên, tự xóa sau 7 ngày | Miễn phí | Soạn cả nội dung |
 | [Căn chỉnh NĐ30, GiaovienDoiMoi](https://quantrimang.com/huong-dan-can-chinh-van-ban-theo-dung-nd-30-215440) | Web, cần tài khoản | Tải file lên | Bài viết nói sẽ thu phí sau 1/7 | Một nút bấm |
 | [Chuẩn hóa thể thức, AnonyViet giới thiệu](https://anonyviet.com/cong-cu-chinh-the-thuc-van-ban-hanh-chinh-chuan-nd-30/) | Add-in Word | Không nói rõ | Miễn phí | Nút trên Ribbon, xoay trang ngang, giữ đoạn cùng trang |
+| [MyWord](https://myword.vn/) | Add-in Word | Soát chính tả offline, các phần khác không nói rõ | Từ 380.000 đ/máy, mua một lần | Định dạng nhanh, thư viện mẫu tự thêm được |
 | [vanban-formatter](https://github.com/cuongbkcareer/vanban-formatter) | Add-in Word và web | Trên máy | Miễn phí, **không ghi giấy phép** | Không dùng AI, kiểm tra và sửa tại chỗ, học định dạng từ file mẫu |
 | [DocStd](https://github.com/sunfvn-tech/dinh-dang-van-ban-chuan) | Ứng dụng Windows | Trên máy | Miễn phí, **không ghi giấy phép** | Hỗ trợ Nghị định 78, xử lý bảng, đọc PDF, nhật ký những gì đã sửa |
 | [vn-doc-format](https://github.com/quangns/vn-doc-format) | Dòng lệnh Python | Trên máy | Miễn phí, MIT | Kiểm tra kỹ, mục lục, bảng, hình, luận văn |
