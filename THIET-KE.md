@@ -43,16 +43,20 @@ khung/hanh-chinh/       31 khung hành chính, chứa toàn bộ style
 khung/dang/             33 khung của Đảng
 khung/tao_khung.py      sinh lại toàn bộ khung
 khung/kiem_tra.py       kiểm tra khung theo bộ quy tắc
-src/QuyTac.bas          khoảng cho phép của từng style
+src/dong_goi.py         đóng gói .dotm, sinh bảng quy tắc và danh mục từ khung/
+src/vba_bin.py          ghi vbaProject.bin không cần Word
+src/thu.py              tự kiểm bộ đóng gói
+src/TaoMoi.bas          tạo và điền văn bản từ khung
 src/KiemTra.bas         đọc và liệt kê lỗi
 src/ChuanHoa.bas        sửa lỗi, so chữ, hoàn tác
+src/GiaoDien.bas        các hộp thoại
 src/Ribbon.bas          nối các nút với lệnh
 src/ribbon.xml          tab và nút trên Word
 giao-dien/              thiết kế giao diện và bản mẫu bấm thử
 thu-nghiem/             công văn giả theo 24 ca
 ```
 
-- **Chữ tiếng Việt không viết thẳng trong mã VBA.** Mã VBA phụ thuộc bảng mã của máy nên dễ vỡ dấu. Chữ hiện ra đặt trong một bảng của file `.dotm`, mã chỉ gọi theo tên. `ribbon.xml` là UTF-8 nên viết tiếng Việt bình thường.
+- **Chữ tiếng Việt không viết thẳng trong mã VBA.** Mã VBA phụ thuộc bảng mã của máy nên dễ vỡ dấu. Nguồn trong `src/` là UTF-8, lúc đóng gói mọi chữ có dấu được đổi thành mã Unicode dạng `~1EDF`, nên mã trong `.dotm` chỉ có ký tự ASCII. `ribbon.xml` là UTF-8 nên viết tiếng Việt bình thường.
 - Hai file khi phát hành: add-in `.dotm` và khung `.dotx`. File trong thư mục Startup được Word nạp ngầm, [không dùng để tạo văn bản mới](https://learn.microsoft.com/answers/a/11935367), nên khung phải để riêng.
 
 ## 4. Cài đặt an toàn
@@ -64,7 +68,7 @@ thu-nghiem/             công văn giả theo 24 ca
 
 ## 5. Phải thử trên Word trước khi tin
 
-- [ ] Đọc chữ tiếng Việt từ bảng trong `.dotm` và hiện đúng dấu trong hộp thoại
+- [ ] Word mở được `.dotm` đóng gói ngoài Word và chữ tiếng Việt hiện đúng dấu trong hộp thoại
 - [ ] Đo độ rộng tên cơ quan để đặt đường kẻ, kể cả khi tên dài hai dòng
 - [ ] Hoàn tác tự động khi chữ bị lệch
 - [ ] Khối chữ ký không bị tách trang

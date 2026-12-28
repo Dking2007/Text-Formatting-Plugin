@@ -58,19 +58,23 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 
 ## Giai đoạn 3: Add-in (v0.2)
 
-- [x] Thiết kế giao diện và bản mẫu ([giao-dien](giao-dien/README.md)), chờ duyệt
-- [ ] Tab riêng trên thanh công cụ
-- [ ] Nút **Tạo công văn**: mở khung mới
-- [ ] Nút **Kiểm tra**: chỉ liệt kê lỗi, không sửa gì
-- [ ] Nút **Chuẩn hóa**: sửa lỗi theo nhãn ô, giữ nguyên giá trị đã nằm trong khoảng cho phép, sau đó báo đã sửa gì và còn chỗ nào cần điền
-- [ ] Lưu thông tin đơn vị: tên cơ quan, địa danh, người ký, nơi nhận
-- [ ] Tự thêm "Như trên", gạch đầu dòng, dấu câu ở Kính gửi và Nơi nhận
-- [ ] Khung đặt trong một thư mục, thêm file vào là có thêm mẫu
-- [ ] So chữ trước và sau khi chuẩn hóa, lệch thì tự hoàn tác
-- [ ] Gộp mỗi lần chuẩn hóa thành một bước Ctrl+Z
-- [ ] Đóng gói `.dotm`, cài vào thư mục Startup của Word
+- [x] Thiết kế giao diện và bản mẫu ([giao-dien](giao-dien/README.md))
+Dấu [x] là đã viết xong mã. Chưa việc nào được thử trên Word.
 
-**Xong khi:** làm lệch định dạng một công văn rồi bấm Chuẩn hóa thì về đúng, chữ không đổi, Ctrl+Z hoàn tác được.
+- [x] Tab riêng trên thanh công cụ
+- [x] Nút **Tạo văn bản**: chọn và điền 64 khung
+- [x] Nút **Kiểm tra**: chỉ liệt kê lỗi, không sửa gì
+- [x] Nút **Chuẩn hóa**: sửa lỗi theo nhãn ô, giữ nguyên giá trị đã nằm trong khoảng cho phép, sau đó báo đã sửa gì và còn chỗ nào cần điền
+- [x] Lưu thông tin đơn vị: tên cơ quan, chữ viết tắt, địa danh, người ký
+- [ ] Lưu nơi nhận hay dùng
+- [x] Tự thêm gạch đầu dòng, dấu câu ở Kính gửi
+- [ ] Tự thêm "Như trên", gạch đầu dòng, dấu câu ở Nơi nhận
+- [ ] Khung đặt trong một thư mục, thêm file vào là có thêm mẫu
+- [x] So chữ trước và sau khi chuẩn hóa, lệch thì tự hoàn tác
+- [x] Gộp mỗi lần chuẩn hóa thành một bước Ctrl+Z
+- [x] Đóng gói `.dotm`, cài vào thư mục Startup của Word
+
+**Xong khi:** làm lệch định dạng một công văn rồi bấm Chuẩn hóa thì về đúng, chữ không đổi, Ctrl+Z hoàn tác được, thử trên Word thật.
 
 ## Giai đoạn 4: Xử lý file cũ (v0.3)
 
