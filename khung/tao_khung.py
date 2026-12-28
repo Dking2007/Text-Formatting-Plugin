@@ -17,6 +17,7 @@ GOC = Path(__file__).parent
 FONT = "Times New Roman"
 KIEU_DOTX = "application/vnd.openxmlformats-officedocument.wordprocessingml.template.main+xml"
 G, D, T = CAN.CENTER, CAN.JUSTIFY, CAN.LEFT
+DI_LIEN = ("Chuong", "TenChuong", "MucLaMa", "Dieu", "KhoanTieuDe", "KinhGui", "KinhTrinh", "TenLoai", "LenhBanHanh")
 
 
 def st(can, co, kieu="", dau=0, trai=0, truoc=0, sau=0):
@@ -286,7 +287,7 @@ class Khung:
                 pf.line_spacing_rule, pf.line_spacing = WD_LINE_SPACING.EXACTLY, Pt(self.he["exactly"])
             else:
                 pf.line_spacing = 1.0
-            if ten in ("Chuong", "TenChuong", "MucLaMa", "Dieu", "KhoanTieuDe", "KinhGui", "KinhTrinh", "TenLoai", "LenhBanHanh"):
+            if ten in DI_LIEN:
                 pf.keep_with_next = True
         s = ss.add_style(f'{self.he["ten"]} Ke', WD_STYLE_TYPE.PARAGRAPH)
         s.base_style, s.font.size = n, Pt(1)

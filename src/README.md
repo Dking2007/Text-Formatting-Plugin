@@ -1,4 +1,4 @@
-# Add-in ND30, bản v0.2 chạy thử
+# Add-in ND30, bản v0.3 chạy thử
 
 **Chưa được mở bằng Word thật.** File `.dotm` được đóng gói bằng Python theo đặc tả công khai của Microsoft, nên lần đầu hãy thử với một văn bản nháp.
 
@@ -18,11 +18,15 @@ Gỡ: đóng Word rồi xóa hai thứ vừa chép.
 
 ## Dùng
 
-- **Tạo văn bản:** chọn trong 64 khung, điền thông tin. Lần đầu tool hỏi tên đơn vị, chỉ lưu trên máy.
+- **Tạo văn bản:** chọn trong 64 khung, điền thông tin, kể cả Kính gửi và Nơi nhận. Lần đầu tool hỏi tên đơn vị, chỉ lưu trên máy.
+- **Nhận diện (file cũ):** tìm từng thành phần của văn bản để kiểm được đủ. Đoạn không chắc thì báo, bạn bấm **Gắn loại** để chọn. Hãy làm trên bản sao.
+- **Dọn khoảng trắng:** xóa dấu cách thụt dòng, dấu cách đôi, dòng trống thừa. Dùng sau Nhận diện.
+- **Nối dòng bị ngắt:** bôi đen các dòng của một đoạn chép từ PDF rồi bấm.
+- **Đọc số ra chữ:** bôi đen một số nguyên rồi bấm.
 - **Kiểm tra:** liệt kê chỗ sai (sửa được) và chỗ cần tự xem lại. Không sửa gì.
 - **Chuẩn hóa:** sửa mọi lỗi định dạng, giữ nguyên chữ. Ctrl+Z một lần là hoàn tác.
 
-Văn bản không tạo từ khung thì mới chỉ kiểm khổ giấy và lề. File cũ sẽ làm ở v0.3.
+Khung riêng của đơn vị: chép file `.dotx` vào `ND30-khung/rieng`, tên file không dấu. Muốn điền tự động thì ô trong khung phải có nhãn giống [khung có sẵn](../khung/README.md).
 
 ## Thử lần đầu
 
@@ -31,6 +35,7 @@ Văn bản không tạo từ khung thì mới chỉ kiểm khổ giấy và lề
 - [ ] Tạo một công văn: tên cơ quan, trích yếu, người ký vào đúng chỗ
 - [ ] Đổi phông và lề, bấm Kiểm tra: thấy lỗi
 - [ ] Bấm Chuẩn hóa: định dạng về đúng, Ctrl+Z một lần thì trở lại như trước
+- [ ] Mở [công văn giả có lỗi](../thu-nghiem/README.md), bấm Nhận diện, so với bảng kết quả mong đợi
 
 ## Đóng gói lại
 
@@ -40,4 +45,4 @@ python src/thu.py
 python src/dong_goi.py
 ```
 
-Sửa số trong `khung/tao_khung.py` hoặc `khung/kiem_tra.py` rồi đóng gói lại, add-in tự lấy số mới. Thêm khung cũng vậy: khai báo trong `tao_khung.py`, không chỉ chép file vào thư mục.
+Sửa số trong `khung/tao_khung.py` hoặc `khung/kiem_tra.py` rồi đóng gói lại, add-in tự lấy số mới. Thêm khung vào bộ chung cũng vậy: khai báo trong `tao_khung.py`, không chỉ chép file vào thư mục.

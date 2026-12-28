@@ -1,0 +1,20 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  kiem-tra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install python-docx==1.2.0
+      - run: python khung/kiem_tra.py
+      - run: python src/thu.py
+      - run: python src/dong_goi.py
+      - run: python thu-nghiem/tao.py

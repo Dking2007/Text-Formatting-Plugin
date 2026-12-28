@@ -18,7 +18,7 @@ import tao_khung as tk  # noqa: E402
 import vba_bin  # noqa: E402
 
 MODULES = [("ThisDocument", "doc"), ("Chung", "bas"), ("DuLieu", "bas"), ("clsLoi", "cls"), ("clsNut", "cls"),
-           ("frmHop", "frm"), ("KiemTra", "bas"), ("ChuanHoa", "bas"), ("TaoMoi", "bas"), ("GiaoDien", "bas"), ("Ribbon", "bas")]
+           ("frmHop", "frm"), ("KiemTra", "bas"), ("ChuanHoa", "bas"), ("NhanDien", "bas"), ("DonDep", "bas"), ("TaoMoi", "bas"), ("GiaoDien", "bas"), ("Ribbon", "bas")]
 HAY_DUNG = {"18-cong-van", "02a-quyet-dinh-truc-tiep", "16-to-trinh", "14-bao-cao", "10-ke-hoach", "07-thong-bao", "15-bien-ban"}
 CAN = {"both": 3, "center": 1, "left": 0}
 # style -> (tên hiện ra, ô trên tờ giấy)
@@ -120,7 +120,23 @@ def du_lieu():
             if he is tk.DANG and k == "QuocHieu":
                 ten = "Tiêu đề Đảng"
             dong.append(f'        Case "{he["ten"]} {k}": QuyTacCua = "{a}|{b}|{dam}|{ng}|{CAN.get(can, -1)}|{s["co"]}|{ten}|{o}"')
-    return "\n".join(dong + ["    End Select", "End Function"])
+    dong += ["    End Select", "End Function", "", "Public Function DinhDangCua(ByVal tenStyle As String) As String",
+             "    Select Case tenStyle"]
+    for he in (tk.HANH_CHINH, tk.DANG):
+        for k, s in he["style"].items():
+            exact = 0 if k in ("NoiNhanMuc", "TrichYeuCongVan", "ChuKy") else he["exactly"] or 0
+            so = [s["co"], *(int(c in s["kieu"]) for c in "biuc"), int(s["can"]), s["dau"], s["trai"], s["truoc"], s["sau"],
+                  exact, int(k in tk.DI_LIEN)]
+            dong.append(f'        Case "{he["ten"]} {k}": DinhDangCua = "{"|".join(map(str, so))}"')
+    # Tên loại viết không dấu, để nhận ra dòng QUYẾT ĐỊNH, TỜ TRÌNH... trong file cũ
+    ten = sorted({khong_dau(x[1]) for x in [*tk.LOAI_HC, *tk.loai_dang()] if x[1] and "{" not in x[1]})
+    dong += ["    End Select", "End Function", "", "Public Function TenCacLoai() As String",
+             f'    TenCacLoai = ",{",".join(ten)},"', "End Function"]
+    return "\n".join(dong)
+
+
+def khong_dau(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s.lower().replace("đ", "d")) if not unicodedata.combining(c))
 
 
 def ascii_hoa(ma, ten):
@@ -157,7 +173,7 @@ def dotm():
     goc = io.BytesIO()
     d.save(goc)
     ra = io.BytesIO()
-    anh = ("tao", "kiem", "chuan")
+    anh = ("tao", "nhan", "kiem", "chuan")
     qh = "http://schemas.openxmlformats.org/"
     with zipfile.ZipFile(goc) as z, zipfile.ZipFile(ra, "w", zipfile.ZIP_DEFLATED) as m:
         def ghi(ten, b):
@@ -195,6 +211,8 @@ def main():
         def ghi(ten, b):
             z.writestr(zipfile.ZipInfo(ten, (2026, 1, 1, 0, 0, 0)), b, zipfile.ZIP_DEFLATED)
         ghi("ND30.dotm", dotm())
+        ghi("ND30-khung/rieng/DOC-TRUOC.txt", "Chép khung .dotx riêng của đơn vị vào đây, tên file không dấu, "
+            "ví dụ giay-moi-hop.dotx. Mở lại cửa sổ Tạo văn bản là thấy.\r\n".encode("utf-8-sig"))
         khung = sorted((GOC / "khung").glob("*/*.dotx"))
         for f in khung:
             ghi(f"ND30-khung/{f.parent.name}/{f.name}", f.read_bytes())

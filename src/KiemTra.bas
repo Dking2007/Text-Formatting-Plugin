@@ -2,6 +2,8 @@ Option Explicit
 ' Chỉ đọc văn bản, không sửa gì. Khoảng cho phép nằm trong DuLieu (sinh từ khung/kiem_tra.py).
 Private Const TRON As Long = 9999999   ' Word trả số này khi một vùng có nhiều giá trị
 Private Const PHONG As String = "Times New Roman"
+Private diemTruoc As String, soDieu As Long, coKinhGui As Boolean, nhuTren As Range
+Private canCuCuoi As Range, dongKy As Long, thuaLenh As Range
 
 Public Function HeCua(doc As Document) As String
     Dim p As Paragraph, s As String
@@ -81,7 +83,16 @@ Private Sub KiemLe(kq As Collection, ByVal he As String, ByVal ma As String, ByV
 End Sub
 
 Private Sub KiemSoTrang(doc As Document, kq As Collection)
-    Dim f As Field, h As HeaderFooter
+    Dim f As Field, h As HeaderFooter, x As HeaderFooter
+    For Each x In doc.Sections(1).Footers
+        For Each f In x.Range.Fields
+            If f.Type = wdFieldPage Then
+                ThemLoi kq, "xem", "so_trang", "Số trang ở cuối trang", "Cuối trang", "Đầu trang, căn giữa, từ trang 2", 0, "qh", _
+                    doc.Paragraphs(1).Range
+                Exit Sub
+            End If
+        Next
+    Next
     Set h = doc.Sections(1).Headers(wdHeaderFooterPrimary)
     For Each f In h.Range.Fields
         If f.Type = wdFieldPage Then
@@ -123,7 +134,10 @@ End Sub
 Private Sub KiemChu(kq As Collection, m() As String, r As Range)
     Dim x As Double, f As Font
     Set f = r.Font
-    If f.Name <> PHONG Then
+    If CoPhongRieng(r) Then
+        ThemLoi kq, "xem", "phong_cu", "Phông cũ hoặc phông ký hiệu", IIf(f.Name = "", "Nhiều phông", f.Name), _
+            "Đổi mã sang Unicode trước. Đổi thẳng phông thì chữ bị vỡ", 0, m(7), r
+    ElseIf f.Name <> PHONG Then
         ThemLoi kq, "sai", "phong", m(6) & ": phông chữ", IIf(f.Name = "", "Nhiều phông", f.Name), PHONG, 0, m(7), r
     End If
     x = f.Size
@@ -144,6 +158,29 @@ Private Sub KiemChu(kq As Collection, m() As String, r As Range)
         End If
     End If
 End Sub
+
+' Phông mã cũ (TCVN3, VNI) và phông ký hiệu: đổi sang Times New Roman là hỏng chữ
+Private Function PhongRieng(ByVal s As String) As Boolean
+    PhongRieng = s Like ".Vn*" Or s Like "VNI-*" Or s Like "Symbol*" Or s Like "Wingdings*" Or s Like "Webdings*" Or s Like "Cambria Math*"
+End Function
+
+Private Function CoPhongRieng(r As Range) As Boolean
+    Dim w As Range, c As Range
+    If r.Font.Name <> "" Then
+        CoPhongRieng = PhongRieng(r.Font.Name)
+        Exit Function
+    End If
+    For Each w In r.Words
+        If w.Font.Name <> "" Then
+            If PhongRieng(w.Font.Name) Then CoPhongRieng = True
+        Else
+            For Each c In w.Characters
+                If PhongRieng(c.Font.Name) Then CoPhongRieng = True
+            Next
+        End If
+        If CoPhongRieng Then Exit Function
+    Next
+End Function
 
 Private Function CoKhong(ByVal x As Long, ByVal co As String, ByVal khong As String) As String
     If x = TRON Then
@@ -205,6 +242,9 @@ End Function
 ' ---------- Những chỗ chỉ nhắc, không tự sửa ----------
 Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
     Dim cc As ContentControl, p As Paragraph, cuoi As Paragraph, s As String, ten As String, m() As String, r As Range
+    Dim choBang As Range, ganTrongBang As Boolean
+    diemTruoc = "": soDieu = 0: coKinhGui = False: dongKy = 0
+    Set nhuTren = Nothing: Set canCuCuoi = Nothing: Set thuaLenh = Nothing
     For Each cc In doc.ContentControls
         If cc.ShowingPlaceholderText Then
             s = QuyTacCua(CStr(cc.Range.Paragraphs(1).Style))
@@ -215,20 +255,37 @@ Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
         End If
     Next
     For Each p In doc.Paragraphs
-        ten = Mid$(CStr(p.Style), 6)
+        ten = CStr(p.Style)
         s = ChuTrong(p.Range.Text)
-        If ten = "NoiDung" And s <> "" Then
-            If Not p.Range.Information(wdWithInTable) Then Set cuoi = p
-            If Left$(p.Range.Text, 1) = " " Or Left$(p.Range.Text, 1) = vbTab Or Left$(p.Range.Text, 1) = ChrW(160) Then
-                ThemLoi kq, "xem", "cach_dau", "Thụt dòng bằng dấu cách", "Có dấu cách hoặc tab ở đầu đoạn", _
-                    "Xóa dấu cách, thụt dòng do định dạng lo", 0, "than", p.Range
+        If s = "" Then
+            ' dòng trống, bỏ qua
+        ElseIf Left$(ten, 5) = he & " " Then
+            KiemChuViet kq, he, Mid$(ten, 6), s, p
+            If Mid$(ten, 6) = "NoiDung" And Not p.Range.Information(wdWithInTable) Then Set cuoi = p
+            If Not choBang Is Nothing Then BaoChuaGan kq, choBang
+            Set choBang = Nothing
+            ganTrongBang = p.Range.Information(wdWithInTable)
+        ElseIf p.Range.Information(wdWithInTable) Then
+            ' Bảng số liệu thì không cần gắn loại. Chỉ báo dòng nằm cạnh thành phần đã nhận ra, như khối đầu và khối ký
+            If ganTrongBang Then
+                BaoChuaGan kq, p.Range
+            Else
+                Set choBang = p.Range
             End If
-        ElseIf ten = "DiaDanh" Then
-            If NgayThieuSo0(s) Then
-                ThemLoi kq, "xem", "ngay", "Ngày, tháng thiếu số 0", s, "Ngày dưới 10 và tháng 1, 2 có số 0 ở trước", 0, "ngay", p.Range
+            ganTrongBang = False
+        Else
+            Set choBang = Nothing
+            ganTrongBang = False
+            If p.Range.ListFormat.ListType <> 0 Then
+                ThemLoi kq, "xem", "tu_dong", "Đánh số tự động, chưa kiểm", Left$(s, 40), _
+                    "Gõ số bằng tay rồi bấm Gắn loại thì tool mới kiểm được", 0, "than", p.Range
+            Else
+                BaoChuaGan kq, p.Range
             End If
         End If
     Next
+    KetLoGic kq, doc
+    KiemBang kq, doc
     If Not cuoi Is Nothing Then
         s = ChuTrong(cuoi.Range.Text)
         Set r = cuoi.Range
@@ -240,6 +297,104 @@ Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
     End If
     TimChu doc, kq, " điều ^#", "vien_dan", "Viện dẫn chưa viết hoa", "điều", "Điều, ví dụ: khoản 2 Điều 5"
     TimChu doc, kq, ChrW(208), "chu_d", "Chữ Đ gõ sai mã", "Ký tự lạ trông giống Đ", "Gõ lại chữ Đ bằng bộ gõ tiếng Việt"
+End Sub
+
+' ---------- Lỗi trong lời văn của từng thành phần: chỉ báo, vì sửa là đổi chữ ----------
+
+Private Sub Bao1(kq As Collection, ByVal ma As String, ByVal ten As String, ByVal dang As String, ByVal dung As String, ByVal o As String, r As Range)
+    ThemLoi kq, "xem", ma, ten, Left$(dang, 60), dung, 0, o, r
+End Sub
+
+Private Sub KiemChuViet(kq As Collection, ByVal he As String, ByVal loai As String, ByVal s As String, p As Paragraph)
+    Dim k As String, i As Long
+    k = KhongDau(s)
+    Select Case loai
+        Case "QuocHieu"
+            If he = "ND30" And s <> "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM" And s <> "CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM" Then
+                Bao1 kq, "quoc_hieu", "Quốc hiệu viết chưa đúng", s, "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "qh", p.Range
+            End If
+        Case "TieuNgu"
+            If s <> "Độc lập - Tự do - Hạnh phúc" Then
+                Bao1 kq, "tieu_ngu", "Tiêu ngữ viết chưa đúng", s, "Độc lập - Tự do - Hạnh phúc, gạch nối có cách hai bên", "qh", p.Range
+            End If
+        Case "SoKyHieu"
+            If k Like "so: #/*" Or k Like "so #-*" Then Bao1 kq, "so_0", "Số thiếu số 0", s, "Số dưới 10 thêm số 0 ở trước", "so", p.Range
+            If he = "ND30" And s Like "*/CV-*" Then Bao1 kq, "so_cv", "Ký hiệu công văn thừa chữ CV", s, "Công văn không ghi CV, ví dụ: 05/UBND-VP", "so", p.Range
+        Case "DiaDanh"
+            If NgayThieuSo0(s) Then Bao1 kq, "ngay", "Ngày, tháng thiếu số 0", s, "Ngày dưới 10 và tháng 1, 2 có số 0 ở trước", "ngay", p.Range
+            If InStr(k, ", ngay") = 0 Then Bao1 kq, "phay", "Thiếu dấu phẩy sau địa danh", s, "Ví dụ: Hà Nội, ngày 05 tháng 01 năm 2026", "ngay", p.Range
+            If he = "ND30" And k Like "*thang 0[3-9]*" Then Bao1 kq, "thang_0", "Tháng thừa số 0", s, "Chỉ tháng 1 và 2 bắt buộc có số 0 ở trước", "ngay", p.Range
+        Case "TrichYeuCongVan"
+            If he = "ND30" And Left$(s, 3) <> "V/v" And k Like "v/v*" Then Bao1 kq, "vv", "Trích yếu công văn", s, "Bắt đầu bằng V/v", "trich", p.Range
+        Case "KinhGui", "KinhTrinh": coKinhGui = True
+        Case "CanCu"
+            If Right$(s, 1) <> ";" And Right$(s, 1) <> "." Then Bao1 kq, "can_cu", "Dấu cuối dòng căn cứ", Right$(s, 30), "Dấu ; ở mỗi dòng, dòng cuối là dấu chấm", "can", p.Range
+            Set canCuCuoi = p.Range
+        Case "NoiDung", "Dieu"
+            If Left$(p.Range.Text, 1) = " " Or Left$(p.Range.Text, 1) = vbTab Or Left$(p.Range.Text, 1) = ChrW(160) Then
+                Bao1 kq, "cach_dau", "Thụt dòng bằng dấu cách", "Có dấu cách hoặc tab ở đầu đoạn", "Bấm Dọn khoảng trắng", "than", p.Range
+            End If
+            If k Like "dieu #*" Then
+                i = Val(Mid$(k, 6))
+                If soDieu > 0 And i <> soDieu + 1 Then
+                    Bao1 kq, "so_dieu", "Số Điều không liên tục", "Điều " & i & " đứng sau Điều " & soDieu, "Kiểm lại số thứ tự Điều", "than", p.Range
+                End If
+                soDieu = i
+            End If
+            If LCase$(s) Like "?) *" Then
+                If LCase$(Left$(s, 1)) = "e" And diemTruoc = "d" Then Bao1 kq, "diem", "Thiếu điểm đ)", "e) đứng ngay sau d)", "Thứ tự là d), đ), e)", "than", p.Range
+                diemTruoc = LCase$(Left$(s, 1))
+            End If
+        Case "ChucVu"
+            dongKy = dongKy + 1
+            If k Like "tl.*" And InStr(p.Range.Text, Chr$(11)) = 0 Then Set thuaLenh = p.Range
+        Case "HoTen"
+            If UCase$(s) = s Then Bao1 kq, "ten_hoa", "Tên người ký viết hoa toàn bộ", s, "Chỉ viết hoa chữ cái đầu mỗi tiếng", "ky", p.Range
+            If k Like "ths.*" Or k Like "ts.*" Or k Like "pgs.*" Or k Like "gs.*" Then
+                Bao1 kq, "hoc_vi", "Có học vị trước tên người ký", s, "Không ghi, trừ ngành có quy định riêng", "ky", p.Range
+            End If
+        Case "NoiNhanMuc"
+            If k Like "*nhu tren*" Then Set nhuTren = p.Range
+            If k Like "- luu*" Then
+                If he = "ND30" And Not (k Like "- luu:*") Then Bao1 kq, "luu", "Dòng Lưu thiếu dấu hai chấm", s, "- Lưu: VT, đơn vị soạn thảo.", "nhan", p.Range
+                If Right$(s, 1) <> "." Then Bao1 kq, "luu_cham", "Dòng Lưu thiếu dấu chấm", s, "Dòng cuối của Nơi nhận kết thúc bằng dấu chấm", "nhan", p.Range
+            End If
+    End Select
+End Sub
+
+Private Sub BaoChuaGan(kq As Collection, r As Range)
+    ThemLoi kq, "xem", "chua_gan", "Đoạn chưa rõ loại, chưa kiểm", Left$(ChuTrong(r.Text), 40), _
+        "Bấm Gắn loại trên tab rồi chọn loại của đoạn này", 0, "than", r
+End Sub
+
+' Những lỗi chỉ thấy khi đã đọc hết văn bản
+Private Sub KetLoGic(kq As Collection, doc As Document)
+    If Not nhuTren Is Nothing And Not coKinhGui Then
+        Bao1 kq, "nhu_tren", "Có “Như trên” nhưng không có Kính gửi", "- Như trên;", "Ghi tên nơi nhận cụ thể", "nhan", nhuTren
+    End If
+    If Not canCuCuoi Is Nothing Then
+        If Right$(ChuTrong(canCuCuoi.Text), 1) = ";" Then
+            Bao1 kq, "can_cu_cuoi", "Dòng căn cứ cuối", "Kết thúc bằng ;", "Dòng cuối kết thúc bằng dấu chấm", "can", canCuCuoi
+        End If
+    End If
+    If Not thuaLenh Is Nothing And dongKy = 1 Then
+        Bao1 kq, "thua_lenh", "Ký thừa lệnh thiếu chức vụ người ký", thuaLenh.Text, "Dòng dưới TL. ghi chức vụ của người ký", "ky", thuaLenh
+    End If
+End Sub
+
+Private Sub KiemBang(kq As Collection, doc As Document)
+    Dim t As Table, a As Long, b As Long, lap As Long
+    For Each t In doc.Tables
+        lap = -1
+        On Error Resume Next      ' bảng có ô gộp dọc không cho đọc từng hàng
+        a = doc.Range(t.Range.Start, t.Range.Start).Information(wdActiveEndPageNumber)
+        b = t.Range.Information(wdActiveEndPageNumber)
+        lap = t.Rows(1).HeadingFormat
+        On Error GoTo 0
+        If b > a And lap = 0 Then
+            Bao1 kq, "bang", "Bảng sang trang không lặp tiêu đề", "Trang " & a & " đến " & b, "Chọn hàng đầu, tab Bố trí, bấm Lặp lại Hàng Tiêu đề", "than", t.Range
+        End If
+    Next
 End Sub
 
 Private Function ChuTrong(ByVal s As String) As String

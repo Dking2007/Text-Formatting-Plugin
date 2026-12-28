@@ -2,7 +2,7 @@
   <ribbon>
     <tabs>
       <tab id="nd30Tab" label="Thể thức" insertAfterMso="TabReviewWord">
-        <group id="nd30Tao" label="Tạo mới">
+        <group id="nd30Tao" label="1. Tạo mới">
           <button id="nd30BtnTao" size="large" label="Tạo văn bản" image="tao" tag="tao" onAction="Lenh" screentip="Tạo văn bản" supertip="Chọn trong 64 khung hành chính và văn bản Đảng, điền thông tin rồi tạo."/>
           <button id="nd30Cv" label="Công văn" tag="18-cong-van" onAction="Lenh"/>
           <button id="nd30Qd" label="Quyết định" tag="02a-quyet-dinh-truc-tiep" onAction="Lenh"/>
@@ -11,11 +11,45 @@
           <button id="nd30Kh" label="Kế hoạch" tag="10-ke-hoach" onAction="Lenh"/>
           <button id="nd30Tb" label="Thông báo" tag="07-thong-bao" onAction="Lenh"/>
         </group>
-        <group id="nd30Soat" label="Soát thể thức">
+        <group id="nd30Cu" label="1. File cũ">
+          <button id="nd30BtnNhan" size="large" label="Nhận diện" image="nhan" tag="nhan" onAction="Lenh" screentip="Nhận diện file cũ" supertip="Tìm Quốc hiệu, số ký hiệu, Điều, nơi nhận... để kiểm tra được đủ. Không đổi chữ."/>
+          <menu id="nd30Gan" label="Gắn loại" screentip="Gắn loại cho đoạn đang chọn" supertip="Dùng cho đoạn mà Nhận diện không chắc.">
+            <menuSeparator id="nd30Gs0" title="Đầu văn bản"/>
+            <button id="nd30GQuocHieu" label="Quốc hiệu" tag="gan:QuocHieu" onAction="Lenh"/>
+            <button id="nd30GTieuNgu" label="Tiêu ngữ" tag="gan:TieuNgu" onAction="Lenh"/>
+            <button id="nd30GCoQuanChuQuan" label="Cơ quan chủ quản" tag="gan:CoQuanChuQuan" onAction="Lenh"/>
+            <button id="nd30GCoQuanBanHanh" label="Cơ quan ban hành" tag="gan:CoQuanBanHanh" onAction="Lenh"/>
+            <button id="nd30GSoKyHieu" label="Số, ký hiệu" tag="gan:SoKyHieu" onAction="Lenh"/>
+            <button id="nd30GTrichYeuCongVan" label="Trích yếu công văn (V/v)" tag="gan:TrichYeuCongVan" onAction="Lenh"/>
+            <button id="nd30GDiaDanh" label="Địa danh, ngày tháng" tag="gan:DiaDanh" onAction="Lenh"/>
+            <button id="nd30GTenLoai" label="Tên loại" tag="gan:TenLoai" onAction="Lenh"/>
+            <button id="nd30GTrichYeu" label="Trích yếu" tag="gan:TrichYeu" onAction="Lenh"/>
+            <button id="nd30GKinhGui" label="Kính gửi" tag="gan:KinhGui" onAction="Lenh"/>
+            <button id="nd30GKinhGuiMuc" label="Danh sách kính gửi" tag="gan:KinhGuiMuc" onAction="Lenh"/>
+            <menuSeparator id="nd30Gs1" title="Lời văn"/>
+            <button id="nd30GNoiDung" label="Nội dung, khoản, điểm" tag="gan:NoiDung" onAction="Lenh"/>
+            <button id="nd30GCanCu" label="Căn cứ" tag="gan:CanCu" onAction="Lenh"/>
+            <button id="nd30GLenhBanHanh" label="QUYẾT ĐỊNH: hoặc QUYẾT NGHỊ:" tag="gan:LenhBanHanh" onAction="Lenh"/>
+            <button id="nd30GChuong" label="Chương" tag="gan:Chuong" onAction="Lenh"/>
+            <button id="nd30GTenChuong" label="Tên chương" tag="gan:TenChuong" onAction="Lenh"/>
+            <button id="nd30GMucLaMa" label="Mục I, II, III" tag="gan:MucLaMa" onAction="Lenh"/>
+            <button id="nd30GDieu" label="Điều (có tên)" tag="gan:Dieu" onAction="Lenh"/>
+            <button id="nd30GKhoanTieuDe" label="Tiêu đề khoản" tag="gan:KhoanTieuDe" onAction="Lenh"/>
+            <menuSeparator id="nd30Gs2" title="Cuối văn bản"/>
+            <button id="nd30GChucVu" label="Chức vụ người ký" tag="gan:ChucVu" onAction="Lenh"/>
+            <button id="nd30GHoTen" label="Họ tên người ký" tag="gan:HoTen" onAction="Lenh"/>
+            <button id="nd30GNoiNhan" label="Chữ “Nơi nhận:”" tag="gan:NoiNhan" onAction="Lenh"/>
+            <button id="nd30GNoiNhanMuc" label="Danh sách nơi nhận" tag="gan:NoiNhanMuc" onAction="Lenh"/>
+          </menu>
+          <button id="nd30Don" label="Dọn khoảng trắng" tag="don" onAction="Lenh" screentip="Dọn khoảng trắng" supertip="Xóa dấu cách thụt dòng, dấu cách đôi và dòng trống thừa. Các từ giữ nguyên."/>
+          <button id="nd30Noi" label="Nối dòng bị ngắt" tag="noi" onAction="Lenh" screentip="Nối dòng bị ngắt" supertip="Bôi đen các dòng của một đoạn chép từ PDF rồi bấm để nối lại."/>
+        </group>
+        <group id="nd30Soat" label="2. Soát thể thức">
           <button id="nd30BtnKiem" size="large" label="Kiểm tra" image="kiem" tag="kiem" onAction="Lenh" screentip="Kiểm tra thể thức" supertip="Chỉ liệt kê chỗ sai và chỗ cần xem lại, không sửa gì trong văn bản."/>
           <button id="nd30BtnChuan" size="large" label="Chuẩn hóa" image="chuan" tag="chuan" onAction="Lenh" screentip="Chuẩn hóa định dạng" supertip="Sửa định dạng nằm ngoài quy định, giữ nguyên chữ. Bấm Ctrl+Z một lần là hoàn tác."/>
         </group>
-        <group id="nd30ThietLap" label="Thiết lập">
+        <group id="nd30ThietLap" label="Tiện ích">
+          <button id="nd30So" label="Đọc số ra chữ" tag="so" onAction="Lenh" screentip="Đọc số ra chữ" supertip="Bôi đen một số, tool ghi thêm phần bằng chữ ở phía sau."/>
           <button id="nd30Dv" label="Thông tin đơn vị" tag="donvi" onAction="Lenh"/>
           <button id="nd30Hd" label="Hướng dẫn" tag="huongdan" onAction="Lenh"/>
         </group>

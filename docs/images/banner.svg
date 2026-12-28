@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
+  <title id="t">ND30: add-in Word cho văn bản hành chính</title>
+  <desc id="d">Bên trái là tên dự án. Bên phải là một tờ A4 thu nhỏ có các ô Quốc hiệu, số ký hiệu, nội dung, chữ ký; một ô đỏ được sửa thành xanh.</desc>
+  <rect width="1280" height="320" fill="#16335F"/>
+  <g font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" fill="#FFFFFF">
+    <text x="64" y="142" font-size="76" font-weight="700">ND30</text>
+    <text x="64" y="194" font-size="27">Add-in Word soạn và soát văn bản hành chính</text>
+    <text x="64" y="236" font-size="19" fill="#C9D6EA">Nghị định 30/2020/NĐ-CP và văn bản Đảng · chạy offline · mã nguồn mở</text>
+  </g>
+  <g transform="translate(850 28)">
+    <rect width="190" height="268" fill="#FFFFFF"/>
+    <g fill="#C3CCD9">
+      <rect x="24" y="18" width="54" height="13"/><rect x="88" y="18" width="84" height="13"/>
+      <rect x="28" y="38" width="44" height="8"/>
+      <rect x="60" y="82" width="86" height="12"/>
+      <rect x="24" y="106" width="148" height="88"/><rect x="24" y="210" width="50" height="30"/><rect x="100" y="210" width="66" height="36"/>
+    </g>
+    <rect x="96" y="38" width="66" height="8" fill="#C62F22"/>
+    <rect x="54" y="62" width="76" height="11" fill="#E0A41F"/>
+  </g>
+  <path d="M1058 162h36m-11-11 11 11-11 11" fill="none" stroke="#C9D6EA" stroke-width="4"/>
+  <g transform="translate(1112 74)">
+    <rect width="122" height="172" fill="#FFFFFF"/>
+    <g fill="#1D4B8F">
+      <rect x="15" y="12" width="35" height="8"/><rect x="56" y="12" width="54" height="8"/>
+      <rect x="18" y="25" width="28" height="5"/><rect x="62" y="25" width="42" height="5"/>
+      <rect x="35" y="40" width="49" height="7"/><rect x="38" y="53" width="55" height="7"/>
+      <rect x="15" y="68" width="95" height="57"/><rect x="15" y="135" width="32" height="19"/><rect x="64" y="135" width="42" height="23"/>
+    </g>
+  </g>
+</svg>

@@ -26,7 +26,7 @@ Chỉ đọc mã, chưa chạy dự án nào. Cột "Đã xem" ghi đúng phần
 
 | Phần | Cách chọn | Lý do |
 |---|---|---|
-| Nhận ra từng thành phần | Đọc **style** của khung. File cũ thì người dùng bấm nút gắn loại | Biết chắc, không phải đoán |
+| Nhận ra từng thành phần | Đọc **style** của khung. File cũ thì tool nhận ra dòng có dấu hiệu rõ, dòng không chắc để người dùng gắn | Biết chắc, không phải đoán |
 | Quy tắc | Giá trị mặc định nằm trong style của khung. Khoảng cho phép nằm trong một bảng ở mã | Mỗi con số chỉ có một chỗ để sửa |
 | Kiểm tra | Chỉ đọc, chia ba nhóm: sai, cần xem lại, chưa kiểm được | Không để người dùng tưởng đã kiểm hết |
 | Chuẩn hóa | Chỉ sửa chỗ nằm ngoài khoảng | File đúng thì giữ nguyên (ca L24) |
@@ -49,6 +49,8 @@ src/thu.py              tự kiểm bộ đóng gói
 src/TaoMoi.bas          tạo và điền văn bản từ khung
 src/KiemTra.bas         đọc và liệt kê lỗi
 src/ChuanHoa.bas        sửa lỗi, so chữ, hoàn tác
+src/NhanDien.bas        đoán loại từng đoạn của file cũ, gắn style
+src/DonDep.bas          dọn khoảng trắng, nối dòng, đọc số
 src/GiaoDien.bas        các hộp thoại
 src/Ribbon.bas          nối các nút với lệnh
 src/ribbon.xml          tab và nút trên Word
@@ -80,4 +82,4 @@ WPS, Word trên Mac, Word trên web, soát chính tả, đọc PDF. Có người
 
 ## 7. Giấy phép
 
-Mã sẽ tự viết, không chép từ dự án nào. Dự án không ghi giấy phép chỉ dùng để tham khảo ý tưởng. Nếu sau này lấy một đoạn từ dự án MIT thì phải giữ ghi chú bản quyền của họ. Repo này dùng [giấy phép MIT](LICENSE).
+Mã sẽ tự viết, không chép từ dự án nào. Dự án không ghi giấy phép chỉ dùng để tham khảo ý tưởng. Nếu sau này lấy một đoạn từ dự án MIT thì phải giữ ghi chú bản quyền của họ. Repo này dùng [giấy phép MIT](../LICENSE).

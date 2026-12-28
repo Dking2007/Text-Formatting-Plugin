@@ -1,0 +1,15 @@
+name: Đề xuất
+description: Tính năng mới, thêm khung, sửa quy tắc
+labels: [enhancement]
+body:
+  - type: textarea
+    id: nhu-cau
+    attributes:
+      label: Bạn đang gặp khó ở đâu?
+    validations:
+      required: true
+  - type: textarea
+    id: de-xuat
+    attributes:
+      label: Đề xuất
+      description: Nếu sửa quy tắc, ghi rõ điều, khoản làm nguồn

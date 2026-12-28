@@ -1,34 +1,61 @@
 Option Explicit
 
-' Sửa các lỗi "sai" trong ds. Trả về "" nếu tốt, nếu không trả về lý do và văn bản đã được trả lại như cũ.
-Public Function SuaLoi(doc As Document, ds As Collection) As String
-    Dim truoc As String, l As clsLoi, ur As UndoRecord, daSua As Boolean, loi As String
-    truoc = TatCaChu(doc)
+Private chuTruoc As String
+Private ur As UndoRecord
+Public daDoi As Boolean      ' đã sửa ít nhất một chỗ, nếu chưa thì không được Undo nhầm việc của người dùng
+
+' Mọi lệnh sửa văn bản đều nằm giữa MoDau và KetThuc: gộp thành một bước Ctrl+Z,
+' so chữ trước và sau, lệch thì tự hoàn tác.
+Public Sub MoDau(doc As Document, ByVal ten As String)
+    chuTruoc = TatCaChu(doc)
+    daDoi = False
     Set ur = Application.UndoRecord
-    ur.StartCustomRecord "Chuẩn hóa thể thức"
-    On Error GoTo Hong
-    For Each l In ds
-        If l.Loai = "sai" Then
-            SuaMot l
-            daSua = True
-        End If
-    Next
+    ur.StartCustomRecord ten
+End Sub
+
+' loi: lỗi Word báo giữa chừng. gopTrang: lệnh có dọn khoảng trắng nên chỉ so thứ tự các từ.
+Public Function KetThuc(doc As Document, ByVal loi As String, ByVal gopTrang As Boolean) As String
+    Dim sau As String
     ur.EndCustomRecord
-    On Error GoTo 0
-    If TatCaChu(doc) <> truoc Then
-        doc.Undo 1
-        If TatCaChu(doc) = truoc Then
-            SuaLoi = "Chữ trong văn bản bị thay đổi nên đã tự hoàn tác."
-        Else
-            SuaLoi = "Chữ trong văn bản bị thay đổi. Bấm Ctrl+Z để trả lại như cũ, và đừng lưu file."
+    sau = TatCaChu(doc)
+    If loi = "" Then
+        If gopTrang Then
+            If GopTrang1(sau) = GopTrang1(chuTruoc) Then Exit Function
+        ElseIf sau = chuTruoc Then
+            Exit Function
         End If
     End If
+    If daDoi Or sau <> chuTruoc Then doc.Undo 1
+    If TatCaChu(doc) <> chuTruoc Then
+        KetThuc = "Chữ trong văn bản bị thay đổi. Bấm Ctrl+Z để trả lại như cũ, và đừng lưu file."
+    ElseIf loi = "" Then
+        KetThuc = "Chữ trong văn bản bị thay đổi nên đã tự hoàn tác."
+    Else
+        KetThuc = "Không làm được nên đã trả lại như cũ. Word báo: " & loi
+    End If
+End Function
+
+Private Function GopTrang1(ByVal s As String) As String
+    s = Replace(Replace(Replace(s, vbCr, " "), vbTab, " "), ChrW(160), " ")
+    Do While InStr(s, "  ") > 0
+        s = Replace(s, "  ", " ")
+    Loop
+    GopTrang1 = Trim$(Replace(Replace(s, " " & vbFormFeed, vbFormFeed), vbFormFeed & " ", vbFormFeed))
+End Function
+
+' Sửa các lỗi "sai" trong ds. Trả về "" nếu tốt, nếu không trả về lý do.
+Public Function SuaLoi(doc As Document, ds As Collection) As String
+    Dim l As clsLoi, loi As String
+    MoDau doc, "Chuẩn hóa thể thức"
+    On Error GoTo Hong
+    For Each l In ds
+        If l.Loai = "sai" Then SuaMot l: daDoi = True
+    Next
+    SuaLoi = KetThuc(doc, "", False)
     Exit Function
 Hong:
     loi = Err.Description
-    ur.EndCustomRecord
-    If daSua Then doc.Undo 1
-    SuaLoi = "Không sửa được nên đã trả lại như cũ. Word báo: " & loi
+    SuaLoi = KetThuc(doc, loi, False)
 End Function
 
 Private Sub SuaMot(l As clsLoi)

@@ -6,7 +6,7 @@ Private kh() As String            ' khung đang chọn
 Private oSang As String
 Private dongY As Boolean
 ' Hộp Thông tin đơn vị
-Private nhap(1, 4) As String
+Private nhap(1, 5) As String
 Private heDv As Long
 Private dvXong As Boolean
 ' Hộp Kiểm tra (mở cạnh văn bản)
@@ -117,16 +117,16 @@ End Sub
 ' ---------- Tạo văn bản ----------
 Public Sub MoTao(Optional ByVal chonSan As String = "18-cong-van")
     Dim f As New frmHop, c As Object, i As Long, doc As Document
-    Dim trich As String, gui As String, soan As String, ky As String
+    Dim trich As String, gui As String, soan As String, ky As String, nhan As String
     If DocDonVi("ND30", "ban_hanh") = "" And DocDonVi("DANG", "ban_hanh") = "" Then
         MoDonVi 0      ' lần đầu dùng; bấm Hủy thì các ô đơn vị để trống
     End If
-    ds = Split(DanhMuc(), vbLf)
+    ds = Split(MoiKhung(), vbLf)
     f.Tag = "tao"
-    f.DatKho 609, 366
+    f.DatKho 609, 400
     f.Them "Label", "n_tim", 12, 12, 140, 14, "Tìm loại văn bản"
     f.Them "TextBox", "tim", 12, 27, 162, 21
-    Set c = f.Them("ListBox", "loai", 12, 55, 162, 262)
+    Set c = f.Them("ListBox", "loai", 12, 55, 162, 296)
     c.ColumnCount = 2
     c.ColumnWidths = "160 pt;0 pt"
     Set c = f.Them("Label", "ten", 189, 10, 240, 20)
@@ -143,17 +143,19 @@ Public Sub MoTao(Optional ByVal chonSan As String = "18-cong-van")
     f.Them "Label", "n_ky", 189, 0, 240, 14, "Người ký"
     Set c = f.Them("ComboBox", "ky", 189, 0, 240, 21)
     c.Style = 2
-    Set c = f.Them("Label", "dv", 189, 272, 240, 24)
+    f.Them "Label", "n_nhan", 189, 0, 240, 14, "Nơi nhận khác (cách nhau bằng dấu ;)"
+    f.Them "TextBox", "nhan", 189, 0, 240, 21
+    Set c = f.Them("Label", "dv", 189, 306, 240, 24)
     c.ForeColor = MauPhu
-    f.Them "CommandButton", "sua_dv", 189, 296, 130, 21, "Sửa thông tin đơn vị"
+    f.Them "CommandButton", "sua_dv", 189, 330, 130, 21, "Sửa thông tin đơn vị"
     Set c = f.Them("Label", "sokh", 447, 232, 150, 28)
     c.Font.Bold = True
     Set c = f.Them("Label", "can", 447, 262, 150, 42)
     c.ForeColor = MauPhu
-    Set c = f.Them("CommandButton", "tao", 423, 332, 100, 22, "Tạo văn bản")
+    Set c = f.Them("CommandButton", "tao", 423, 366, 100, 22, "Tạo văn bản")
     NutChinh c
     c.Default = True
-    f.Them "CommandButton", "thoi", 529, 332, 68, 22, "Hủy"
+    f.Them "CommandButton", "thoi", 529, 366, 68, 22, "Hủy"
     NutEsc f
     For i = 0 To UBound(ds)
         If Split(ds(i), "|")(1) = chonSan Then kh = Split(ds(i), "|")
@@ -167,11 +169,12 @@ Public Sub MoTao(Optional ByVal chonSan As String = "18-cong-van")
         If f.Controls("gui").Visible Then gui = f.Controls("gui").Text
         If f.Controls("soan").Visible Then soan = Trim$(f.Controls("soan").Text)
         If f.Controls("ky").Visible Then ky = f.Controls("ky").Text
+        If f.Controls("nhan").Visible Then nhan = f.Controls("nhan").Text
     End If
     f.Thao
     Unload f
     If dongY Then
-        Set doc = TaoVanBan(kh, trich, gui, soan, ky)
+        Set doc = TaoVanBan(kh, trich, gui, soan, ky, nhan)
         Application.StatusBar = "Đã tạo văn bản. Chữ xám trong ngoặc vuông là chỗ cần điền."
     End If
 End Sub
@@ -182,14 +185,14 @@ Private Sub LietKe(f As frmHop, ByVal tim As String)
     Set c = f.Controls("loai")
     c.Clear
     q = KhongDau(Trim$(tim))
-    For n = 0 To 2
+    For n = 0 To 3
         tieuDe = False
         For i = 0 To UBound(ds)
             m = Split(ds(i), "|")
-            hien = (n = 0 And m(7) = "1") Or (n = 1 And m(0) = "ND30" And m(7) <> "1") Or (n = 2 And m(0) = "DANG")
+            hien = (n = 0 And m(7) = "1") Or (n = 1 And m(0) = "ND30" And m(7) = "0") Or (n = 2 And m(0) = "DANG") Or (n = 3 And m(7) = "2")
             If hien And InStr(1, KhongDau(m(2)), q, vbBinaryCompare) > 0 Then
                 If Not tieuDe Then
-                    ThemDong c, Choose(n + 1, "HAY DÙNG", "HÀNH CHÍNH", "VĂN BẢN ĐẢNG"), ""
+                    ThemDong c, Choose(n + 1, "HAY DÙNG", "HÀNH CHÍNH", "VĂN BẢN ĐẢNG", "KHUNG RIÊNG"), ""
                     tieuDe = True
                 End If
                 ThemDong c, "   " & m(2), CStr(i)
@@ -220,6 +223,8 @@ Private Sub HienLoai(f As frmHop)
     XepO f, "gui", CoTruong("kinh_gui_1") Or CoTruong("kinh_trinh_1"), y
     XepO f, "soan", CoTruong("ky_hieu_don_vi") Or CoTruong("don_vi_soan_thao"), y
     XepO f, "ky", CoTruong("ho_ten_ky"), y
+    XepO f, "nhan", CoTruong("noi_nhan_1"), y
+    f.Controls("nhan").Text = DocDonVi(kh(0), "noi_nhan")
     Set c = f.Controls("ky")
     c.Clear
     For Each x In Split(DocDonVi(kh(0), "nguoi_ky"), vbCr)
@@ -269,7 +274,7 @@ Private Sub SuKienTao(f As frmHop, ByVal ten As String, ByVal viec As String)
             End If
             kh = Split(ds(CLng(c.List(i, 1))), "|")
             HienLoai f
-        Case "trich", "gui", "soan"
+        Case "trich", "gui", "soan", "nhan"
             If viec = "doi" And ten = "soan" Then HienSo f
             If viec = "vao" Then
                 o = IIf(ten = "soan", "nhan", ten)
@@ -291,20 +296,20 @@ End Sub
 
 ' ---------- Thông tin đơn vị ----------
 Private Function MaDv(ByVal i As Long) As String
-    MaDv = Choose(i + 1, "chu_quan", "ban_hanh", "tat", "dia_danh", "nguoi_ky")
+    MaDv = Choose(i + 1, "chu_quan", "ban_hanh", "tat", "dia_danh", "nguoi_ky", "noi_nhan")
 End Function
 
 Public Function MoDonVi(ByVal he As Long) As Boolean
     Dim f As New frmHop, c As Object, i As Long, n As Long
     For n = 0 To 1
-        For i = 0 To 4
+        For i = 0 To 5
             nhap(n, i) = DocDonVi(IIf(n = 1, "DANG", "ND30"), MaDv(i))
         Next
     Next
     heDv = he
     ban = True
     f.Tag = "donvi"
-    f.DatKho 390, 312
+    f.DatKho 390, 352
     f.Them("OptionButton", "he0", 12, 10, 150, 18, "Văn bản hành chính").Value = (he = 0)
     f.Them("OptionButton", "he1", 170, 10, 150, 18, "Văn bản Đảng").Value = (he = 1)
     f.Them "Label", "n0", 12, 36, 366, 14, "Cơ quan chủ quản (nếu có)"
@@ -321,11 +326,13 @@ Public Function MoDonVi(ByVal he As Long) As Boolean
     c.MultiLine = True
     c.EnterKeyBehavior = True
     c.ScrollBars = 2
-    Set c = f.Them("Label", "ghi", 12, 256, 366, 14, "Chỉ lưu trên máy này.")
+    f.Them "Label", "n5", 12, 256, 366, 14, "Nơi nhận hay dùng (cách nhau bằng dấu ;)"
+    f.Them "TextBox", "dv5", 12, 271, 366, 21
+    Set c = f.Them("Label", "ghi", 12, 299, 366, 14, "Chỉ lưu trên máy này.")
     c.ForeColor = MauPhu
-    Set c = f.Them("CommandButton", "luu", 226, 280, 76, 22, "Lưu")
+    Set c = f.Them("CommandButton", "luu", 226, 320, 76, 22, "Lưu")
     NutChinh c
-    f.Them "CommandButton", "thoi", 308, 280, 70, 22, "Hủy"
+    f.Them "CommandButton", "thoi", 308, 320, 70, 22, "Hủy"
     NutEsc f
     DoDonVi f
     ban = False
@@ -338,14 +345,14 @@ End Function
 
 Private Sub DoDonVi(f As frmHop)
     Dim i As Long
-    For i = 0 To 4
+    For i = 0 To 5
         f.Controls("dv" & i).Text = Replace(nhap(heDv, i), vbCr, vbCrLf)
     Next
 End Sub
 
 Private Sub GiuDonVi(f As frmHop)
     Dim i As Long
-    For i = 0 To 4
+    For i = 0 To 5
         nhap(heDv, i) = Trim$(Replace(f.Controls("dv" & i).Text, vbLf, ""))
     Next
 End Sub
@@ -366,7 +373,7 @@ Private Sub SuKienDonVi(f As frmHop, ByVal ten As String, ByVal viec As String)
                 Exit Sub
             End If
             For n = 0 To 1
-                For i = 0 To 4
+                For i = 0 To 5
                     GhiDonVi IIf(n = 1, "DANG", "ND30"), MaDv(i), nhap(n, i)
                 Next
             Next
@@ -390,7 +397,7 @@ Public Sub MoKiem(ByVal suaLuon As Boolean)
     chuSauSua = ""
     hinh = HinhMacDinh()
     ten = KhungCua(vb)
-    ds = Split(DanhMuc(), vbLf)
+    ds = Split(MoiKhung(), vbLf)
     For i = 0 To UBound(ds)
         m = Split(ds(i), "|")
         If m(1) = ten And m(0) = HeCua(vb) Then hinh = m(4)
@@ -482,7 +489,7 @@ Private Sub LamMoi()
             .Controls("tong").Caption = "Không thấy chỗ sai"
         End If
         If HeCua(vb) = "" Then
-            .Controls("phu").Caption = "Văn bản không tạo từ khung nên chỉ kiểm khổ giấy và lề."
+            .Controls("phu").Caption = "File cũ, mới kiểm khổ giấy và lề. Bấm Nhận diện để kiểm đủ."
         ElseIf daSua.Count > 0 Then
             .Controls("phu").Caption = "Đã sửa " & daSua.Count & " lỗi, chữ không đổi."
         ElseIf sai > 0 Then
@@ -490,7 +497,7 @@ Private Sub LamMoi()
         Else
             .Controls("phu").Caption = "Không có lỗi định dạng"
         End If
-        .Controls("het").Caption = IIf(sai > 0, "Sửa cả " & sai & " lỗi", "Xong")
+        .Controls("het").Caption = IIf(HeCua(vb) = "", "Nhận diện", IIf(sai > 0, "Sửa cả " & sai & " lỗi", "Xong"))
         .Controls("hoan").Enabled = (daSua.Count > 0)
     End With
     ban = False
@@ -592,7 +599,9 @@ Private Sub SuKienKiem(f As frmHop, ByVal ten As String, ByVal viec As String)
                 SuaTu mot
             End If
         Case "het"
-            If DemSai() > 0 Then
+            If HeCua(vb) = "" Then
+                If ChayNhanDien(vb) Then LamMoi
+            ElseIf DemSai() > 0 Then
                 SuaTu loi
             Else
                 f.Hide
@@ -609,4 +618,72 @@ Private Sub SuKienKiem(f As frmHop, ByVal ten As String, ByVal viec As String)
                 Bao "Bạn đã gõ thêm sau khi sửa. Bấm Ctrl+Z trong Word để lùi từng bước."
             End If
     End Select
+End Sub
+
+' ---------- File cũ ----------
+Private Function BiKhoa(doc As Document) As Boolean
+    BiKhoa = doc.ProtectionType <> wdNoProtection
+    If BiKhoa Then Bao "Văn bản đang bị khóa chỉnh sửa. Vào tab Xem lại, bấm Hạn chế chỉnh sửa để mở khóa rồi thử lại."
+End Function
+
+Private Function ChayNhanDien(doc As Document) As Boolean
+    Dim n As Long, lyDo As String
+    If BiKhoa(doc) Then Exit Function
+    lyDo = NhanDienVanBan(doc, n)
+    If lyDo <> "" Then
+        Bao lyDo
+        Exit Function
+    End If
+    ChayNhanDien = True
+    Application.StatusBar = "Đã gắn loại cho " & n & " đoạn, chưa đổi chữ. Ctrl+Z để hoàn tác."
+End Function
+
+Public Sub NhanDienRoiKiem(doc As Document)
+    If ChayNhanDien(doc) Then MoKiem False
+End Sub
+
+Public Sub GanDoanChon(ByVal ngan As String)
+    Dim lyDo As String
+    If BiKhoa(ActiveDocument) Then Exit Sub
+    lyDo = GanTay(ActiveDocument, Selection.Paragraphs, ngan)
+    If lyDo <> "" Then
+        Bao lyDo
+    Else
+        Application.StatusBar = "Đã gắn loại. Bấm Kiểm tra lại để cập nhật danh sách."
+    End If
+End Sub
+
+Public Sub DonRoiBao()
+    Dim n As Long, lyDo As String
+    If BiKhoa(ActiveDocument) Then Exit Sub
+    If HeCua(ActiveDocument) = "" Then
+        Bao "Bấm Nhận diện trước, để tool biết đâu là lời văn. Khoảng trắng ở phần đầu và chữ ký có thể đang giữ bố cục."
+        Exit Sub
+    End If
+    lyDo = DonVanBan(ActiveDocument, n)
+    If lyDo = "" Then lyDo = IIf(n = 0, "Không có khoảng trắng thừa.", "Đã dọn " & n & " chỗ, các từ không đổi. Ctrl+Z một lần để hoàn tác.")
+    Bao lyDo
+End Sub
+
+Public Sub NoiDongChon()
+    Dim lyDo As String
+    If BiKhoa(ActiveDocument) Then Exit Sub
+    lyDo = NoiDong(ActiveDocument, Selection.Range)
+    If lyDo <> "" Then Bao lyDo
+End Sub
+
+' "1.250.000 đồng" -> "1.250.000 đồng (Bằng chữ: Một triệu hai trăm năm mươi nghìn đồng)"
+Public Sub ChenSoBangChu()
+    Dim r As Range, s As String, dong As Boolean, chu As String
+    If BiKhoa(ActiveDocument) Then Exit Sub
+    Set r = Selection.Range
+    s = Replace(Replace(r.Text, vbCr, ""), ChrW(160), " ")
+    If r.End > r.Start And Right$(r.Text, 1) = vbCr Then r.MoveEnd wdCharacter, -1
+    dong = InStr(1, s, "đồng", vbBinaryCompare) > 0
+    chu = DocSo(Replace(s, "đồng", ""))
+    If chu = "" Then
+        Bao "Bôi đen một số nguyên, ví dụ 1.250.000 hoặc 1.250.000 đồng, rồi bấm lại."
+    Else
+        r.InsertAfter " (Bằng chữ: " & chu & IIf(dong, " đồng", "") & ")"
+    End If
 End Sub

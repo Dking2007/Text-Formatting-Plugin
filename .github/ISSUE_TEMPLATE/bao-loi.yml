@@ -1,0 +1,33 @@
+name: Báo lỗi
+description: Add-in làm sai, báo lỗi hoặc không chạy
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Không gửi công văn thật hay dữ liệu nhạy cảm**, kể cả trong ảnh chụp."
+  - type: textarea
+    id: mo-ta
+    attributes:
+      label: Chuyện gì xảy ra?
+      placeholder: Bấm nút nào, thấy gì, đáng ra phải thế nào
+    validations:
+      required: true
+  - type: input
+    id: word
+    attributes:
+      label: Phiên bản Word và Windows
+      description: Trong Word, xem ở Tệp, Tài khoản, Giới thiệu về Word
+      placeholder: Word 2021 64-bit, Windows 11
+    validations:
+      required: true
+  - type: input
+    id: phien-ban
+    attributes:
+      label: Phiên bản ND30
+      placeholder: "0.3"
+    validations:
+      required: true
+  - type: textarea
+    id: anh
+    attributes:
+      label: Ảnh chụp thông báo lỗi

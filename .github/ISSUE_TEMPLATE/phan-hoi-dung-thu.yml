@@ -1,0 +1,25 @@
+name: Phản hồi dùng thử
+description: Đã cài thử trên Word, kể lại kết quả
+labels: [dung-thu]
+body:
+  - type: input
+    id: word
+    attributes:
+      label: Phiên bản Word và Windows
+      placeholder: Word 2021 64-bit, Windows 11
+    validations:
+      required: true
+  - type: checkboxes
+    id: ket-qua
+    attributes:
+      label: Việc nào chạy được?
+      options:
+        - label: Word mở không báo lỗi, có tab Thể thức
+        - label: Hộp thoại hiện ra, chữ tiếng Việt đủ dấu
+        - label: Tạo văn bản điền đúng chỗ
+        - label: Nhận diện, Kiểm tra liệt kê đúng
+        - label: Chuẩn hóa sửa đúng, Ctrl+Z một lần là về như cũ
+  - type: textarea
+    id: them
+    attributes:
+      label: Chỗ chưa ổn hoặc khó dùng

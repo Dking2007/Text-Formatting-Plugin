@@ -87,6 +87,16 @@ L24 quan trọng nhất: tool sửa nhầm file đã đúng thì tệ hơn là k
 
 [MyWord](https://myword.vn/) là add-in Word đang bán, giá từ 380.000 đ/máy, mua một lần. Có định dạng nhanh theo Nghị định 30, chèn quốc hiệu và khối chữ ký từ thư viện mẫu người dùng tự thêm được, soát chính tả offline.
 
+Đọc thêm [trang giới thiệu](https://myword.vn/) ngày 29/12/2026. Chỉ học ý tưởng từ phần công khai, không cài và không xem mã của họ:
+
+| MyWord giới thiệu | ND30 |
+|---|---|
+| Định dạng theo Nghị định 30 | Có, kèm danh sách lỗi và con số quy định |
+| Đọc số ra chữ | Có từ 0.3 |
+| Kiểm tra logic văn bản (trang không nói kiểm gì) | Có từ 0.3, liệt kê rõ từng luật |
+| Soát chính tả offline | Chưa, cần từ điển có giấy phép mở |
+| Trộn thư, gửi mail, mã QR, in và khóa PDF | Không làm: ngoài việc soát thể thức, trộn thư đã có sẵn trong Word |
+
 - **Học theo:** thư viện mẫu là một thư mục, thêm file vào là dùng được, không phải sửa mã.
 - **Rút kinh nghiệm:** trang này lưu ý phần mềm diệt virus có thể xóa add-in. Tool cần công khai mã nguồn và hướng dẫn cài rõ, không yêu cầu tắt bảo vệ của máy.
 - **Không làm theo:** nút chèn ảnh con dấu và chữ ký. Dễ bị lạm dụng để làm giả văn bản.

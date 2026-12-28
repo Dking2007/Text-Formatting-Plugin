@@ -9,7 +9,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - Mã nguồn mở, miễn phí cho mọi người. Học cách làm từ nhiều dự án rồi tự viết lại, xem [thiết kế](THIET-KE.md).
 - Dùng khung có ô điền sẵn để tool biết chắc từng thành phần, không phải đoán.
 - **Hoàn thiện bộ quy tắc trước**, duyệt xong mới dựng khung.
-- Dựng khung cho **tất cả các loại** cùng lúc bằng một script, xem [khung văn bản](khung/README.md).
+- Dựng khung cho **tất cả các loại** cùng lúc bằng một script, xem [khung văn bản](../khung/README.md).
 
 ## Tổng quan
 
@@ -31,7 +31,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - [x] [Khảo sát các công cụ đang có](KHAO-SAT.md), chọn điểm nên học
 - [x] [Nghiên cứu các kênh video](NGHIEN-CUU-VIDEO.md), lập 24 ca kiểm thử
 - [x] Đọc mã các dự án mở, viết [bản thiết kế](THIET-KE.md)
-- [x] Chọn giấy phép cho repo: [MIT](LICENSE)
+- [x] Chọn giấy phép cho repo: [MIT](../LICENSE)
 - [ ] Tạo công văn giả cài sẵn lỗi theo 24 ca, thử trên vài công cụ có sẵn
 - [ ] Bổ sung quy định riêng của đơn vị, ngành hoặc trường (nếu có)
 - [ ] Bổ sung mẫu hợp đồng, bản ghi nhớ, bản thỏa thuận, thư công (nếu cần dùng)
@@ -58,7 +58,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 
 ## Giai đoạn 3: Add-in (v0.2)
 
-- [x] Thiết kế giao diện và bản mẫu ([giao-dien](giao-dien/README.md))
+- [x] Thiết kế giao diện và bản mẫu ([giao-dien](../giao-dien/README.md))
 Dấu [x] là đã viết xong mã. Chưa việc nào được thử trên Word.
 
 - [x] Tab riêng trên thanh công cụ
@@ -66,10 +66,10 @@ Dấu [x] là đã viết xong mã. Chưa việc nào được thử trên Word.
 - [x] Nút **Kiểm tra**: chỉ liệt kê lỗi, không sửa gì
 - [x] Nút **Chuẩn hóa**: sửa lỗi theo nhãn ô, giữ nguyên giá trị đã nằm trong khoảng cho phép, sau đó báo đã sửa gì và còn chỗ nào cần điền
 - [x] Lưu thông tin đơn vị: tên cơ quan, chữ viết tắt, địa danh, người ký
-- [ ] Lưu nơi nhận hay dùng
+- [x] Lưu nơi nhận hay dùng
 - [x] Tự thêm gạch đầu dòng, dấu câu ở Kính gửi
-- [ ] Tự thêm "Như trên", gạch đầu dòng, dấu câu ở Nơi nhận
-- [ ] Khung đặt trong một thư mục, thêm file vào là có thêm mẫu
+- [x] Tự thêm gạch đầu dòng, dấu câu ở Nơi nhận
+- [x] Khung riêng đặt trong thư mục `rieng`, thêm file vào là có thêm mẫu
 - [x] So chữ trước và sau khi chuẩn hóa, lệch thì tự hoàn tác
 - [x] Gộp mỗi lần chuẩn hóa thành một bước Ctrl+Z
 - [x] Đóng gói `.dotm`, cài vào thư mục Startup của Word
@@ -78,11 +78,17 @@ Dấu [x] là đã viết xong mã. Chưa việc nào được thử trên Word.
 
 ## Giai đoạn 4: Xử lý file cũ (v0.3)
 
-- [ ] Nút gắn loại: Chương, Mục, Điều, Khoản, Điểm, Nội dung, Nơi nhận
-- [ ] Tự gắn các dòng có dấu hiệu rõ ("Điều 1.", "1.", "a)")
-- [ ] Nút **Dọn văn bản**: khoảng trắng thừa, dòng trống thừa, dòng bị ngắt
-- [ ] Tìm chữ `Ð` sai mã và ô còn để trống
-- [ ] Tô vàng chỗ không chắc, không tự sửa
+Dấu [x] là đã viết mã và chạy đúng trên văn bản giả ngoài Word. Chưa việc nào được thử trên Word.
+
+- [x] Menu gắn loại cho đoạn đang chọn
+- [x] Tự nhận ra khối đầu, Chương, Mục, Điều, khoản, điểm, khối ký, Nơi nhận
+- [x] Dọn khoảng trắng, dòng trống thừa. Nút riêng để nối dòng bị ngắt
+- [x] Tìm chữ `Ð` sai mã và ô còn để trống
+- [x] Chỗ không chắc: đưa vào danh sách cần xem, bấm là tới. Không tô vàng, vì tô màu là đổi văn bản và dễ quên xóa trước khi in
+- [x] Kiểm logic lời văn: điểm đ), số Điều, "Như trên", ký thừa lệnh, học vị
+- [x] Đọc số ra chữ
+- [ ] Đoạn đánh số tự động: đổi thành số gõ tay rồi nhận diện
+- [ ] Kiểm độ dài đường kẻ ở file cũ (L07)
 
 **Xong khi:** thử trên bản sao của file cũ, ngoài phần dọn dẹp thì không mất hay đổi chữ nào.
 
@@ -91,7 +97,8 @@ Dấu [x] là đã viết xong mã. Chưa việc nào được thử trên Word.
 - [ ] Chạy đủ 24 ca kiểm thử, trong đó file đã đúng (L24) không bị sửa
 - [ ] Dùng trên bản sao của 5-10 file thật, ghi lỗi vào Issues
 - [ ] Kiểm tra file có bảng, ảnh, chân trang
-- [ ] Bảng: lặp dòng tiêu đề, không cắt đôi hàng, không tràn lề
+- [x] Bảng sang trang không lặp tiêu đề: báo
+- [ ] Bảng: không cắt đôi hàng, không tràn lề
 - [ ] Thử trên một máy khác
 - [ ] Viết hướng dẫn cài, chép vào thư mục Startup, không yêu cầu hạ mức bảo mật của Word
 
@@ -99,7 +106,7 @@ Dấu [x] là đã viết xong mã. Chưa việc nào được thử trên Word.
 
 - [ ] Thay các khung tự chọn (hợp đồng, bản ghi nhớ, bản thỏa thuận, thư công, giấy tờ của Đảng) khi có mẫu thật
 - [ ] Bộ thông số riêng cho từng trường hoặc đơn vị, gồm cả bỏ số trang ở bìa
-- [ ] Cảnh báo phông cũ TCVN3, VNI
+- [x] Cảnh báo phông cũ TCVN3, VNI
 
 ## Cách cập nhật
 

@@ -2,7 +2,7 @@ Option Explicit
 
 ' kh: một dòng của DanhMuc đã tách. Ô nào để trống thì văn bản giữ nguyên chữ gợi ý.
 Public Function TaoVanBan(kh() As String, ByVal trich As String, ByVal gui As String, ByVal soan As String, _
-        ByVal nguoiKy As String) As Document
+        ByVal nguoiKy As String, ByVal nhan As String) As Document
     Dim doc As Document, he As String, duong As String
     he = kh(0)
     duong = ThisDocument.Path & "\ND30-khung\" & IIf(he = "DANG", "dang", "hanh-chinh") & "\" & kh(1) & ".dotx"
@@ -25,6 +25,7 @@ Public Function TaoVanBan(kh() As String, ByVal trich As String, ByVal gui As St
     Dien doc, "don_vi_soan_thao", soan
     DienNguoiKy doc, he, nguoiKy
     DienKinhGui doc, gui
+    DienNoiNhan doc, nhan
     If he = "ND30" Then KeDuoiCoQuan doc
     Set TaoVanBan = doc
 End Function
@@ -106,6 +107,34 @@ Private Sub DienKinhGui(doc As Document, ByVal gui As String)
         r.Style = doc.Styles(wdStyleDefaultParagraphFont)
     End If
 End Sub
+
+' Mỗi nơi một dòng, đặt trước dòng Lưu có sẵn trong khung
+Private Sub DienNoiNhan(doc As Document, ByVal nhan As String)
+    Dim cc As ContentControls, noi As Collection, r As Range, i As Long, s As String
+    Set noi = TachNoiNhan(nhan)
+    Set cc = doc.SelectContentControlsByTag("noi_nhan_1")
+    If noi.Count = 0 Or cc.Count = 0 Then Exit Sub
+    For i = 1 To noi.Count
+        s = s & IIf(i > 1, vbCr, "") & "- " & noi(i) & ";"
+    Next
+    Set r = cc(1).Range.Paragraphs(1).Range
+    r.MoveEnd wdCharacter, -1
+    r.Text = s
+    r.Style = doc.Styles(wdStyleDefaultParagraphFont)
+End Sub
+
+' Khung riêng của đơn vị: mọi file .dotx trong ND30-khung\rieng. Dir$ chỉ đọc đúng tên file không dấu.
+Public Function MoiKhung() As String
+    Dim f As String, ten As String
+    MoiKhung = DanhMuc()
+    f = Dir$(ThisDocument.Path & "\ND30-khung\rieng\*.dotx")
+    Do While f <> ""
+        ten = Left$(f, Len(f) - 5)
+        MoiKhung = MoiKhung & vbLf & "ND30|..\rieng\" & ten & "|" & Replace(ten, "-", " ") & _
+            "|,trich_yeu,kinh_gui_1,ky_hieu_don_vi,ho_ten_ky,noi_nhan_1,|" & HinhMacDinh() & "||Khung riêng của đơn vị.|2"
+        f = Dir$()
+    Loop
+End Function
 
 ' Đường kẻ dài 40% dòng chữ tên cơ quan (quy định từ 1/3 đến 1/2)
 Private Sub KeDuoiCoQuan(doc As Document)

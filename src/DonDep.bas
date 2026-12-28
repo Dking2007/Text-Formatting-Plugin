@@ -1,0 +1,138 @@
+Option Explicit
+' Dọn khoảng trắng. Chỉ đụng phần đã gắn loại, vì khoảng trắng ở chỗ khác có thể đang giữ bố cục.
+Private Const LOI_VAN As String = ",NoiDung,CanCu,Dieu,KhoanTieuDe,MucLaMa,KinhGuiMuc,NoiNhanMuc,"
+
+Public Function DonVanBan(doc As Document, n As Long) As String
+    Dim p As Paragraph, he As String, s As String, trong As Collection, xoa As New Collection, van As New Collection
+    Dim truocOk As Boolean, ok As Boolean, q As Paragraph, loi As String, thongMinh As Boolean
+    he = HeCua(doc)
+    Set trong = New Collection
+    For Each p In doc.Paragraphs
+        s = CStr(p.Style)
+        ok = Left$(s, 5) = he & " " And Not p.Range.Information(wdWithInTable)
+        If p.Range.Text = vbCr And Not p.Range.Information(wdWithInTable) Then
+            If p.Range.ShapeRange.Count = 0 Then
+                trong.Add p
+            Else
+                truocOk = False      ' dòng trống đang neo hình
+            End If
+        ElseIf Right$(s, 3) <> " Ke" Then
+            If truocOk And ok Then
+                For Each q In trong
+                    xoa.Add q
+                Next
+            End If
+            Set trong = New Collection
+            truocOk = ok
+            If Left$(s, 5) = he & " " And InStr(1, LOI_VAN, "," & Mid$(s, 6) & ",", vbBinaryCompare) > 0 Then van.Add p
+        End If
+    Next
+    MoDau doc, "Dọn khoảng trắng"
+    ' Bật tùy chọn này thì Word tự xóa thêm dấu cách khi xóa chữ, dễ dính hai từ vào nhau
+    thongMinh = Options.SmartCutPaste
+    Options.SmartCutPaste = False
+    On Error GoTo Hong
+    For Each p In van
+        If DonDoan(doc, p) > 0 Then n = n + 1: daDoi = True
+    Next
+    For Each p In xoa
+        p.Range.Delete
+        daDoi = True
+        n = n + 1
+    Next
+    Options.SmartCutPaste = thongMinh
+    DonVanBan = KetThuc(doc, "", True)
+    Exit Function
+Hong:
+    loi = Err.Description
+    Options.SmartCutPaste = thongMinh
+    DonVanBan = KetThuc(doc, loi, True)
+End Function
+
+Private Function DonDoan(doc As Document, p As Paragraph) As Long
+    Dim r As Range, i As Long, c As String, n As Long
+    For i = 1 To 200
+        c = Left$(p.Range.Text, 1)
+        If c <> " " And c <> vbTab And c <> ChrW(160) Then Exit For
+        doc.Range(p.Range.Start, p.Range.Start + 1).Delete
+        n = 1
+    Next
+    For i = 1 To 500
+        If InStr(p.Range.Text, "  ") = 0 Then Exit For
+        Set r = p.Range
+        r.Find.ClearFormatting
+        If Not r.Find.Execute(FindText:="  ", MatchWildcards:=False, Forward:=True, Wrap:=wdFindStop) Then Exit For
+        doc.Range(r.Start, r.Start + 1).Delete
+        n = 1
+    Next
+    DonDoan = n
+End Function
+
+' Nối các dòng đang chọn thành một đoạn, dùng cho chữ chép từ PDF
+Public Function NoiDong(doc As Document, vung As Range) As String
+    Dim i As Long, r As Range, loi As String
+    If vung.Paragraphs.Count < 2 Then
+        NoiDong = "Bôi đen các dòng của một đoạn bị ngắt rồi bấm lại."
+        Exit Function
+    End If
+    If vung.Information(wdWithInTable) Then
+        NoiDong = "Không nối dòng trong bảng."
+        Exit Function
+    End If
+    MoDau doc, "Nối dòng bị ngắt"
+    On Error GoTo Hong
+    For i = vung.Paragraphs.Count - 1 To 1 Step -1
+        Set r = vung.Paragraphs(i).Range
+        doc.Range(r.End - 1, r.End).Text = " "
+        daDoi = True
+    Next
+    NoiDong = KetThuc(doc, "", True)
+    Exit Function
+Hong:
+    loi = Err.Description
+    NoiDong = KetThuc(doc, loi, True)
+End Function
+
+' ---------- Đọc số ra chữ ----------
+Private Function ChuSo(ByVal c As String) As String
+    ChuSo = Split("không một hai ba bốn năm sáu bảy tám chín", " ")(Val(c))
+End Function
+
+Private Function DocBa(ByVal b As String, ByVal du As Boolean) As String
+    Dim t As String, c As String, d As String, kq As String
+    t = Left$(b, 1): c = Mid$(b, 2, 1): d = Right$(b, 1)
+    If du Or t <> "0" Then kq = ChuSo(t) & " trăm"
+    If c = "0" Then
+        If d <> "0" And kq <> "" Then kq = kq & " linh"
+    ElseIf c = "1" Then
+        kq = kq & " mười"
+    Else
+        kq = kq & " " & ChuSo(c) & " mươi"
+    End If
+    If d = "1" And c > "1" Then
+        kq = kq & " mốt"
+    ElseIf d = "5" And c <> "0" Then
+        kq = kq & " lăm"
+    ElseIf d <> "0" Then
+        kq = kq & " " & ChuSo(d)
+    End If
+    DocBa = Trim$(kq)
+End Function
+
+' Nhận "1.250.000". Trả về "" nếu không phải số nguyên dưới 15 chữ số.
+Public Function DocSo(ByVal s As String) As String
+    Dim i As Long, n As Long, b As String, kq As String
+    s = Replace(Replace(Trim$(s), ".", ""), " ", "")
+    If s = "" Or Len(s) > 15 Or s Like "*[!0-9]*" Then Exit Function
+    s = Right$(String$(15, "0") & s, 15)
+    For i = 0 To 4
+        b = Mid$(s, i * 3 + 1, 3)
+        If b <> "000" Then
+            kq = kq & " " & DocBa(b, kq <> "") & Split(" nghìn tỷ, tỷ, triệu, nghìn,", ",")(i)
+        End If
+        n = i
+    Next
+    kq = Trim$(Replace(kq, "  ", " "))
+    If kq = "" Then kq = "không"
+    DocSo = UCase$(Left$(kq, 1)) & Mid$(kq, 2)
+End Function

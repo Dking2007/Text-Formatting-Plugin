@@ -117,4 +117,4 @@ Hợp đồng, bản ghi nhớ, bản thỏa thuận, thư công có trong Đi�
 
 ## 4. File khung
 
-Mọi loại ở trên đều đã có file mẫu, xem [khung văn bản](khung/README.md).
+Mọi loại ở trên đều đã có file mẫu, xem [khung văn bản](../khung/README.md).

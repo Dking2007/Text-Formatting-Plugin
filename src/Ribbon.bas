@@ -3,20 +3,36 @@ Private Const TRANG As String = "https://github.com/Dking2007/Text-Formatting-Pl
 
 ' Mọi nút trên tab đều gọi về đây, phân biệt bằng Tag
 Public Sub Lenh(control As Object)
+    Dim t As String
     On Error GoTo Hong
-    Select Case control.Tag
+    t = control.Tag
+    Select Case t
         Case "tao": MoTao
         Case "donvi": MoDonVi 0
         Case "huongdan": ThisDocument.FollowHyperlink TRANG
-        Case "kiem", "chuan"
-            If Documents.Count = 0 Then
-                Bao "Chưa mở văn bản nào."
-            Else
-                MoKiem control.Tag = "chuan"
-            End If
-        Case Else: MoTao control.Tag
+        Case "kiem", "chuan", "nhan", "don", "noi", "so"
+            LenhVanBan t
+        Case Else
+            If Left$(t, 4) = "gan:" Then LenhVanBan t Else MoTao t
     End Select
     Exit Sub
 Hong:
     Bao "Có lỗi, chưa làm xong. Word báo: " & Err.Description
+End Sub
+
+' Các lệnh cần có văn bản đang mở
+Private Sub LenhVanBan(ByVal t As String)
+    If Documents.Count = 0 Then
+        Bao "Chưa mở văn bản nào."
+        Exit Sub
+    End If
+    Select Case t
+        Case "kiem": MoKiem False
+        Case "chuan": MoKiem True
+        Case "nhan": NhanDienRoiKiem ActiveDocument
+        Case "don": DonRoiBao
+        Case "noi": NoiDongChon
+        Case "so": ChenSoBangChu
+        Case Else: GanDoanChon Mid$(t, 5)
+    End Select
 End Sub
