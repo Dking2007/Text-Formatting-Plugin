@@ -16,7 +16,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 |---|---|---|
 | 1. Thu thập và chốt quy tắc | Bộ quy tắc đủ các loại văn bản, được duyệt | - |
 | 2. Khung công văn | File mẫu mở lên điền được ngay | v0.1 |
-| 3. Add-in | Tab riêng trong Word, có nút Tạo công văn và Chuẩn hóa | v0.2 |
+| 3. Add-in | Tab riêng trong Word, có nút Tạo công văn, Kiểm tra và Chuẩn hóa | v0.2 |
 | 4. Xử lý file cũ | Các nút gắn loại, dọn văn bản copy từ PDF | v0.3 |
 | 5. Thử thật và chia sẻ | Bản ổn định kèm hướng dẫn cài | v1.0 |
 | 6. Thêm khung | Các loại hành chính còn lại, sau đó đến văn bản Đảng | v1.1 trở đi |
@@ -27,6 +27,8 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - [x] Lập [quy tắc chung](QUY-TAC.md) và quy tắc viết hoa
 - [x] Lập [quy tắc riêng cho 29 loại văn bản hành chính](QUY-TAC-TUNG-LOAI.md), gom thành 8 khung
 - [x] Lập [quy tắc văn bản của Đảng](QUY-TAC-DANG.md)
+- [x] [Khảo sát các công cụ đang có](KHAO-SAT.md), chọn điểm nên học
+- [ ] Thử vài công cụ bằng một công văn giả, ghi chỗ sai làm ca kiểm thử
 - [ ] Bổ sung quy định riêng của đơn vị, ngành hoặc trường (nếu có)
 - [ ] Bổ sung mẫu hợp đồng, bản ghi nhớ, bản thỏa thuận, thư công (nếu cần dùng)
 - [ ] Người dùng duyệt các giá trị "Mặc định" và "Tự chọn"
@@ -40,6 +42,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - [ ] Đầu trang: bảng ẩn viền hai cột (cơ quan, số/ký hiệu, "V/v" | Quốc hiệu, Tiêu ngữ, địa danh, ngày tháng)
 - [ ] Phần "Kính gửi" và phần nội dung
 - [ ] Cuối trang: bảng ẩn viền hai cột (Nơi nhận | chức vụ, họ tên người ký)
+- [ ] Giữ khối Nơi nhận và chữ ký không bị tách sang hai trang
 - [ ] Gắn nhãn từng ô điền để add-in tìm được
 
 **Xong khi:** mở bằng Word, điền thử một công văn dài hơn một trang, in ra PDF và mọi mục đều khớp bảng quy tắc.
@@ -48,7 +51,10 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 
 - [ ] Tab riêng trên thanh công cụ
 - [ ] Nút **Tạo công văn**: mở khung mới
-- [ ] Nút **Chuẩn hóa**: áp lại style theo nhãn ô, chỉnh lề và số trang
+- [ ] Nút **Kiểm tra**: chỉ liệt kê lỗi, không sửa gì
+- [ ] Nút **Chuẩn hóa**: sửa lỗi theo nhãn ô, giữ nguyên giá trị đã nằm trong khoảng cho phép, sau đó báo đã sửa gì và còn chỗ nào cần điền
+- [ ] Lưu thông tin đơn vị: tên cơ quan, địa danh, người ký, nơi nhận
+- [ ] Tự thêm "Như trên", gạch đầu dòng, dấu câu ở Kính gửi và Nơi nhận
 - [ ] Gộp mỗi lần chuẩn hóa thành một bước Ctrl+Z
 - [ ] Đóng gói `.dotm`, cài vào thư mục Startup của Word
 
@@ -67,6 +73,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 
 - [ ] Dùng trên bản sao của 5-10 file thật, ghi lỗi vào Issues
 - [ ] Kiểm tra file có bảng, ảnh, chân trang
+- [ ] Bảng: lặp dòng tiêu đề, không cắt đôi hàng, không tràn lề
 - [ ] Thử trên một máy khác
 - [ ] Viết hướng dẫn cài, gồm cả bước bỏ chặn file tải từ mạng
 
@@ -77,6 +84,8 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - [ ] Khung G, F, E: biên bản, giấy mời, giấy giới thiệu, giấy nghỉ phép, công điện
 - [ ] Khung Đ1-Đ4: văn bản của Đảng
 - [ ] Khung H: khi có mẫu thật
+- [ ] Bộ thông số riêng cho từng trường hoặc đơn vị
+- [ ] Cảnh báo phông cũ TCVN3, VNI
 
 ## Cách cập nhật
 

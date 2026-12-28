@@ -7,7 +7,7 @@ Bộ quy tắc gồm 4 file:
 - [Văn bản của Đảng](QUY-TAC-DANG.md)
 - [Nguồn, hiệu lực và chỗ còn thiếu](NGUON.md)
 
-Quy ước: **"Mặc định"** là giá trị tool chọn trong khoảng cho phép. **"Tự chọn"** là chỗ quy định không nói rõ, do nhóm làm tool đề xuất.
+Quy ước: **"Mặc định"** là giá trị tool dùng khi tạo mới hoặc khi sửa chỗ sai; giá trị đã nằm trong khoảng cho phép thì giữ nguyên. **"Tự chọn"** là chỗ quy định không nói rõ, do nhóm làm tool đề xuất.
 
 ## 1. Chọn đúng hệ trước
 
@@ -126,7 +126,7 @@ Văn bản không chia theo điều (báo cáo, kế hoạch...) dùng: `Phần 
 
 | Nhóm | Cách xử lý |
 |---|---|
-| Trang, lề, font, cỡ, kiểu, căn lề, giãn dòng, số trang | Tự sửa |
+| Trang, lề, font, cỡ, kiểu, căn lề, giãn dòng, số trang | Tự sửa khi nằm ngoài khoảng cho phép |
 | Vị trí các ô, đường kẻ, bố cục hai cột | Có sẵn trong khung |
 | Số 0 phía trước, dấu `;` và `.` ở danh sách | Tự sửa trong ô của khung |
 | Dòng nghi là tiêu đề nhưng không chắc | Tô vàng, người dùng quyết định |
