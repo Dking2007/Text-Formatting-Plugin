@@ -107,7 +107,7 @@ Dùng cho quy chế, quy định, đề án... được một quyết định ba
 
 ### Khung H: Loại không có mẫu
 
-Hợp đồng, bản ghi nhớ, bản thỏa thuận, thư công có trong Điều 7 nhưng Phụ lục III không có mẫu. **Tự chọn:** hợp đồng, bản ghi nhớ, bản thỏa thuận dùng đầu trang của khung C và hai bên cùng ký ở cuối. Thư công chưa làm. Cần mẫu thật của đơn vị trước khi dựng.
+Hợp đồng, bản ghi nhớ, bản thỏa thuận, thư công có trong Điều 7 nhưng Phụ lục III không có mẫu. **Tự chọn:** hợp đồng, bản ghi nhớ, bản thỏa thuận dùng đầu trang của khung C và hai bên cùng ký ở cuối. Thư công có "Kính gửi", không có số và Nơi nhận. Các khung này đã dựng tạm, cần so với mẫu thật của đơn vị.
 
 ## 3. Điểm chung cần nhớ
 
@@ -115,10 +115,6 @@ Hợp đồng, bản ghi nhớ, bản thỏa thuận, thư công có trong Đi�
 - Quyền hạn, chức vụ người ký và Nơi nhận phải ngang hàng nhau.
 - "Lưu: VT, [đơn vị soạn thảo]" luôn là dòng cuối của Nơi nhận.
 
-## 4. Thứ tự dựng khung
+## 4. File khung
 
-1. **A** (công văn)
-2. **C** (17 loại dùng chung)
-3. **B** (quyết định, nghị quyết), kèm **D**
-4. **G**, **F**, **E**
-5. **H**, khi có mẫu thật
+Mọi loại ở trên đều đã có file mẫu, xem [khung văn bản](khung/README.md).

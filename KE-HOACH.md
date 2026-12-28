@@ -9,18 +9,18 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - Mã nguồn mở, miễn phí cho mọi người. Học cách làm từ nhiều dự án rồi tự viết lại, xem [thiết kế](THIET-KE.md).
 - Dùng khung có ô điền sẵn để tool biết chắc từng thành phần, không phải đoán.
 - **Hoàn thiện bộ quy tắc trước**, duyệt xong mới dựng khung.
-- Dựng **công văn** đầu tiên, các loại khác theo thứ tự trong [quy tắc từng loại](QUY-TAC-TUNG-LOAI.md).
+- Dựng khung cho **tất cả các loại** cùng lúc bằng một script, xem [khung văn bản](khung/README.md).
 
 ## Tổng quan
 
 | Giai đoạn | Kết quả | Phiên bản |
 |---|---|---|
 | 1. Thu thập và chốt quy tắc | Bộ quy tắc đủ các loại văn bản, được duyệt | - |
-| 2. Khung công văn | File mẫu mở lên điền được ngay | v0.1 |
+| 2. Khung văn bản | 64 file mẫu mở lên điền được ngay | v0.1 |
 | 3. Add-in | Tab riêng trong Word, có nút Tạo công văn, Kiểm tra và Chuẩn hóa | v0.2 |
 | 4. Xử lý file cũ | Các nút gắn loại, dọn văn bản copy từ PDF | v0.3 |
 | 5. Thử thật và chia sẻ | Bản ổn định kèm hướng dẫn cài | v1.0 |
-| 6. Thêm khung | Các loại hành chính còn lại, sau đó đến văn bản Đảng | v1.1 trở đi |
+| 6. Mở rộng | Mẫu thật của đơn vị, bộ thông số riêng | v1.1 trở đi |
 
 ## Giai đoạn 1: Thu thập và chốt quy tắc
 
@@ -39,16 +39,20 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 
 **Xong khi:** người dùng duyệt bộ quy tắc. Đã duyệt ngày 28/12/2026, các mục còn trống làm song song với giai đoạn 2.
 
-## Giai đoạn 2: Khung công văn (v0.1)
+## Giai đoạn 2: Khung văn bản (v0.1)
 
-- [ ] Đặt khổ giấy, lề, số trang
-- [ ] Tạo style riêng cho từng thành phần
-- [ ] Đầu trang: bảng ẩn viền hai cột (cơ quan, số/ký hiệu, "V/v" | Quốc hiệu, Tiêu ngữ, địa danh, ngày tháng)
-- [ ] Phần "Kính gửi" và phần nội dung
-- [ ] Cuối trang: bảng ẩn viền hai cột (Nơi nhận | chức vụ, họ tên người ký)
-- [ ] Giữ khối Nơi nhận và chữ ký không bị tách sang hai trang
-- [ ] Gắn nhãn từng ô điền để add-in tìm được
-- [ ] Lưu dạng file mẫu, mỗi lần mở ra một văn bản mới, không ghi đè bản gốc
+- [x] Đặt khổ giấy, lề, số trang
+- [x] Tạo style riêng cho từng thành phần
+- [x] Đầu trang: bảng ẩn viền hai cột (cơ quan, số/ký hiệu, "V/v" | Quốc hiệu, Tiêu ngữ, địa danh, ngày tháng)
+- [x] Phần "Kính gửi" và phần nội dung
+- [x] Cuối trang: bảng ẩn viền hai cột (Nơi nhận | chức vụ, họ tên người ký)
+- [x] Giữ khối Nơi nhận và chữ ký không bị tách sang hai trang
+- [x] Gắn nhãn từng ô điền để add-in tìm được
+- [x] Lưu dạng file mẫu, mỗi lần mở ra một văn bản mới, không ghi đè bản gốc
+
+- [x] Sinh đủ 31 khung hành chính và 33 khung của Đảng
+- [x] Script kiểm tra mọi khung theo bộ quy tắc
+- [ ] Mở và in thử bằng Word thật
 
 **Xong khi:** mở bằng Word, điền thử một công văn dài hơn một trang, in ra PDF và mọi mục đều khớp bảng quy tắc.
 
@@ -86,13 +90,9 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 - [ ] Thử trên một máy khác
 - [ ] Viết hướng dẫn cài, chép vào thư mục Startup, không yêu cầu hạ mức bảo mật của Word
 
-## Giai đoạn 6: Thêm khung
+## Giai đoạn 6: Mở rộng
 
-- [ ] Khung C: 17 loại có tên loại (báo cáo, kế hoạch, thông báo, tờ trình...)
-- [ ] Khung B và D: quyết định, nghị quyết, văn bản ban hành kèm theo
-- [ ] Khung G, F, E: biên bản, giấy mời, giấy giới thiệu, giấy nghỉ phép, công điện
-- [ ] Khung Đ1-Đ4: văn bản của Đảng
-- [ ] Khung H: khi có mẫu thật
+- [ ] Thay các khung tự chọn (hợp đồng, bản ghi nhớ, bản thỏa thuận, thư công, giấy tờ của Đảng) khi có mẫu thật
 - [ ] Bộ thông số riêng cho từng trường hoặc đơn vị, gồm cả bỏ số trang ở bìa
 - [ ] Cảnh báo phông cũ TCVN3, VNI
 

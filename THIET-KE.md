@@ -39,7 +39,10 @@ Chỉ đọc mã, chưa chạy dự án nào. Cột "Đã xem" ghi đúng phần
 ## 3. Cấu trúc
 
 ```text
-khung/cong-van.dotx     khung công văn, chứa toàn bộ style
+khung/hanh-chinh/       31 khung hành chính, chứa toàn bộ style
+khung/dang/             33 khung của Đảng
+khung/tao_khung.py      sinh lại toàn bộ khung
+khung/kiem_tra.py       kiểm tra khung theo bộ quy tắc
 src/QuyTac.bas          khoảng cho phép của từng style
 src/KiemTra.bas         đọc và liệt kê lỗi
 src/ChuanHoa.bas        sửa lỗi, so chữ, hoàn tác
