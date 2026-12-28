@@ -1,5 +1,16 @@
 # Lịch sử thay đổi
 
+## 0.5.4, thử nghiệm, 29/12/2026
+
+Bản đầu tiên được thử đầy đủ trong Microsoft Word thật (16.0, Windows 11). Tự kiểm: 10 nhóm chức năng và 64 khung đều đạt.
+
+- **Sửa lỗi không tạo được văn bản từ khung** ("Could not open macro storage"). Word không tin thư mục con của Startup nên chặn khung tải từ mạng. Bộ cài nay chép khung vào thư mục Templates, nơi Word tin cậy sẵn. **Cần chạy lại `Cai-dat-ND30.cmd`**, không chỉ thay file `ND30.dotm`.
+- **Nhận diện nhanh hơn nhiều:** văn bản thử 31 trang từ 43 giây còn 3,6 giây.
+- Đổi số tự động: số không còn mang phông khác với chữ của đoạn.
+- Công văn: gõ sẵn "V/v" hay "Về việc" trong trích yếu không còn bị lặp.
+- Đọc số ra chữ: chỉ bôi đen con số mà ngay sau là "đồng" thì vẫn viết đúng thứ tự.
+- Ô Người ký gõ thẳng được, kể cả chỉ có họ tên. Danh sách loại văn bản hết thanh cuộn ngang thừa.
+
 ## 0.5.3, thử nghiệm, 29/12/2026
 
 - Hộp thoại đã nạp được trong Microsoft Word thật (bản 0.5.2).

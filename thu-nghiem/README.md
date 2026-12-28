@@ -12,6 +12,6 @@ Tên cơ quan, người và số liệu đều bịa. Tạo lại bằng `python
 | [chinh-ta-loi.docx](chinh-ta-loi.docx) | Lỗi chính tả, và một câu đúng dễ bị báo oan | Bấm Soát chính tả: 10 chữ nghi sai, 11 chỗ ("xử dụng" 2 chỗ). Câu cuối không bị báo |
 | [phong-cu.docx](phong-cu.docx) | Phông TCVN3, một đoạn VNI, hai đoạn đánh số tự động | Chuyển phông cũ: đọc được hết, đậm giữ nguyên. Đổi số tự động: 2 số thành chữ |
 
-Ngày 29/12/2026 đã chạy mã nhận diện, kiểm tra, dọn và chuẩn hóa trên năm văn bản đầu bằng LibreOffice với mô hình Word giả lập, kết quả đúng như bảng. Mô hình giả lập không có phần vẽ trang nên **chưa kiểm được** số trang (L18), bảng sang trang và tìm chữ "điều 5" viết thường. Chưa chạy trên Word.
+Ngày 29/12/2026 đã chạy cả bảy văn bản trong Microsoft Word thật (16.0), bản ND30 0.5.4, kết quả đúng như bảng và chữ không đổi.
 
 **Chưa có trong các file này:** L04, L06, L07. Riêng L07 (độ dài đường kẻ) tool chưa kiểm ở file cũ.

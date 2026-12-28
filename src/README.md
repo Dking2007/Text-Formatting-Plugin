@@ -1,6 +1,6 @@
-# Add-in ND30, bản v0.5.3 chạy thử
+# Add-in ND30, bản v0.5.4 chạy thử
 
-**Chưa được mở bằng Word thật.** File `.dotm` được đóng gói bằng Python theo đặc tả công khai của Microsoft, nên lần đầu hãy thử với một văn bản nháp.
+**Mới thử trên một máy** (Word 16.0, Windows 11), mọi bài tự kiểm đều đạt. Lần đầu hãy bấm **Tự kiểm**, rồi thử với bản sao của văn bản.
 
 ## Cài
 
@@ -11,7 +11,7 @@ Cần Word trên Windows.
 3. Mở thư mục vừa giải nén, chạy `Cai-dat-ND30.cmd`. Đây là file chữ, mở bằng Notepad xem được nó làm gì. Nó chỉ chép file và đọc vài thông tin về Word, không sửa cài đặt nào.
 4. Mở Microsoft Word. Tab **Thể thức** nằm sau tab Xem lại.
 
-Nếu máy không cho chạy file `.cmd` thì cài tay: nhấn `Windows + R`, dán `%APPDATA%\Microsoft\Word\Startup` rồi Enter, chép `ND30.dotm` và thư mục `ND30-khung` vào đó.
+Nếu máy không cho chạy file `.cmd` thì cài tay: nhấn `Windows + R`, dán `%APPDATA%\Microsoft\Word\Startup` rồi Enter, chép `ND30.dotm` vào đó. Rồi mở `%APPDATA%\Microsoft\Templates` và chép các file `ND30-*.dotx` trong thư mục `ND30-khung` vào. Để sai chỗ thì Word chặn khung tải từ mạng.
 
 ### Không thấy tab Thể thức
 
@@ -23,7 +23,7 @@ Nếu máy không cho chạy file `.cmd` thì cài tay: nhấn `Windows + R`, d�
 3. **Xem Word có báo lỗi gì:** Tùy chọn, Nâng cao, mục Chung, đánh dấu "Hiển thị lỗi giao diện người dùng của bổ trợ" (Show add-in user interface errors), rồi mở lại Word.
 4. Vẫn không được thì mở Issue, kèm ảnh cửa sổ cài, ảnh trang Phần bổ trợ và phiên bản Word.
 
-Gỡ: đóng Word rồi xóa hai thứ vừa chép.
+Gỡ: đóng Word, xóa `ND30.dotm` và thư mục `ND30-khung` trong Startup, xóa các file `ND30-*.dotx` trong Templates.
 
 Đừng bật "Enable all macros" hay tắt phần mềm diệt virus để cài. Nếu máy cơ quan chặn, hãy hỏi bộ phận CNTT. Nếu Word báo lỗi, mở Issue kèm ảnh chụp thông báo và phiên bản Word. Đừng gửi công văn thật.
 
@@ -42,7 +42,7 @@ Gỡ: đóng Word rồi xóa hai thứ vừa chép.
 
 - **Soát chính tả:** liệt kê chữ nghi sai, mỗi chữ kèm câu chứa nó. Bấm **Sửa chỗ này**, **Sửa cả … chỗ**, **Bỏ qua chữ này**, hoặc **Thêm vào từ điển** để không báo lại nữa. Không sửa gì khi bạn chưa bấm.
 
-Khung riêng của đơn vị: chép file `.dotx` vào `ND30-khung/rieng`, tên file không dấu. Muốn điền tự động thì ô trong khung phải có nhãn giống [khung có sẵn](../khung/README.md).
+Khung riêng của đơn vị: chép file `.dotx` vào `%APPDATA%\Microsoft\Word\Startup\ND30-khung\rieng`, tên file không dấu. Khung riêng tải từ mạng có thể bị Word chặn. Muốn điền tự động thì ô trong khung phải có nhãn giống [khung có sẵn](../khung/README.md).
 
 ## Thử lần đầu
 

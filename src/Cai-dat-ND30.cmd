@@ -5,6 +5,7 @@ setlocal DisableDelayedExpansion
 title Cai ND30
 set "GOC=%~dp0"
 set "KHO=%APPDATA%\Microsoft\Word\STARTUP"
+set "MAU=%APPDATA%\Microsoft\Templates"
 set "WORD="
 set "RIENG="
 set "TAT="
@@ -36,9 +37,13 @@ if "%KHO:~-1%"=="\" set "KHO=%KHO:~0,-1%"
 
 if not exist "%KHO%\" md "%KHO%"
 copy /y "%GOC%ND30.dotm" "%KHO%\ND30.dotm" >nul || goto loi_chep
-xcopy "%GOC%ND30-khung" "%KHO%\ND30-khung" /e /i /y /q >nul || goto loi_chep
+xcopy "%GOC%ND30-khung\rieng" "%KHO%\ND30-khung\rieng" /e /i /y /q >nul || goto loi_chep
+rem Khung chung vao thu muc Templates, noi Word tin cay san
+if not exist "%MAU%\" md "%MAU%"
+copy /y "%GOC%ND30-khung\ND30-*.dotx" "%MAU%\" >nul || goto loi_chep
 fc /b "%GOC%ND30.dotm" "%KHO%\ND30.dotm" >nul || goto loi_chep
 echo  [OK] Da chep vao: %KHO%
+echo  [OK] Da chep khung vao: %MAU%
 
 if not defined WORD (
   echo.

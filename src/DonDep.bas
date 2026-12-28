@@ -140,7 +140,7 @@ End Function
 ' Đổi số tự động của Word thành số gõ tay, để nhận diện và gắn loại được. Dấu đầu dòng (gạch, chấm tròn) để nguyên.
 Public Function DoiSoTuDong(doc As Document, n As Long) As String
     Dim p As Paragraph, ds As New Collection, so As New Collection, i As Long, k As String, cu As String, moi As String
-    Dim dai As Long, loi As String
+    Dim dai As Long, loi As String, chu As Font
     If doc.Revisions.Count > 0 Or doc.TrackRevisions Then
         DoiSoTuDong = "Văn bản đang theo dõi thay đổi. Vào tab Xem lại, chấp nhận hết thay đổi và tắt theo dõi rồi bấm lại."
         Exit Function
@@ -170,6 +170,17 @@ Public Function DoiSoTuDong(doc As Document, n As Long) As String
         If moi = k & vbTab & cu Then doc.Range(p.Range.Start + Len(k), p.Range.Start + Len(k) + 1).Text = " "
         If moi = k & cu Then doc.Range(p.Range.Start + Len(k), p.Range.Start + Len(k)).InsertAfter " "
         If p.Range.Text <> k & " " & cu Then Err.Raise 1000, , "số sau khi đổi không như dự tính"
+        ' Word cho số phông của dấu cuối đoạn, có thể khác phông của chữ
+        If Len(cu) > 1 Then
+            Set chu = doc.Range(p.Range.Start + Len(k) + 1, p.Range.Start + Len(k) + 2).Font
+            With doc.Range(p.Range.Start, p.Range.Start + Len(k) + 1).Font
+                .Name = chu.Name
+                .Size = chu.Size
+                .Bold = chu.Bold
+                .Italic = chu.Italic
+                .Color = chu.Color
+            End With
+        End If
         dai = dai + Len(k) + 1
     Next
     DoiSoTuDong = KetThucThay(doc, "", dai)

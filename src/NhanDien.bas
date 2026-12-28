@@ -315,9 +315,10 @@ End Sub
 ' Số liệu style sinh từ khung/tao_khung.py: cỡ|đậm|nghiêng|gạch|hoa|căn|thụt|trái|trước|sau|dòng chính xác|đi liền
 Private Sub TaoStyle(doc As Document, ByVal ten As String)
     Dim s As Style, m() As String
-    For Each s In doc.Styles
-        If s.NameLocal = ten Then Exit Sub
-    Next
+    On Error Resume Next         ' tra thẳng theo tên: duyệt hết style cho từng đoạn làm văn bản dài mất cả phút
+    Set s = doc.Styles(ten)
+    On Error GoTo 0
+    If Not s Is Nothing Then Exit Sub
     m = Split(DinhDangCua(ten), "|")
     Set s = doc.Styles.Add(ten, wdStyleTypeParagraph)
     daDoi = True

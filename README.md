@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/github/license/Dking2007/Text-Formatting-Plugin?label=gi%E1%BA%A5y%20ph%C3%A9p"></a>
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Phiên bản 0.5.3 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.5.3%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
+  <a href="CHANGELOG.md"><img alt="Phiên bản 0.5.4 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.5.4%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
   <img alt="Word trên Windows" src="https://img.shields.io/badge/Word-Windows-1D4B8F">
 </p>
 
@@ -26,7 +26,7 @@
 <p align="center"><img src="docs/images/kiem-tra.gif" width="100%" alt="Hình động: bấm Nhận diện, tool gọi tên từng thành phần của công văn; bấm Kiểm tra thấy 3 chỗ sai và 1 chỗ cần xem; bấm sửa thì định dạng về đúng, chữ không đổi"></p>
 <p align="center"><sub>Hình trên trang này là <b>mô phỏng</b>, dựng bằng <a href="giao-dien/dung_hinh.py">script</a> từ luật và bảng mã của add-in, chưa quay từ Word.</sub></p>
 
-> **Bản thử nghiệm, chưa thử xong trong Word thật.** Tab và hộp thoại đã hiện trong Word; các lệnh còn lại chờ kết quả từ nút **Tự kiểm**. Hãy thử trên bản sao của văn bản, đừng dùng ngay cho văn bản sắp phát hành.
+> **Bản thử nghiệm.** Đã chạy đúng các bài thử trong Word thật, nhưng mới trên một máy và với văn bản giả. Hãy thử trên bản sao của văn bản, đừng dùng ngay cho văn bản sắp phát hành.
 
 [Xem nhanh](#xem-nhanh) · [Bài toán](#bài-toán) · [Người dùng](#người-dùng) · [Tính năng](#tính-năng-chính) · [Cách làm việc](#cách-làm-việc) · [Công nghệ](#công-nghệ) ·
 [Nguyên tắc](#nguyên-tắc-giữ-an-toàn) · [Cài đặt](#cài-đặt) · [Kiến trúc](#kiến-trúc) · [Kiểm thử](#kiểm-thử) ·
@@ -63,7 +63,7 @@ Duyệt từng chữ nghi sai, sửa một chỗ hoặc mọi chỗ. Tool không
 | Văn thư, chuyên viên | Soạn nhanh, đúng ngay từ đầu | 64 khung có ô điền sẵn, thông tin đơn vị chỉ nhập một lần |
 | Người soát văn bản | Biết sai ở đâu và quy định là bao nhiêu | Danh sách lỗi kèm số đang có và số quy định, bấm là tới chỗ sai |
 | Người xử lý file cũ | Đưa về đúng thể thức mà không mất chữ | Chuyển phông cũ, nhận diện, dọn khoảng trắng, chuẩn hóa, so chữ sau mỗi lệnh |
-| Đơn vị có mẫu riêng | Dùng mẫu của mình | Thả file `.dotx` vào thư mục `ND30-khung/rieng` |
+| Đơn vị có mẫu riêng | Dùng mẫu của mình | Thả file `.dotx` vào [thư mục khung riêng](src/README.md#dùng) |
 
 ## Tính năng chính
 
@@ -168,12 +168,12 @@ python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 | Báo oan trên tài liệu của dự án này, khoảng 13.000 chữ | 0, sau khi đã bỏ các cụm từng báo oan |
 | Bộ cài: 5 tình huống trong môi trường giả | Đạt |
 | Tab hiện trong Word thật | Đạt, bản 0.5.1 |
-| Hộp thoại hiện trong Word thật | Đạt, bản 0.5.2 |
-| Tạo, sửa văn bản và Ctrl+Z trong Word thật | **Chưa có kết quả**, chờ nút Tự kiểm ở bản 0.5.3 |
+| Hộp thoại trong Word thật | Đạt, bản 0.5.4 |
+| Tạo, sửa văn bản và Ctrl+Z trong Word thật | Đạt, bản 0.5.4: 10 nhóm chức năng, 64 khung và các file mẫu |
 
 ## Giới hạn
 
-- Chưa được mở bằng Word thật. Chưa hỗ trợ WPS, Word trên Mac và Word trên web.
+- Mới thử trên một máy, Word 16.0 và Windows 11. Chưa hỗ trợ WPS, Word trên Mac và Word trên web.
 - Không kiểm được thẩm quyền ký, căn cứ pháp lý và nội dung. Người soạn tự chịu trách nhiệm.
 - Đoạn đánh số tự động phải bấm Đổi số tự động trước khi nhận diện. Mục lục và tham chiếu chéo trỏ tới số đó cần cập nhật lại.
 - Chuyển phông cũ chỉ hỗ trợ TCVN3 (`.Vn...`) và VNI (`VNI-...`), chưa hỗ trợ VPS, VISCII và các mã khác.

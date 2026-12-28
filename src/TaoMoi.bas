@@ -5,11 +5,21 @@ Public Function TaoVanBan(kh() As String, ByVal trich As String, ByVal gui As St
         ByVal nguoiKy As String, ByVal nhan As String) As Document
     Dim doc As Document, he As String, duong As String
     he = kh(0)
-    duong = ThisDocument.Path & "\ND30-khung\" & IIf(he = "DANG", "dang", "hanh-chinh") & "\" & kh(1) & ".dotx"
-    If Dir$(duong) = "" Then
-        Err.Raise vbObjectError + 1, , "Không thấy khung " & kh(1) & ". Chép lại thư mục ND30-khung vào cạnh file ND30.dotm."
+    ' Word tin thư mục Templates và Startup, không tin thư mục con của Startup: khung tải từ mạng để ở đó sẽ bị chặn
+    If Left$(kh(1), 3) = "..\" Then
+        duong = ThisDocument.Path & "\ND30-khung\" & Mid$(kh(1), 4) & ".dotx"
+    Else
+        duong = Environ$("APPDATA") & "\Microsoft\Templates\ND30-" & IIf(he = "DANG", "dang-", "hanh-chinh-") & kh(1) & ".dotx"
     End If
+    If Dir$(duong) = "" Then
+        Err.Raise vbObjectError + 1, , "Không thấy khung " & duong & ". Hãy chạy lại Cai-dat-ND30.cmd."
+    End If
+    On Error Resume Next
     Set doc = Documents.Add(Template:=duong)
+    On Error GoTo 0
+    If doc Is Nothing Then
+        Err.Raise vbObjectError + 1, , "Word không mở được khung " & duong & ". Nếu là khung riêng tải từ mạng, Word chặn vì chưa tin file đó."
+    End If
     doc.Variables.Add "ND30_khung", kh(1)
     Dien doc, "co_quan_ban_hanh", DocDonVi(he, "ban_hanh")
     If DocDonVi(he, "chu_quan") = "" And DocDonVi(he, "ban_hanh") <> "" Then
@@ -20,6 +30,7 @@ Public Function TaoVanBan(kh() As String, ByVal trich As String, ByVal gui As St
     Dien doc, "ky_hieu_co_quan", DocDonVi(he, "tat")
     Dien doc, "dia_danh", DocDonVi(he, "dia_danh")
     Dien doc, "nam", CStr(Year(Date))
+    If kh(1) Like "*-cong-van" Then trich = BoVeViec(trich)      ' khung đã in sẵn V/v
     Dien doc, "trich_yeu", trich
     Dien doc, "ky_hieu_don_vi", soan
     Dien doc, "don_vi_soan_thao", soan
@@ -28,6 +39,12 @@ Public Function TaoVanBan(kh() As String, ByVal trich As String, ByVal gui As St
     DienNoiNhan doc, nhan
     If he = "ND30" Then KeDuoiCoQuan doc
     Set TaoVanBan = doc
+End Function
+
+Private Function BoVeViec(ByVal s As String) As String
+    BoVeViec = Trim$(s)
+    If LCase$(Left$(BoVeViec, 4)) = "v/v " Then BoVeViec = Trim$(Mid$(BoVeViec, 5))
+    If KhongDau(Left$(BoVeViec, 8)) = "ve viec " Then BoVeViec = Trim$(Mid$(BoVeViec, 9))
 End Function
 
 Private Sub Dien(doc As Document, ByVal nhan As String, ByVal chu As String)
@@ -49,9 +66,9 @@ End Sub
 Private Sub DienNguoiKy(doc As Document, ByVal he As String, ByVal s As String)
     Dim i As Long, cv As String, m() As String
     i = InStrRev(s, ":")
-    If i = 0 Then Exit Sub
-    cv = Trim$(Left$(s, i - 1))
     Dien doc, "ho_ten_ky", Trim$(Mid$(s, i + 1))
+    If i < 2 Then Exit Sub       ' chỉ gõ họ tên, không có chức vụ
+    cv = Trim$(Left$(s, i - 1))
     If he = "DANG" Then
         m = Split(cv, ",", 2)
         If UBound(m) = 1 Then

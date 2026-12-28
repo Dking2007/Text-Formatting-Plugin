@@ -11,12 +11,14 @@ Public Sub MoDau(doc As Document, ByVal ten As String)
     daDoi = False
     Set ur = Application.UndoRecord
     ur.StartCustomRecord ten
+    Application.ScreenUpdating = False
 End Sub
 
 ' loi: lỗi Word báo giữa chừng. gopTrang: lệnh có dọn khoảng trắng nên chỉ so thứ tự các từ.
 Public Function KetThuc(doc As Document, ByVal loi As String, ByVal gopTrang As Boolean) As String
     Dim sau As String
     ur.EndCustomRecord
+    Application.ScreenUpdating = True
     sau = TatCaChu(doc)
     If loi = "" Then
         If gopTrang Then
@@ -39,6 +41,7 @@ End Function
 Public Function KetThucThay(doc As Document, ByVal loi As String, ByVal daiMong As Long) As String
     Dim sau As String
     ur.EndCustomRecord
+    Application.ScreenUpdating = True
     sau = TatCaChu(doc)
     If loi = "" And Len(sau) = daiMong Then Exit Function
     If daDoi Then doc.Undo 1

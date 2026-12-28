@@ -63,7 +63,12 @@ Private Function ThuBuoc(ByVal i As Long) As String
         Case 1
             Can V("") = "" And V(MaHoa("Đơn vị " & Chr$(126) & " ứng dụng")) = "Đơn vị " & Chr$(126) & " ứng dụng", "chữ đọc lại không khớp"
             Can KhongDau("Quyết ĐỊNH ử") = "quyet dinh u", "bỏ dấu sai"
-        Case 2: Can DocSo("1.250.000") = "Một triệu hai trăm năm mươi nghìn", DocSo("1.250.000")
+        Case 2
+            Can DocSo("1.250.000") = "Một triệu hai trăm năm mươi nghìn", DocSo("1.250.000")
+            MoTam "1.250.000 đồng."
+            tam.Range(0, 9).Select
+            ChenSoBangChu
+            Can Left$(tam.Content.Text, 66) = "1.250.000 đồng (Bằng chữ: Một triệu hai trăm năm mươi nghìn đồng).", tam.Content.Text
         Case 3
             MoTao
             MoDonVi 0
@@ -100,6 +105,7 @@ Private Sub MoCongVan()
     Set tam = TaoVanBan(kh, "V/v thử add-in", "Sở A; Sở B", "VP", "GIÁM ĐỐC: Nguyễn Văn A", "Sở C; Sở D")
     tam.Activate
     Can ActiveDocument.FullName = tam.FullName, "không mở được văn bản tạm"
+    Can InStr(1, TatCaChu(tam), "V/v thử add-in", vbBinaryCompare) > 0 And InStr(1, TatCaChu(tam), "V/v V/v", vbBinaryCompare) = 0, "trích yếu bị lặp V/v"
     Can InStr(1, TatCaChu(tam), "Nguyễn Văn A", vbBinaryCompare) > 0 And InStr(1, TatCaChu(tam), "- Sở B.", vbBinaryCompare) > 0 _
         And InStr(1, TatCaChu(tam), "- Sở D;", vbBinaryCompare) > 0, "chữ điền vào khung bị thiếu"
 End Sub
@@ -152,9 +158,11 @@ Private Sub ThuDoiSo()
     Dim n As Long, s As String
     MoTam "Mục đích" & vbCr & "Yêu cầu"
     tam.Content.ListFormat.ApplyNumberDefault
+    tam.Range(0, 8).Font.Name = "Arial"      ' dấu cuối đoạn vẫn mang phông khác
     s = DoiSoTuDong(tam, n)
     Can s = "", s
     Can n = 2 And tam.Content.Text Like "1* Mục đích" & vbCr & "2* Yêu cầu*", "số sau khi đổi: " & tam.Content.Text
+    Can tam.Paragraphs(1).Range.Characters(1).Font.Name = "Arial", "số không cùng phông với chữ"
 End Sub
 
 Private Sub ThuPhong()

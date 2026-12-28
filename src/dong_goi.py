@@ -1,6 +1,6 @@
 """Đóng gói add-in: python src/dong_goi.py (cần python-docx). Không cần Word.
 
-Ra phat-hanh/ND30.zip gồm ND30.dotm và thư mục ND30-khung.
+Ra phat-hanh/ND30.zip gồm ND30.dotm, bộ cài và thư mục ND30-khung.
 """
 import io
 import re
@@ -236,7 +236,7 @@ def main():
             "ví dụ giay-moi-hop.dotx. Mở lại cửa sổ Tạo văn bản là thấy.\r\n".encode("utf-8-sig"))
         khung = sorted((GOC / "khung").glob("*/*.dotx"))
         for f in khung:
-            ghi(f"ND30-khung/{f.parent.name}/{f.name}", f.read_bytes())
+            ghi(f"ND30-khung/ND30-{f.parent.name}-{f.name}", f.read_bytes())
     print(f"Đã đóng gói {len(khung)} khung vào {ra / 'ND30.zip'}")
 
 

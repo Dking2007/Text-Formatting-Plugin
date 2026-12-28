@@ -61,7 +61,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 ## Giai đoạn 3: Add-in (v0.2)
 
 - [x] Thiết kế giao diện và bản mẫu ([giao-dien](../giao-dien/README.md))
-Dấu [x] là đã viết xong mã. Chưa việc nào được thử trên Word.
+Dấu [x] là đã viết xong mã. Từ bản 0.5.4 đã thử trong Word thật trên một máy.
 
 - [x] Tab riêng trên thanh công cụ
 - [x] Nút **Tạo văn bản**: chọn và điền 64 khung
@@ -80,7 +80,7 @@ Dấu [x] là đã viết xong mã. Chưa việc nào được thử trên Word.
 
 ## Giai đoạn 4: Xử lý file cũ (v0.3)
 
-Dấu [x] là đã viết mã và chạy đúng trên văn bản giả ngoài Word. Chưa việc nào được thử trên Word.
+Dấu [x] là đã viết mã và chạy đúng trên văn bản giả. Từ bản 0.5.4 đã thử trong Word thật trên một máy.
 
 - [x] Menu gắn loại cho đoạn đang chọn
 - [x] Tự nhận ra khối đầu, Chương, Mục, Điều, khoản, điểm, khối ký, Nơi nhận

@@ -140,7 +140,7 @@ Public Sub MoTao(Optional ByVal chonSan As String = "18-cong-van")
     f.Them "TextBox", "tim", 12, 27, 162, 21
     Set c = f.Them("ListBox", "loai", 12, 55, 162, 296)
     c.ColumnCount = 2
-    c.ColumnWidths = "160 pt;0 pt"
+    c.ColumnWidths = "142 pt;0 pt"
     Set c = f.Them("Label", "ten", 189, 10, 240, 20)
     c.Font.Size = 12.75
     c.Font.Bold = True
@@ -152,9 +152,8 @@ Public Sub MoTao(Optional ByVal chonSan As String = "18-cong-van")
     f.Them "TextBox", "gui", 189, 0, 240, 21
     f.Them "Label", "n_soan", 189, 0, 240, 14, "Đơn vị soạn thảo (viết tắt)"
     f.Them "TextBox", "soan", 189, 0, 240, 21
-    f.Them "Label", "n_ky", 189, 0, 240, 14, "Người ký"
-    Set c = f.Them("ComboBox", "ky", 189, 0, 240, 21)
-    c.Style = 2
+    f.Them "Label", "n_ky", 189, 0, 240, 14, "Người ký (chức vụ: họ tên)"
+    Set c = f.Them("ComboBox", "ky", 189, 0, 240, 21)      ' chọn sẵn hoặc gõ thẳng
     f.Them "Label", "n_nhan", 189, 0, 240, 14, "Nơi nhận khác (cách nhau bằng dấu ;)"
     f.Them "TextBox", "nhan", 189, 0, 240, 21
     Set c = f.Them("Label", "dv", 189, 306, 240, 24)
@@ -227,7 +226,7 @@ End Function
 
 ' Chỉ hiện ô mà loại văn bản này cần, xếp liền nhau từ trên xuống
 Private Sub HienLoai(f As frmHop)
-    Dim y As Double, x As Variant, c As Object
+    Dim cu As String, y As Double, x As Variant, c As Object
     ban = True
     f.Controls("ten").Caption = kh(2) & IIf(kh(0) = "DANG", " của Đảng", "")
     y = 38
@@ -238,11 +237,12 @@ Private Sub HienLoai(f As frmHop)
     XepO f, "nhan", CoTruong("noi_nhan_1"), y
     f.Controls("nhan").Text = DocDonVi(kh(0), "noi_nhan")
     Set c = f.Controls("ky")
+    cu = c.Text
     c.Clear
     For Each x In Split(DocDonVi(kh(0), "nguoi_ky"), vbCr)
         If Trim$(x) <> "" Then c.AddItem Trim$(x)
     Next
-    If c.ListCount > 0 Then c.ListIndex = 0
+    If c.ListCount > 0 Then c.ListIndex = 0 Else c.Text = cu
     f.Controls("dv").Caption = "Đơn vị: " & IIf(DocDonVi(kh(0), "ban_hanh") = "", "chưa điền", DocDonVi(kh(0), "ban_hanh"))
     f.Controls("can").Caption = kh(6)
     HienSo f
@@ -428,7 +428,7 @@ Public Sub MoKiem(ByVal suaLuon As Boolean)
         ChuThich "Vàng: cần bạn xem lại", 105, RGB(128, 83, 0)
         Set c = .Them("ListBox", "loi", 12, 140, 246, 138)
         c.ColumnCount = 2
-        c.ColumnWidths = "186 pt;50 pt"
+        c.ColumnWidths = "178 pt;48 pt"
         .Them "Label", "ct", 12, 286, 246, 64
         .Them "CommandButton", "mot", 12, 354, 110, 22, "Sửa chỗ này"
         .Them "CommandButton", "tiep", 128, 354, 130, 22, "Tới chỗ tiếp theo"
@@ -702,7 +702,7 @@ End Sub
 
 ' "1.250.000 đồng" -> "1.250.000 đồng (Bằng chữ: Một triệu hai trăm năm mươi nghìn đồng)"
 Public Sub ChenSoBangChu()
-    Dim r As Range, s As String, dong As Boolean, chu As String
+    Dim r As Range, sau As Range, s As String, dong As Boolean, chu As String
     If BiKhoa(ActiveDocument) Then Exit Sub
     Set r = Selection.Range
     s = Replace(Replace(r.Text, vbCr, ""), ChrW(160), " ")
@@ -712,6 +712,13 @@ Public Sub ChenSoBangChu()
     If chu = "" Then
         Bao "Bôi đen một số nguyên, ví dụ 1.250.000 hoặc 1.250.000 đồng, rồi bấm lại."
     Else
+        ' chỉ bôi đen con số mà ngay sau là "đồng" thì lấy cả chữ đồng
+        Set sau = ActiveDocument.Range(r.End, r.End)
+        sau.MoveEnd wdCharacter, 8
+        If Not dong And Left$(sau.Text, 5) = " đồng" And Left$(sau.Text, 8) <> " đồng ch" Then
+            r.MoveEnd wdCharacter, 5
+            dong = True
+        End If
         r.InsertAfter " (Bằng chữ: " & chu & IIf(dong, " đồng", "") & ")"
     End If
 End Sub
@@ -746,7 +753,7 @@ Public Sub MoChinhTa()
         c.Font.Size = 8.25
         Set c = .Them("ListBox", "loi", 12, 66, 246, 138)
         c.ColumnCount = 2
-        c.ColumnWidths = "190 pt;46 pt"
+        c.ColumnWidths = "182 pt;44 pt"
         Set c = .Them("Label", "cau", 12, 212, 246, 56)
         c.BackStyle = 1
         c.BackColor = RGB(255, 255, 255)
