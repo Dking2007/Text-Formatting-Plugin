@@ -1,5 +1,14 @@
 # Lịch sử thay đổi
 
+## 0.5.3, thử nghiệm, 29/12/2026
+
+- Hộp thoại đã nạp được trong Microsoft Word thật (bản 0.5.2).
+- **Sửa lỗi "Subscript out of range"** khi máy chưa điền thông tin đơn vị. Hàm giải mã chữ không chịu được chuỗi rỗng, vì trong Word `Split` của chuỗi rỗng không trả về phần tử nào.
+- Sửa lỗi nút Đóng của bảng thông báo có thể không ăn sau khi một lệnh hỏng giữa chừng.
+- **Thêm nút Tự kiểm** ở nhóm Tiện ích: chạy thử mọi chức năng và mọi khung trên văn bản tạm trong Word của bạn, rồi ghi kết quả ra một văn bản mới. Không đụng tới văn bản đang mở, không ghi thông tin đơn vị hay từ điển.
+- Bảng báo lỗi ghi thêm tên lệnh và phiên bản add-in.
+- Bộ kiểm trước khi đóng gói có thêm `src/ra_vba.py`: rà các lỗi Word từ chối biên dịch mà LibreOffice bỏ qua.
+
 ## 0.5.2, thử nghiệm, 29/12/2026
 
 - Lần đầu có người mở ND30 trong Microsoft Word thật. Tab **Thể thức** và các nút hiện đủ, nhưng hộp thoại không nạp được, Word báo "The ActiveX Designer's Type Information does not match what was saved".

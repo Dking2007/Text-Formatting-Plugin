@@ -67,6 +67,7 @@ End Sub
 
 Public Sub Bao(ByVal s As String)
     Dim f As New frmHop, c As Object
+    ban = False      ' lệnh hỏng giữa chừng có thể để kẹt cờ này, khi đó nút Đóng không ăn
     f.Tag = "bao"
     f.DatKho 330, 130
     f.Them "Label", "chu", 16, 16, 298, 72, s
@@ -74,7 +75,7 @@ Public Sub Bao(ByVal s As String)
     NutChinh c
     c.Default = True
     NutEsc f
-    f.Show
+    f.Mo
     f.Thao
     Unload f
 End Sub
@@ -174,7 +175,7 @@ Public Sub MoTao(Optional ByVal chonSan As String = "18-cong-van")
     LietKe f, ""
     HienLoai f
     dongY = False
-    f.Show
+    f.Mo
     If dongY Then
         If f.Controls("trich").Visible Then trich = Trim$(Replace(Replace(f.Controls("trich").Text, vbCr, " "), vbLf, ""))
         If f.Controls("gui").Visible Then gui = f.Controls("gui").Text
@@ -348,7 +349,7 @@ Public Function MoDonVi(ByVal he As Long) As Boolean
     DoDonVi f
     ban = False
     dvXong = False
-    f.Show
+    f.Mo
     f.Thao
     Unload f
     MoDonVi = dvXong
@@ -442,7 +443,7 @@ Public Sub MoKiem(ByVal suaLuon As Boolean)
     NutEsc hopKt
     LamMoi
     If suaLuon Then SuaTu loi
-    hopKt.Show vbModeless
+    hopKt.Mo vbModeless
 End Sub
 
 Private Sub ChuThich(ByVal chu As String, ByVal y As Double, ByVal mau As Long)
@@ -765,7 +766,7 @@ Public Sub MoChinhTa()
     End With
     NutEsc hopCt
     SoatLai
-    hopCt.Show vbModeless
+    hopCt.Mo vbModeless
 End Sub
 
 Private Sub SoatLai()
@@ -907,7 +908,7 @@ Private Function SuaTuDien() As Boolean
     f.Them "CommandButton", "thoi", 178, 218, 70, 22, "Hủy"
     NutEsc f
     luuTd = False
-    f.Show
+    f.Mo
     If luuTd Then
         For Each x In Split(Replace(f.Controls("ds").Text, vbLf, ""), vbCr)
             If Trim$(x) <> "" Then s = s & IIf(s = "", "", "|") & LCase$(Trim$(x))
@@ -918,3 +919,55 @@ Private Function SuaTuDien() As Boolean
     Unload f
     SuaTuDien = luuTd
 End Function
+
+' ---------- Dùng cho nút Tự kiểm ----------
+Public Sub DongHop()
+    If Not hopKt Is Nothing Then
+        hopKt.Thao
+        Unload hopKt
+        Set hopKt = Nothing
+    End If
+    If Not hopCt Is Nothing Then
+        hopCt.Thao
+        Unload hopCt
+        Set hopCt = Nothing
+    End If
+End Sub
+
+' Bấm thử các nút của một hộp đã dựng xong. Không bấm Lưu và Thêm vào từ điển vì hai nút đó ghi vào máy.
+Public Sub ThuHop(f As frmHop)
+    Dim c As Object, i As Long, x As Variant
+    Select Case f.Tag
+        Case "bao": thuGhi = thuGhi & f.Controls("chu").Caption & vbLf
+        Case "tao"
+            f.Controls("tim").Text = "quyết định"
+            SuKienTao f, "tim", "doi"
+            Set c = f.Controls("loai")
+            For i = 0 To c.ListCount - 1
+                c.ListIndex = i
+                SuKienTao f, "loai", "chon"
+            Next
+            f.Controls("soan").Text = "VP"
+            SuKienTao f, "soan", "doi"
+            SuKienTao f, "soan", "vao"
+            SuKienTao f, "trich", "vao"
+        Case "donvi"
+            SuKienDonVi f, "he1", "bam"
+            SuKienDonVi f, "he0", "bam"
+        Case "kiem"
+            If DemSai() = 0 Then Err.Raise 1000, , "không thấy lỗi cài sẵn"
+            f.Controls("loi").ListIndex = 0
+            For Each x In Array("loi", "tiep", "g_than", "mot", "het")
+                SuKienKiem f, x, "bam"
+            Next
+            If DemSai() > 0 Then Err.Raise 1000, , "sửa xong vẫn còn " & DemSai() & " lỗi"
+            SuKienKiem f, "hoan", "bam"
+            SuKienKiem f, "lai", "bam"
+        Case "chinhta"
+            If loiCt.Count <> 2 Then Err.Raise 1000, , "thấy " & loiCt.Count & " chữ nghi sai, đúng ra là 2"
+            For Each x In Array("loi", "tiep", "mot", "het", "lai", "td", "bo")
+                SuKienCt f, x, "bam"
+            Next
+            If InStr(1, vbCt.Content.Text, "nghành", vbBinaryCompare) > 0 Then Err.Raise 1000, , "chưa sửa được chữ nghành"
+    End Select
+End Sub

@@ -1,4 +1,4 @@
-# Add-in ND30, bản v0.5.2 chạy thử
+# Add-in ND30, bản v0.5.3 chạy thử
 
 **Chưa được mở bằng Word thật.** File `.dotm` được đóng gói bằng Python theo đặc tả công khai của Microsoft, nên lần đầu hãy thử với một văn bản nháp.
 
@@ -35,6 +35,7 @@ Gỡ: đóng Word rồi xóa hai thứ vừa chép.
 - **Nhận diện (file cũ):** tìm từng thành phần của văn bản để kiểm được đủ. Đoạn không chắc thì báo, bạn bấm **Gắn loại** để chọn. Hãy làm trên bản sao.
 - **Dọn khoảng trắng:** xóa dấu cách thụt dòng, dấu cách đôi, dòng trống thừa. Dùng sau Nhận diện.
 - **Nối dòng bị ngắt:** bôi đen các dòng của một đoạn chép từ PDF rồi bấm.
+- **Tự kiểm:** chạy thử mọi chức năng trên văn bản tạm, khoảng một hai phút, rồi ghi kết quả ra văn bản mới. Khi báo lỗi thì gửi kèm kết quả này.
 - **Đọc số ra chữ:** bôi đen một số nguyên rồi bấm.
 - **Kiểm tra:** liệt kê chỗ sai (sửa được) và chỗ cần tự xem lại. Không sửa gì.
 - **Chuẩn hóa:** sửa mọi lỗi định dạng, giữ nguyên chữ. Ctrl+Z một lần là hoàn tác.

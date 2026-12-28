@@ -21,7 +21,7 @@ import vba_bin  # noqa: E402
 
 MODULES = [("ThisDocument", "doc"), ("Chung", "bas"), ("DuLieu", "bas"), ("clsLoi", "cls"), ("clsNut", "cls"),
            ("frmHop", "frm"), ("KiemTra", "bas"), ("ChuanHoa", "bas"), ("NhanDien", "bas"), ("DonDep", "bas"),
-           ("PhongCu", "bas"), ("ChinhTa", "bas"), ("TaoMoi", "bas"), ("GiaoDien", "bas"), ("Ribbon", "bas")]
+           ("PhongCu", "bas"), ("ChinhTa", "bas"), ("TaoMoi", "bas"), ("GiaoDien", "bas"), ("TuKiem", "bas"), ("Ribbon", "bas")]
 HAY_DUNG = {"18-cong-van", "02a-quyet-dinh-truc-tiep", "16-to-trinh", "14-bao-cao", "10-ke-hoach", "07-thong-bao", "15-bien-ban"}
 CAN = {"both": 3, "center": 1, "left": 0}
 # style -> (tên hiện ra, ô trên tờ giấy)
@@ -101,7 +101,8 @@ def du_lieu():
     dong = ["Option Explicit", "' Sinh bởi dong_goi.py từ khung/, không sửa tay", "Public Function DanhMuc() As String",
             "    Dim s As String", f'    s = "{ds[0]}"']
     dong += [f'    s = s & vbLf & "{x}"' for x in ds[1:]]
-    dong += ["    DanhMuc = s", "End Function", "", "Public Function HinhMacDinh() As String",
+    ban = re.search(r"^## ([\d.]+)", (GOC / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)[1]
+    dong += ["    DanhMuc = s", "End Function", "", "Public Function PhienBan() As String", f'    PhienBan = "{ban}"', "End Function", "", "Public Function HinhMacDinh() As String",
              f'    HinhMacDinh = "{hinh(False, set(), dict(ten_loai=1, gui=0, can=0))}"', "End Function", "",
              "Public Function LeCuaHe(ByVal he As String, ByVal ma As String) As String", '    Select Case he & "_" & ma']
     for he in (tk.HANH_CHINH, tk.DANG):

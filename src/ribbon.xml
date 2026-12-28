@@ -54,6 +54,7 @@
         <group id="nd30ThietLap" label="Tiện ích">
           <button id="nd30So" label="Đọc số ra chữ" tag="so" onAction="Lenh" screentip="Đọc số ra chữ" supertip="Bôi đen một số, tool ghi thêm phần bằng chữ ở phía sau."/>
           <button id="nd30Dv" label="Thông tin đơn vị" tag="donvi" onAction="Lenh"/>
+          <button id="nd30Tk" label="Tự kiểm" tag="tukiem" onAction="Lenh" screentip="Tự kiểm add-in" supertip="Chạy thử mọi chức năng trên văn bản tạm, khoảng một hai phút, rồi ghi kết quả ra văn bản mới. Gửi kết quả này khi báo lỗi."/>
           <button id="nd30Hd" label="Hướng dẫn" tag="huongdan" onAction="Lenh"/>
         </group>
       </tab>

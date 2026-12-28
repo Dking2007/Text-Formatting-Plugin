@@ -5,6 +5,7 @@ import struct
 import chinh_ta as ct
 import dong_goi as d
 import phong_cu as pc
+import ra_vba
 import vba_bin as v
 
 # Ví dụ trong đặc tả [MS-OVBA] 3.2.2 và 3.1.6
@@ -46,6 +47,21 @@ for sai in ('Private Const A = "Sở"', 'x = "Sở ~"'):
         continue
     raise AssertionError(sai)
 assert d.dotm()[:2] == b"PK"
+
+# Bộ rà phải bắt được lỗi cài sẵn, và mã thật không được có lỗi nào
+xau = """Private Sub A(a1 As String, b As Long)
+End Sub
+Private Sub B1()
+    Dim x As Variant, y As Long
+    A x, y
+    A "q"
+    s = "%s"
+End Sub
+""" % ("z" * 1100)
+assert len(ra_vba.ra([("X", "bas", xau)])) == 3
+assert not (hong := ra_vba.ra(list(d.ma_nguon()))), hong
+# Hàm nào tách chuỗi rồi lấy ngay phần tử đầu thì phải chịu được chuỗi rỗng: Split("") trong Word không có phần tử nào
+assert re.search(r'If s = "" Then Exit Function.*\n    m = Split', (d.GOC / "src/Chung.bas").read_text(encoding="utf-8"))
 
 # Bảng mã phông cũ: mỗi chữ có đúng một mã, và khớp câu mẫu quen thuộc
 nguyen_am = "àảãáạăằẳẵắặâầẩẫấậđèẻẽéẹêềểễếệìỉĩíịòỏõóọôồổỗốộơờởỡớợùủũúụưừửữứựỳỷỹýỵ"

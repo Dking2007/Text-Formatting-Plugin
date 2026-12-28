@@ -8,6 +8,10 @@ Public Sub DatKho(ByVal rong As Double, ByVal cao As Double)
     Me.BackColor = RGB(244, 245, 247)
 End Sub
 
+Public Sub Mo(Optional ByVal kieu As Long = 1)
+    If dangThu Then ThuHop Me Else Me.Show kieu
+End Sub
+
 Public Function Them(ByVal loai As String, ByVal ten As String, ByVal x As Double, ByVal y As Double, _
         ByVal w As Double, ByVal h As Double, Optional ByVal chu As String = "") As Object
     Dim c As Object, k As clsNut

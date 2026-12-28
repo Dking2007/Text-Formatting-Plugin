@@ -1,0 +1,185 @@
+Option Explicit
+' Nút Tự kiểm: chạy mọi chức năng trên văn bản tạm trong chính Word này rồi ghi kết quả ra một văn bản mới.
+' Chỉ đụng vào văn bản do nó tạo, không ghi thông tin đơn vị hay từ điển.
+Public dangThu As Boolean      ' đang tự kiểm: hộp thoại dựng đủ nhưng không hiện ra
+Public thuGhi As String        ' các thông báo đáng lẽ hiện cho người dùng
+Private tam As Document
+
+Public Sub ChayTuKiem()
+    Dim i As Long, kq As String, s As String, hong As Long, x As Variant, kh() As String, n As Long, bd As Double
+    bd = Timer
+    dangThu = True
+    For i = 1 To 10
+        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 11"
+        s = ThuBuoc(i)
+        If s <> "" Then hong = hong + 1
+        kq = kq & IIf(s = "", "Đạt: ", "LỖI: ") & TenBuoc(i) & IIf(s = "", "", ". " & s) & vbCr
+    Next
+    For Each x In Split(MoiKhung(), vbLf)
+        kh = Split(x, "|")
+        n = n + 1
+        Application.StatusBar = "ND30 đang tự kiểm, bước 11 trên 11, khung thứ " & n
+        s = ThuKhung(kh)
+        If s <> "" Then
+            hong = hong + 1
+            kq = kq & "LỖI: khung " & kh(1) & ". " & s & vbCr
+        End If
+    Next
+    kq = kq & "Đã thử " & n & " khung." & vbCr
+    dangThu = False
+    Application.StatusBar = "ND30 tự kiểm xong."
+    Documents.Add.Content.Text = "ND30 " & PhienBan() & ", Word " & Application.Version & "." & Application.Build & vbCr & _
+        IIf(hong = 0, "Tất cả đều đạt", hong & " chỗ lỗi") & ", mất " & CLng(Timer - bd) & " giây." & vbCr & kq
+End Sub
+
+Private Function TenBuoc(ByVal i As Long) As String
+    TenBuoc = Choose(i, "mã hóa chữ Việt", "đọc số ra chữ", "hộp Tạo văn bản và Thông tin đơn vị", "chuẩn hóa và hoàn tác", _
+        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả")
+End Function
+
+Private Sub Can(ByVal dung As Boolean, ByVal s As String)
+    If Not dung Then Err.Raise 1000, , s
+End Sub
+
+Private Sub DongTam()
+    On Error Resume Next
+    DongHop
+    If Not tam Is Nothing Then tam.Close SaveChanges:=wdDoNotSaveChanges
+    Set tam = Nothing
+End Sub
+
+Private Sub MoTam(ByVal chu As String)
+    Set tam = Documents.Add
+    tam.Content.Text = chu
+    tam.Activate
+    Can ActiveDocument.FullName = tam.FullName, "không mở được văn bản tạm"
+End Sub
+
+Private Function ThuBuoc(ByVal i As Long) As String
+    Dim kq As String
+    thuGhi = ""
+    On Error GoTo Hong
+    Select Case i
+        Case 1
+            Can V("") = "" And V(MaHoa("Đơn vị " & Chr$(126) & " ứng dụng")) = "Đơn vị " & Chr$(126) & " ứng dụng", "chữ đọc lại không khớp"
+            Can KhongDau("Quyết ĐỊNH ử") = "quyet dinh u", "bỏ dấu sai"
+        Case 2: Can DocSo("1.250.000") = "Một triệu hai trăm năm mươi nghìn", DocSo("1.250.000")
+        Case 3
+            MoTao
+            MoDonVi 0
+        Case 4: ThuChuan
+        Case 5: ThuNhanDien
+        Case 6
+            MoTam "Giao Văn phòng thực hiện."
+            Can GanTay(tam, tam.Paragraphs, "NoiDung") = "" And HeCua(tam) = "ND30", "không gắn được loại"
+        Case 7: ThuDoiSo
+        Case 8: ThuPhong
+        Case 9
+            MoCongVan
+            LamSai
+            MoKiem False
+        Case 10
+            MoTam "Các nghành, các cấp trong nghành phối hợp thực hiện viêc này."
+            MoChinhTa
+    End Select
+    kq = thuGhi
+Xong:
+    DongTam
+    ThuBuoc = Trim$(Replace(kq, vbLf, " "))
+    Exit Function
+Hong:
+    kq = Err.Description & ". " & thuGhi
+    Resume Xong
+End Function
+
+Private Sub MoCongVan()
+    Dim x As Variant, kh() As String
+    For Each x In Split(MoiKhung(), vbLf)
+        If InStr(1, x, "|18-cong-van|", vbBinaryCompare) > 0 Then kh = Split(x, "|")
+    Next
+    Set tam = TaoVanBan(kh, "V/v thử add-in", "Sở A; Sở B", "VP", "GIÁM ĐỐC: Nguyễn Văn A", "Sở C; Sở D")
+    tam.Activate
+    Can ActiveDocument.FullName = tam.FullName, "không mở được văn bản tạm"
+    Can InStr(1, TatCaChu(tam), "Nguyễn Văn A", vbBinaryCompare) > 0 And InStr(1, TatCaChu(tam), "- Sở B.", vbBinaryCompare) > 0 _
+        And InStr(1, TatCaChu(tam), "- Sở D;", vbBinaryCompare) > 0, "chữ điền vào khung bị thiếu"
+End Sub
+
+Private Sub LamSai()
+    tam.PageSetup.LeftMargin = MillimetersToPoints(10)
+    tam.Content.Font.Name = "Arial"
+    tam.Content.Font.Size = 20
+End Sub
+
+Private Function SoSai() As Long
+    Dim l As clsLoi
+    For Each l In KiemTraVanBan(tam)
+        If l.Loai = "sai" Then SoSai = SoSai + 1
+    Next
+End Function
+
+Private Sub ThuChuan()
+    Dim truoc As Long, s As String
+    MoCongVan
+    LamSai
+    truoc = SoSai()
+    Can truoc > 2, "không thấy lỗi cài sẵn"
+    s = SuaLoi(tam, KiemTraVanBan(tam))
+    Can s = "", s
+    Can SoSai() = 0, "sửa xong vẫn còn " & SoSai() & " lỗi"
+    tam.Undo 1
+    Can SoSai() = truoc, "hoàn tác một lần chưa trả lại như cũ"
+End Sub
+
+Private Sub ThuNhanDien()
+    Dim n As Long, s As String, d As Long
+    MoTam "Căn cứ Luật Tổ chức chính quyền địa phương;" & vbCr & "Theo đề nghị của Chánh Văn phòng." & vbCr & "QUYẾT ĐỊNH:" & vbCr & _
+        "Điều 1. Ban hành quy chế" & vbCr & "Giao Văn phòng  thực hiện." & vbCr & "Các đơn vị phối hợp thực hiện."
+    tam.Paragraphs(4).Range.Font.Bold = True
+    s = NhanDienVanBan(tam, n)
+    Can s = "", s
+    Can n = 6 And HeCua(tam) = "ND30", "chỉ nhận ra " & n & " trên 6 đoạn"
+    n = 0
+    s = DonVanBan(tam, n)
+    Can s = "", s
+    Can n = 1 And InStr(tam.Content.Text, "  ") = 0, "chưa dọn hết khoảng trắng"
+    d = tam.Paragraphs.Count
+    s = NoiDong(tam, tam.Range(tam.Paragraphs(5).Range.Start, tam.Paragraphs(6).Range.End))
+    Can s = "", s
+    Can tam.Paragraphs.Count = d - 1, "không nối được dòng"
+End Sub
+
+Private Sub ThuDoiSo()
+    Dim n As Long, s As String
+    MoTam "Mục đích" & vbCr & "Yêu cầu"
+    tam.Content.ListFormat.ApplyNumberDefault
+    s = DoiSoTuDong(tam, n)
+    Can s = "", s
+    Can n = 2 And tam.Content.Text Like "1* Mục đích" & vbCr & "2* Yêu cầu*", "số sau khi đổi: " & tam.Content.Text
+End Sub
+
+Private Sub ThuPhong()
+    Dim n As Long, s As String
+    MoTam "Céng hßa x· héi chñ nghÜa"
+    tam.Content.Font.Name = ".VnTime"
+    s = ChuyenPhong(tam, n)
+    Can s = "", s
+    Can InStr(1, tam.Content.Text, "Cộng hòa xã hội chủ nghĩa", vbBinaryCompare) = 1, "chữ sau khi chuyển: " & tam.Content.Text
+    Can tam.Content.Font.Name = "Times New Roman", "phông sau khi chuyển: " & tam.Content.Font.Name
+End Sub
+
+' Tạo từ khung, điền đủ ô rồi kiểm lại: khung chuẩn thì không được có lỗi định dạng
+Private Function ThuKhung(kh() As String) As String
+    Dim l As clsLoi, kq As String
+    On Error GoTo Hong
+    Set tam = TaoVanBan(kh, "Thử add-in", "Sở A", "VP", "KT. GIÁM ĐỐC, PHÓ GIÁM ĐỐC: Nguyễn Văn A", "Sở C")
+    For Each l In KiemTraVanBan(tam)
+        If l.Loai = "sai" And kh(7) <> "2" Then kq = kq & l.Ten & ": " & l.Dang & "; "
+    Next
+Xong:
+    DongTam
+    ThuKhung = kq
+    Exit Function
+Hong:
+    kq = Err.Description
+    Resume Xong
+End Function

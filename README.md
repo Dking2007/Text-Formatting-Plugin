@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/github/license/Dking2007/Text-Formatting-Plugin?label=gi%E1%BA%A5y%20ph%C3%A9p"></a>
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Phiên bản 0.5.2 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.5.2%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
+  <a href="CHANGELOG.md"><img alt="Phiên bản 0.5.3 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.5.3%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
   <img alt="Word trên Windows" src="https://img.shields.io/badge/Word-Windows-1D4B8F">
 </p>
 
@@ -26,7 +26,7 @@
 <p align="center"><img src="docs/images/kiem-tra.gif" width="100%" alt="Hình động: bấm Nhận diện, tool gọi tên từng thành phần của công văn; bấm Kiểm tra thấy 3 chỗ sai và 1 chỗ cần xem; bấm sửa thì định dạng về đúng, chữ không đổi"></p>
 <p align="center"><sub>Hình trên trang này là <b>mô phỏng</b>, dựng bằng <a href="giao-dien/dung_hinh.py">script</a> từ luật và bảng mã của add-in, chưa quay từ Word.</sub></p>
 
-> **Bản thử nghiệm, chưa thử xong trong Word thật.** Tab đã hiện trong Word; hộp thoại ở bản 0.5.1 bị lỗi, bản 0.5.2 đã sửa nhưng chưa thử lại. Hãy thử trên bản sao của văn bản, đừng dùng ngay cho văn bản sắp phát hành.
+> **Bản thử nghiệm, chưa thử xong trong Word thật.** Tab và hộp thoại đã hiện trong Word; các lệnh còn lại chờ kết quả từ nút **Tự kiểm**. Hãy thử trên bản sao của văn bản, đừng dùng ngay cho văn bản sắp phát hành.
 
 [Xem nhanh](#xem-nhanh) · [Bài toán](#bài-toán) · [Người dùng](#người-dùng) · [Tính năng](#tính-năng-chính) · [Cách làm việc](#cách-làm-việc) · [Công nghệ](#công-nghệ) ·
 [Nguyên tắc](#nguyên-tắc-giữ-an-toàn) · [Cài đặt](#cài-đặt) · [Kiến trúc](#kiến-trúc) · [Kiểm thử](#kiểm-thử) ·
@@ -81,6 +81,7 @@ Duyệt từng chữ nghi sai, sửa một chỗ hoặc mọi chỗ. Tool không
 | | Soát chính tả | Chữ sai luật tiếng Việt, cụm hay nhầm, chữ lặp, dấu cách quanh dấu câu. Bạn duyệt từng chữ |
 | **Tiện ích** | Đọc số ra chữ | `1.250.000 đồng` thêm `(Bằng chữ: Một triệu hai trăm năm mươi nghìn đồng)` |
 | | Thông tin đơn vị | Hai bộ riêng cho hành chính và Đảng, chỉ lưu trên máy |
+| | Tự kiểm | Chạy thử mọi chức năng trên văn bản tạm rồi ghi kết quả, dùng khi báo lỗi |
 
 Phần kiểm lời văn gồm: thiếu điểm đ), số Điều nhảy cóc, "Như trên" mà không có Kính gửi, thiếu số 0 ở ngày tháng,
 ký hiệu công văn thừa `CV`, dòng Lưu, học vị trước tên người ký, ký thừa lệnh thiếu chức vụ, dấu kết thúc `./.`
@@ -167,7 +168,8 @@ python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 | Báo oan trên tài liệu của dự án này, khoảng 13.000 chữ | 0, sau khi đã bỏ các cụm từng báo oan |
 | Bộ cài: 5 tình huống trong môi trường giả | Đạt |
 | Tab hiện trong Word thật | Đạt, bản 0.5.1 |
-| Hộp thoại, sửa văn bản và Ctrl+Z trong Word thật | **Chưa đạt ở 0.5.1, chờ thử lại 0.5.2** |
+| Hộp thoại hiện trong Word thật | Đạt, bản 0.5.2 |
+| Tạo, sửa văn bản và Ctrl+Z trong Word thật | **Chưa có kết quả**, chờ nút Tự kiểm ở bản 0.5.3 |
 
 ## Giới hạn
 

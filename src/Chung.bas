@@ -4,6 +4,7 @@ Option Explicit
 
 Public Function V(ByVal s As String) As String
     Dim i As Long, kq As String, m() As String
+    If s = "" Then Exit Function      ' trong Word, Split của chuỗi rỗng không có phần tử nào
     m = Split(s, "~")
     kq = m(0)
     For i = 1 To UBound(m)

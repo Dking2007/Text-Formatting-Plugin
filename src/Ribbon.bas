@@ -9,6 +9,7 @@ Public Sub Lenh(control As Object)
     Select Case t
         Case "tao": MoTao
         Case "donvi": MoDonVi 0
+        Case "tukiem": ChayTuKiem
         Case "huongdan": ThisDocument.FollowHyperlink TRANG
         Case "kiem", "chuan", "nhan", "don", "noi", "so", "chinhta", "phong", "sotd"
             LenhVanBan t
@@ -17,7 +18,7 @@ Public Sub Lenh(control As Object)
     End Select
     Exit Sub
 Hong:
-    Bao "Có lỗi, chưa làm xong. Word báo: " & Err.Description
+    Bao "Có lỗi ở lệnh " & t & ", chưa làm xong. Word báo: " & Err.Description & " (ND30 " & PhienBan() & ")"
 End Sub
 
 ' Các lệnh cần có văn bản đang mở
