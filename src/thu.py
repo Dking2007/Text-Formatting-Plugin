@@ -1,5 +1,6 @@
 """Tự kiểm bộ đóng gói: python src/thu.py"""
 import re
+import struct
 
 import chinh_ta as ct
 import dong_goi as d
@@ -16,6 +17,20 @@ goc, v.ID = v.ID, "{917DED54-440B-4FD1-A5C1-74ACF261E600}"
 assert v._ma_hoa(bytes(4), 7) == "0705D8E3D8EDDBF1DBF1DBF1DBF1"
 assert v._ma_hoa(bytes([255]), 0x15) == "1517CAF1D6F9D7F9D706"
 v.ID = goc
+
+# Tham chiếu MSForms: thứ tự và nội dung như Word thật lưu. Ghi ngược 0x2F với 0x30 thì Word không nạp được hộp thoại
+b, i, ban_ghi = v._dir("T", [("F", "frm", "")]), 0, []
+while i < len(b):
+    ma, dai = struct.unpack_from("<HI", b, i)
+    dai = 6 if ma == 9 else dai
+    ban_ghi.append((ma, b[i + 6:i + 6 + dai]))
+    i += 6 + dai
+k = ban_ghi.index((0x16, b"MSForms"))
+assert [m for m, _ in ban_ghi[k:k + 7]] == [0x16, 0x3E, 0x33, 0x2F, 0x16, 0x3E, 0x30]
+assert ban_ghi[k + 3][1][4:] == rb"*\G{00000000-0000-0000-0000-000000000000}#0.0#0##" + bytes(6)
+assert v.MSFORMS.encode() in ban_ghi[k + 6][1]
+assert ban_ghi[k + 6][1].endswith(bytes(6) + bytes.fromhex("e12e450d8fe01a10852e02608c4d0bb4") + b"\1\0\0\0")
+assert b"TypeInfoVer" not in v._hop_trong("F")["\x03VBFrame"]
 
 ds = [x.split("|") for x in d.danh_muc()]
 assert len(ds) == 64 and all(len(x) == 8 for x in ds)

@@ -179,12 +179,12 @@ def _dir(ten, modules):
                      ("Office", r"*\G{2DF8D04C-5BFA-101B-BDE5-00AA0044DE52}#2.0#0#C:\Program Files\Common Files\Microsoft Shared"
                                 r"\OFFICE16\MSO.DLL#Microsoft Office 16.0 Object Library")):
         b += _hai(0x16, 0x3E, t) + _bg(0x0D, _dai(libid) + b"\0" * 6)
+    # [MS-OVBA] 2.3.4.2.2.3: 0x2F là libid rỗng, 0x30 là thư viện mở rộng. Word thật ghi đường dẫn .exd trong
+    # thư mục Temp của người lưu; ở đây ghi thẳng thư viện gốc nên không phụ thuộc máy nào.
     goc = rf"*\G{MSFORMS}#2.0#0#C:\Windows\System32\FM20.DLL#Microsoft Forms 2.0 Object Library"
-    mo_rong = r"*\G{7B2F6A10-51C8-4E0C-8B57-30202020ACB2}#2.0#0#C:\Windows\Temp\VBE\MSForms.exd#Microsoft Forms 2.0 Object Library"
     b += (_hai(0x16, 0x3E, "MSForms") + P("<H", 0x33) + _dai(goc)
-          + _bg(0x2F, _dai(mo_rong) + b"\0" * 6) + _hai(0x16, 0x3E, "MSForms")
-          + _bg(0x30, _dai(r"*\G{00000000-0000-0000-0000-000000000000}#0.0#0##") + b"\0" * 6
-                + uuid.UUID(MSFORMS).bytes_le + P("<I", 1)))
+          + _bg(0x2F, _dai(r"*\G{00000000-0000-0000-0000-000000000000}#0.0#0##") + b"\0" * 6) + _hai(0x16, 0x3E, "MSForms")
+          + _bg(0x30, _dai(goc) + b"\0" * 6 + uuid.UUID(MSFORMS).bytes_le + P("<I", 1)))
     b += _bg(0x0F, P("<H", len(modules))) + _bg(0x13, P("<H", 0xFFFF))
     for t, loai, _ in modules:
         b += (_bg(0x19, t.encode()) + _bg(0x47, t.encode("utf-16-le")) + _hai(0x1A, 0x32, t) + _hai(0x1C, 0x48, "")
@@ -213,7 +213,7 @@ def _hop_trong(ten):
     khung = (f"VERSION 5.00\r\nBegin {FORM} {ten} \r\n   Caption         =   \"ND30\"\r\n"
              f"   ClientHeight    =   {cao * 20}\r\n   ClientLeft      =   45\r\n   ClientTop       =   345\r\n"
              f"   ClientWidth     =   {rong * 20}\r\n   StartUpPosition =   1  'CenterOwner\r\n"
-             "   TypeInfoVer     =   1\r\nEnd\r\n").encode("ascii")
+             "End\r\n").encode("ascii")      # không ghi TypeInfoVer: form chưa sửa lần nào, mặc định là 0
     comp = (bytes.fromhex("0100FEFF030A0000FFFFFFFF") + b"\0" * 16
             + b"".join(P("<I", len(s) + 1) + s + b"\0" for s in (b"Microsoft Forms 2.0 Form", b"Embedded Object"))
             + P("<I", 0) + bytes.fromhex("F439B271") + b"\0" * 12)

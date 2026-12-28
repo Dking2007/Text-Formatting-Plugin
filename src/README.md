@@ -1,4 +1,4 @@
-# Add-in ND30, bản v0.5.1 chạy thử
+# Add-in ND30, bản v0.5.2 chạy thử
 
 **Chưa được mở bằng Word thật.** File `.dotm` được đóng gói bằng Python theo đặc tả công khai của Microsoft, nên lần đầu hãy thử với một văn bản nháp.
 

@@ -1,5 +1,12 @@
 # Lịch sử thay đổi
 
+## 0.5.2, thử nghiệm, 29/12/2026
+
+- Lần đầu có người mở ND30 trong Microsoft Word thật. Tab **Thể thức** và các nút hiện đủ, nhưng hộp thoại không nạp được, Word báo "The ActiveX Designer's Type Information does not match what was saved".
+- **Sửa phần khai báo hộp thoại:** hai trường tham chiếu tới thư viện Microsoft Forms bị ghi ngược so với đặc tả MS-OVBA và so với file do Word lưu. Bỏ số phiên bản kiểu ghi sẵn cho hộp thoại trống.
+- **Chưa thử lại trong Word thật**, nên chưa chắc bản này đã hết lỗi. Phần xử lý văn bản và các khung không đổi.
+- Đối chiếu nhờ số liệu đo trên Word thật của dự án mã nguồn mở [pyOpenVBA](https://github.com/WilliamSmithEdward/pyOpenVBA) (giấy phép MIT). Không chép mã của dự án này.
+
 ## 0.5.1, thử nghiệm, 29/12/2026
 
 - Có người báo cài xong **không thấy tab Thể thức**. Đã soi lại file add-in và chưa thấy lỗi giải thích được việc này, nên **nguyên nhân chưa được xác nhận**. Bản này xử lý khâu cài.
