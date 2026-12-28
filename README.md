@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/github/license/Dking2007/Text-Formatting-Plugin?label=gi%E1%BA%A5y%20ph%C3%A9p"></a>
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Phiên bản 0.4 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.4%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
+  <a href="CHANGELOG.md"><img alt="Phiên bản 0.5 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.5%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
   <img alt="Word trên Windows" src="https://img.shields.io/badge/Word-Windows-1D4B8F">
 </p>
 
@@ -23,19 +23,32 @@
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/issues"><b>Báo lỗi</b></a>
 </p>
 
-<table>
-  <tr>
-    <td width="50%"><img src="giao-dien/kiem-tra.jpg" alt="Cửa sổ Kiểm tra: tờ giấy thu nhỏ có ô đỏ và vàng, danh sách lỗi bên dưới"></td>
-    <td width="50%"><img src="giao-dien/tao-van-ban.jpg" alt="Cửa sổ Tạo văn bản: chọn loại, điền thông tin, xem vị trí trên trang"></td>
-  </tr>
-</table>
-<p align="center"><sub>Ảnh chụp từ <a href="giao-dien/README.md">bản mẫu giao diện</a>, chưa phải từ Word.</sub></p>
+<p align="center"><img src="docs/images/kiem-tra.gif" width="100%" alt="Hình động: bấm Nhận diện, tool gọi tên từng thành phần của công văn; bấm Kiểm tra thấy 3 chỗ sai và 1 chỗ cần xem; bấm sửa thì định dạng về đúng, chữ không đổi"></p>
+<p align="center"><sub>Hình trên trang này là <b>mô phỏng</b>, dựng bằng <a href="giao-dien/dung_hinh.py">script</a> từ luật và bảng mã của add-in, chưa quay từ Word.</sub></p>
 
 > **Bản thử nghiệm, chưa được mở bằng Word thật.** Hãy thử trên bản sao của văn bản, đừng dùng ngay cho văn bản sắp phát hành.
 
-[Bài toán](#bài-toán) · [Người dùng](#người-dùng) · [Tính năng](#tính-năng-chính) · [Cách làm việc](#cách-làm-việc) ·
+[Xem nhanh](#xem-nhanh) · [Bài toán](#bài-toán) · [Người dùng](#người-dùng) · [Tính năng](#tính-năng-chính) · [Cách làm việc](#cách-làm-việc) · [Công nghệ](#công-nghệ) ·
 [Nguyên tắc](#nguyên-tắc-giữ-an-toàn) · [Cài đặt](#cài-đặt) · [Kiến trúc](#kiến-trúc) · [Kiểm thử](#kiểm-thử) ·
 [Giới hạn](#giới-hạn) · [Tài liệu](#tài-liệu) · [Đóng góp](#đóng-góp) · [Giấy phép](#giấy-phép)
+
+## Xem nhanh
+
+### Cứu công văn cũ bị vỡ chữ
+
+File gõ bằng `.VnTime` hay `VNI-Times` mở trên máy mới thành ký tự lạ. Bấm **Chuyển phông cũ**: chữ về Unicode, giữ đậm, nghiêng và cỡ chữ.
+
+<img src="docs/images/phong-cu.gif" width="100%" alt="Hình động: công văn phông .VnTime bị vỡ chữ, bấm Chuyển phông cũ thì từng đoạn hiện lại đúng tiếng Việt">
+
+### Soát chính tả không cần mạng
+
+Duyệt từng chữ nghi sai, sửa một chỗ hoặc mọi chỗ. Tool không tự sửa.
+
+<img src="docs/images/chinh-ta.gif" width="100%" alt="Hình động: cửa sổ Soát chính tả liệt kê 7 chữ nghi sai, lần lượt sửa nghành, đựơc, xử dụng tới khi không còn chữ nào">
+
+### Tạo văn bản từ 64 khung
+
+<img src="giao-dien/tao-van-ban.jpg" width="100%" alt="Cửa sổ Tạo văn bản: chọn loại bên trái, điền thông tin ở giữa, xem vị trí trên trang ở bên phải">
 
 ## Bài toán
 
@@ -49,7 +62,7 @@
 |---|---|---|
 | Văn thư, chuyên viên | Soạn nhanh, đúng ngay từ đầu | 64 khung có ô điền sẵn, thông tin đơn vị chỉ nhập một lần |
 | Người soát văn bản | Biết sai ở đâu và quy định là bao nhiêu | Danh sách lỗi kèm số đang có và số quy định, bấm là tới chỗ sai |
-| Người xử lý file cũ | Đưa về đúng thể thức mà không mất chữ | Nhận diện, dọn khoảng trắng, chuẩn hóa, so chữ sau mỗi lệnh |
+| Người xử lý file cũ | Đưa về đúng thể thức mà không mất chữ | Chuyển phông cũ, nhận diện, dọn khoảng trắng, chuẩn hóa, so chữ sau mỗi lệnh |
 | Đơn vị có mẫu riêng | Dùng mẫu của mình | Thả file `.dotx` vào thư mục `ND30-khung/rieng` |
 
 ## Tính năng chính
@@ -58,6 +71,8 @@
 |---|---|---|
 | **1. Tạo mới** | Tạo văn bản | 31 khung hành chính và 33 khung của Đảng. Gõ "to trinh" vẫn ra "Tờ trình". Có 6 nút tắt |
 | **1. File cũ** | Nhận diện | Tìm Quốc hiệu, số ký hiệu, Điều, khối ký, nơi nhận. Chỗ không chắc thì báo, không đoán |
+| | Chuyển phông cũ | Đổi chữ TCVN3 (`.VnTime`) và VNI sang Unicode, Times New Roman |
+| | Đổi số tự động | Biến số thứ tự do Word tự đánh thành số gõ tay để nhận diện được |
 | | Gắn loại | Tự chọn loại cho đoạn mà tool không chắc |
 | | Dọn khoảng trắng | Xóa dấu cách thụt dòng, dấu cách đôi, dòng trống thừa |
 | | Nối dòng bị ngắt | Ghép các dòng chép từ PDF thành một đoạn |
@@ -75,13 +90,27 @@ ký hiệu công văn thừa `CV`, dòng Lưu, học vị trước tên người
 ```mermaid
 flowchart LR
     A[Văn bản mới] --> T[Tạo văn bản] --> S[Điền nội dung] --> K
-    B[File cũ] --> N[Nhận diện] --> D[Dọn khoảng trắng] --> K[Kiểm tra]
+    B[File cũ] --> P[Chuyển phông cũ<br>Đổi số tự động<br>nếu cần] --> N[Nhận diện] --> D[Dọn khoảng trắng] --> K[Kiểm tra]
     K -->|sai định dạng| C[Chuẩn hóa] --> K
     K -->|hết lỗi định dạng| CT[Soát chính tả]
     K -->|cần xem lại| X[Người soạn tự sửa] --> K
 ```
 
 Tờ giấy thu nhỏ trong cửa sổ Kiểm tra cho biết lỗi nằm ở đâu: đỏ là sai và sửa được, vàng là cần người xem.
+
+## Công nghệ
+
+ND30 không dùng AI và không gửi gì ra ngoài. Mỗi kết luận đều truy được về một luật cụ thể.
+
+<img src="docs/images/luat-am-tiet.gif" width="100%" alt="Hình động: chữ nghành tách thành ngh, anh, huyền; ngh chỉ đứng trước e, ê, i nên sai và gợi ý ngành; đựơc sai chỗ đặt dấu; giám sát nhập khẩu được bỏ qua">
+
+| Phần | Cách làm |
+|---|---|
+| Soát chính tả | Tách mỗi chữ thành phụ âm đầu, vần, thanh rồi tra bảng ghép âm. Thêm danh sách cụm hay nhầm, có xét chữ đứng sau |
+| Chuyển phông cũ | Bảng TCVN3 khớp chuẩn TCVN 5712 trong `iconv`, bảng VNI khớp dữ liệu của bộ gõ Unikey. Chữ đã là Unicode thì chỉ đổi tên phông |
+| Nhận diện | Xét vị trí, cách viết và thứ tự các phần của văn bản hành chính. Không chắc thì hỏi |
+| Kiểm tra | So từng con số với khoảng cho phép của Nghị định 30 hoặc Hướng dẫn 05, tùy loại văn bản |
+| Đóng gói | File `.dotm` được tạo từ mã nguồn bằng Python, không cần Word |
 
 ## Nguyên tắc giữ an toàn
 
@@ -125,7 +154,7 @@ không cần Word, mã nguồn là file chữ nên xem được từng thay đ�
 pip install python-docx
 python khung/kiem_tra.py       # 64 khung theo bộ quy tắc
 python src/thu.py              # bộ đóng gói và luật chính tả
-python thu-nghiem/tao.py       # sinh 6 văn bản giả có sẵn lỗi
+python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 ```
 
 | Đã kiểm ngày 29/12/2026 | Kết quả |
@@ -134,6 +163,7 @@ python thu-nghiem/tao.py       # sinh 6 văn bản giả có sẵn lỗi
 | Nạp và biên dịch mã VBA bằng LibreOffice | Đạt |
 | Nhận diện, dọn, kiểm tra, chuẩn hóa trên [5 văn bản giả](thu-nghiem/README.md), chạy với mô hình Word giả lập | Đạt |
 | Soát chính tả: mã VBA cho kết quả giống bản Python trên hơn 1.200 dòng, có 4.000 chữ bị làm hỏng ngẫu nhiên | Đạt |
+| Chuyển phông cũ: 252 dòng ở cả hai mã, và một văn bản có chữ đậm xen kẽ trên mô hình Word giả lập | Đạt |
 | Báo oan trên tài liệu của dự án này, khoảng 13.000 chữ | 0, sau khi đã bỏ các cụm từng báo oan |
 | Mở bằng Word, hộp thoại, Ctrl+Z | **Chưa thử** |
 
@@ -141,8 +171,8 @@ python thu-nghiem/tao.py       # sinh 6 văn bản giả có sẵn lỗi
 
 - Chưa được mở bằng Word thật. Chưa hỗ trợ WPS, Word trên Mac và Word trên web.
 - Không kiểm được thẩm quyền ký, căn cứ pháp lý và nội dung. Người soạn tự chịu trách nhiệm.
-- Đoạn đánh số tự động của Word chưa được nhận diện, vì đổi style sẽ làm mất số. Tool chỉ báo.
-- Phông cũ TCVN3, VNI chỉ được cảnh báo, chưa chuyển mã.
+- Đoạn đánh số tự động phải bấm Đổi số tự động trước khi nhận diện. Mục lục và tham chiếu chéo trỏ tới số đó cần cập nhật lại.
+- Chuyển phông cũ chỉ hỗ trợ TCVN3 (`.Vn...`) và VNI (`VNI-...`), chưa hỗ trợ VPS, VISCII và các mã khác.
 - Soát chính tả chỉ thấy chữ viết sai luật và các cụm có trong danh sách. Chữ đúng luật nhưng dùng sai nghĩa ("bàn bạc" thành "bàn bạt") thì không thấy. Chữ không dấu và phần lớn tên riêng được bỏ qua.
 - Chưa đo tốc độ trên văn bản dài.
 
@@ -165,4 +195,4 @@ Muốn gửi mã hay sửa quy tắc: [CONTRIBUTING.md](CONTRIBUTING.md) · [SEC
 
 ## Giấy phép
 
-[MIT](LICENSE): được dùng, sửa và chia sẻ tự do, miễn là giữ ghi chú bản quyền. Mã tự viết từ đầu, không chép từ công cụ khác.
+[MIT](LICENSE): được dùng, sửa và chia sẻ tự do, miễn là giữ ghi chú bản quyền. Mã, luật chính tả, khung và hình đều tự làm. ND30 không chứa mã, mẫu hay hình ảnh của phần mềm khác, và không liên quan tới sản phẩm thương mại nào.

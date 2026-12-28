@@ -15,11 +15,13 @@ GOC = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(GOC / "khung"))
 import chinh_ta  # noqa: E402
 import kiem_tra  # noqa: E402
+import phong_cu  # noqa: E402
 import tao_khung as tk  # noqa: E402
 import vba_bin  # noqa: E402
 
 MODULES = [("ThisDocument", "doc"), ("Chung", "bas"), ("DuLieu", "bas"), ("clsLoi", "cls"), ("clsNut", "cls"),
-           ("frmHop", "frm"), ("KiemTra", "bas"), ("ChuanHoa", "bas"), ("NhanDien", "bas"), ("DonDep", "bas"), ("ChinhTa", "bas"), ("TaoMoi", "bas"), ("GiaoDien", "bas"), ("Ribbon", "bas")]
+           ("frmHop", "frm"), ("KiemTra", "bas"), ("ChuanHoa", "bas"), ("NhanDien", "bas"), ("DonDep", "bas"),
+           ("PhongCu", "bas"), ("ChinhTa", "bas"), ("TaoMoi", "bas"), ("GiaoDien", "bas"), ("Ribbon", "bas")]
 HAY_DUNG = {"18-cong-van", "02a-quyet-dinh-truc-tiep", "16-to-trinh", "14-bao-cao", "10-ke-hoach", "07-thong-bao", "15-bien-ban"}
 CAN = {"both": 3, "center": 1, "left": 0}
 # style -> (tên hiện ra, ô trên tờ giấy)
@@ -142,6 +144,10 @@ def du_lieu():
     nham = [f"{a}>{b}" for a, b in chinh_ta.NHAM.items()]
     dong += [f'    s = s & "{"|".join(nham[i:i + 8])}|"' for i in range(0, len(nham), 8)]
     dong += ["    CumNham = s", "End Function"]
+    for ten_ham, s in (("TcvnTu", phong_cu.TCVN_TU), ("TcvnRa", phong_cu.TCVN_RA), ("VniTu", phong_cu.VNI_TU), ("VniRa", phong_cu.VNI_RA),
+                       ("VniDoi", "".join(f"|{a}{b}" for a, b in phong_cu.VNI_DOI.items()))):
+        dong += ["", f"Public Function {ten_ham}() As String", "    Dim s As String"]
+        dong += [f'    s = s & "{s[i:i + 80]}"' for i in range(0, len(s), 80)] + [f"    {ten_ham} = s", "End Function"]
     for ten_ham, ds_tu in (("TuLap", chinh_ta.LAP), ("TenRieng", chinh_ta.TEN_RIENG), ("TiengSau", chinh_ta.SAU_DUNG)):
         dong += ["", f"Public Function {ten_ham}() As String", f'    {ten_ham} = " {" ".join(ds_tu)} "', "End Function"]
     return "\n".join(dong)

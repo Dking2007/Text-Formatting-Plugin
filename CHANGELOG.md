@@ -1,5 +1,12 @@
 # Lịch sử thay đổi
 
+## 0.5, thử nghiệm, 29/12/2026
+
+- **Chuyển phông cũ:** đổi TCVN3 và VNI sang Unicode, giữ đậm, nghiêng, cỡ chữ. Làm cả đầu trang, chân trang và bảng.
+- **Đổi số tự động:** biến số do Word tự đánh thành số gõ tay để nhận diện được.
+- Hai lệnh trên không chạy khi văn bản đang theo dõi thay đổi, và tự trả lại như cũ nếu kết quả không như dự tính.
+- Trang GitHub có hình động cho từng tính năng, dựng bằng `giao-dien/dung_hinh.py`.
+
 ## 0.4, thử nghiệm, 29/12/2026
 
 - Thêm **Soát chính tả**, chạy offline: chữ sai luật ghép âm tiết, đặt sai chỗ dấu thanh, cụm hay nhầm, chữ lặp, dấu cách quanh dấu phẩy và hai chấm.

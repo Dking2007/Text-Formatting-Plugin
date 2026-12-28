@@ -20,6 +20,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 | 3. Add-in | Tab riêng trong Word, có nút Tạo công văn, Kiểm tra và Chuẩn hóa | v0.2 |
 | 4. Xử lý file cũ | Các nút gắn loại, dọn văn bản copy từ PDF | v0.3 |
 | 4b. Soát chính tả | Soát offline theo luật âm tiết và danh sách cụm hay nhầm | v0.4 |
+| 4c. Phông cũ, số tự động | Chuyển TCVN3, VNI sang Unicode, đổi số tự động thành chữ | v0.5 |
 | 5. Thử thật và chia sẻ | Bản ổn định kèm hướng dẫn cài | v1.0 |
 | 6. Mở rộng | Mẫu thật của đơn vị, bộ thông số riêng | v1.1 trở đi |
 
@@ -89,7 +90,8 @@ Dấu [x] là đã viết mã và chạy đúng trên văn bản giả ngoài Wo
 - [x] Kiểm logic lời văn: điểm đ), số Điều, "Như trên", ký thừa lệnh, học vị
 - [x] Đọc số ra chữ
 - [x] Soát chính tả offline, có từ điển riêng trên máy (v0.4)
-- [ ] Đoạn đánh số tự động: đổi thành số gõ tay rồi nhận diện
+- [x] Đoạn đánh số tự động: đổi thành số gõ tay rồi nhận diện (v0.5)
+- [x] Chuyển phông TCVN3, VNI sang Unicode (v0.5)
 - [ ] Kiểm độ dài đường kẻ ở file cũ (L07)
 
 **Xong khi:** thử trên bản sao của file cũ, ngoài phần dọn dẹp thì không mất hay đổi chữ nào.

@@ -136,7 +136,7 @@ Private Sub KiemChu(kq As Collection, m() As String, r As Range)
     Set f = r.Font
     If CoPhongRieng(r) Then
         ThemLoi kq, "xem", "phong_cu", "Phông cũ hoặc phông ký hiệu", IIf(f.Name = "", "Nhiều phông", f.Name), _
-            "Đổi mã sang Unicode trước. Đổi thẳng phông thì chữ bị vỡ", 0, m(7), r
+            IIf(KieuPhong(f.Name) <> "" Or f.Name = "", "Bấm Chuyển phông cũ trước. Đổi thẳng phông thì chữ bị vỡ", "Phông ký hiệu, giữ nguyên"), 0, m(7), r
     ElseIf f.Name <> PHONG Then
         ThemLoi kq, "sai", "phong", m(6) & ": phông chữ", IIf(f.Name = "", "Nhiều phông", f.Name), PHONG, 0, m(7), r
     End If
@@ -278,7 +278,7 @@ Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
             ganTrongBang = False
             If p.Range.ListFormat.ListType <> 0 Then
                 ThemLoi kq, "xem", "tu_dong", "Đánh số tự động, chưa kiểm", Left$(s, 40), _
-                    "Gõ số bằng tay rồi bấm Gắn loại thì tool mới kiểm được", 0, "than", p.Range
+                    "Bấm Đổi số tự động rồi Nhận diện lại thì tool mới kiểm được", 0, "than", p.Range
             Else
                 BaoChuaGan kq, p.Range
             End If

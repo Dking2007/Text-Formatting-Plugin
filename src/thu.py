@@ -3,6 +3,7 @@ import re
 
 import chinh_ta as ct
 import dong_goi as d
+import phong_cu as pc
 import vba_bin as v
 
 # Ví dụ trong đặc tả [MS-OVBA] 3.2.2 và 3.1.6
@@ -30,6 +31,13 @@ for sai in ('Private Const A = "Sở"', 'x = "Sở ~"'):
         continue
     raise AssertionError(sai)
 assert d.dotm()[:2] == b"PK"
+
+# Bảng mã phông cũ: mỗi chữ có đúng một mã, và khớp câu mẫu quen thuộc
+nguyen_am = "àảãáạăằẳẵắặâầẩẫấậđèẻẽéẹêềểễếệìỉĩíịòỏõóọôồổỗốộơờởỡớợùủũúụưừửữứựỳỷỹýỵ"
+assert len(set(pc.TCVN_TU)) == len(pc.TCVN_TU) == len(pc.TCVN_RA) and set(nguyen_am) <= set(pc.TCVN_RA)
+assert set(nguyen_am) <= set(pc.VNI_DOI.values()) | set(pc.VNI_RA)
+assert pc.ma_cu("Cộng hòa xã hội chủ nghĩa Việt Nam", "tcvn") == "Céng hßa x· héi chñ nghÜa ViÖt Nam"
+assert pc.ma_cu("Cộng hòa xã hội chủ nghĩa Việt Nam", "vni") == "Coäng hoøa xaõ hoäi chuû nghóa Vieät Nam"
 
 # Soát chính tả
 sai = {"nghành": "ngành", "đựơc": "được", "tòan": "toàn", "qúy": "quý", "trưòng": "trường", "kũng": "cũng", "viêc": "việc", "sát nhập": "sáp nhập",

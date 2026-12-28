@@ -278,7 +278,7 @@ Public Function GanTay(doc As Document, ds As Paragraphs, ByVal ngan As String) 
     On Error GoTo Hong
     For Each p In ds
         If p.Range.ListFormat.ListType <> 0 Then
-            loi = "Đoạn này đánh số tự động. Bấm chuột phải vào số, chọn tắt đánh số rồi gõ số bằng tay, sau đó gắn lại."
+            loi = "Đoạn này đánh số tự động. Bấm Đổi số tự động rồi gắn lại."
         Else
             GanStyle doc, p, he & " " & ngan
         End If

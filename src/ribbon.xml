@@ -41,6 +41,8 @@
             <button id="nd30GNoiNhan" label="Chữ “Nơi nhận:”" tag="gan:NoiNhan" onAction="Lenh"/>
             <button id="nd30GNoiNhanMuc" label="Danh sách nơi nhận" tag="gan:NoiNhanMuc" onAction="Lenh"/>
           </menu>
+          <button id="nd30Phong" label="Chuyển phông cũ" tag="phong" onAction="Lenh" screentip="Chuyển phông TCVN3, VNI" supertip="Đổi chữ gõ bằng .VnTime, VNI-Times sang Times New Roman, giữ đậm, nghiêng và cỡ chữ. Làm trước Nhận diện."/>
+          <button id="nd30SoTd" label="Đổi số tự động" tag="sotd" onAction="Lenh" screentip="Đổi số tự động thành chữ" supertip="Biến số thứ tự do Word tự đánh thành số gõ tay, để Nhận diện đọc được. Gạch đầu dòng giữ nguyên."/>
           <button id="nd30Don" label="Dọn khoảng trắng" tag="don" onAction="Lenh" screentip="Dọn khoảng trắng" supertip="Xóa dấu cách thụt dòng, dấu cách đôi và dòng trống thừa. Các từ giữ nguyên."/>
           <button id="nd30Noi" label="Nối dòng bị ngắt" tag="noi" onAction="Lenh" screentip="Nối dòng bị ngắt" supertip="Bôi đen các dòng của một đoạn chép từ PDF rồi bấm để nối lại."/>
         </group>

@@ -2,6 +2,7 @@
 
 Tên cơ quan, người và số liệu đều bịa. Mã L.. là ca trong NGHIEN-CUU-VIDEO.md.
 """
+import sys
 from pathlib import Path
 
 from docx import Document
@@ -9,6 +10,9 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH as CAN, WD_LINE_SPACING
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Mm, Pt
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from phong_cu import ma_cu  # noqa: E402
 
 G, D, T = CAN.CENTER, CAN.JUSTIFY, CAN.LEFT
 
@@ -64,6 +68,26 @@ def chinh_ta():
                 "Không xử dụng kinh phí sai mục đích,đúng quy định.",
                 "Câu này đúng: giám sát nhập khẩu, hồ sơ xuất cảnh, Bắc Kạn, Đắk Lắk, UBND, HĐND, Mát-xcơ-va, thủy lợi, thuỷ lợi."):
         doan(d, chu, thut=10, sau=6)
+    return d
+
+
+def phong_cu():
+    """Công văn gõ bằng TCVN3, một đoạn VNI, hai đoạn đánh số tự động."""
+    d = van_ban((210, 297), (20, 20, 30, 20))
+    tcvn = {"phong": ".VnTime"}
+    bang(d, [("Ủy ban nhân dân tỉnh Mẫu", {**tcvn, "phong": ".VnTimeH", "co": 13}), ("Sở Văn thư Mẫu", {"phong": ".VnTimeH", "co": 13, "dam": True}),
+             ("Số: 12/SVT-VP", {**tcvn, "co": 13})],
+         [("Cộng hòa xã hội chủ nghĩa Việt Nam", {"phong": ".VnTimeH", "co": 13, "dam": True}), ("Độc lập - Tự do - Hạnh phúc", {**tcvn, "dam": True}),
+          ("Thành phố Mẫu, ngày 05 tháng 12 năm 2026", {**tcvn, "ng": True})])
+    doan(d, "Kính gửi: Các phòng, ban trực thuộc.", G, sau=6, **tcvn)
+    doan(d, "Để thống nhất việc quản lý văn bản, Sở đề nghị các đơn vị thực hiện:", thut=10, sau=6, **tcvn)
+    for chu in ("Rà soát các mẫu văn bản đang dùng.", "Gửi kết quả về Văn phòng Sở."):
+        doan(d, chu, sau=6, **tcvn).style = "List Number"
+    doan(d, "Đoạn này được chép từ một văn bản dùng phông VNI, nghĩa là mã chữ khác hẳn./.", thut=10, sau=6, phong="VNI-Times")
+    for p in list(d.paragraphs) + [p for t in d.tables for o in t.rows[0].cells for p in o.paragraphs]:
+        for r in p.runs:
+            r.text = ma_cu(r.text, "vni" if r.font.name.startswith("VNI") else "tcvn")
+            r._r.rPr.rFonts.set(qn("w:hAnsi"), r.font.name)
     return d
 
 
@@ -162,7 +186,7 @@ def dau_cach():
 
 
 VAN_BAN = {"cong-van-loi": cong_van_loi, "quyet-dinh-loi": quyet_dinh_loi, "cong-van-dung-L24": cong_van_dung, "bao-cao-dang-loi": dang_loi,
-           "dau-cach-L23": dau_cach, "chinh-ta-loi": chinh_ta}
+           "dau-cach-L23": dau_cach, "chinh-ta-loi": chinh_ta, "phong-cu": phong_cu}
 
 if __name__ == "__main__":
     for ten, ham in VAN_BAN.items():

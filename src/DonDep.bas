@@ -136,3 +136,45 @@ Public Function DocSo(ByVal s As String) As String
     If kq = "" Then kq = "không"
     DocSo = UCase$(Left$(kq, 1)) & Mid$(kq, 2)
 End Function
+
+' Đổi số tự động của Word thành số gõ tay, để nhận diện và gắn loại được. Dấu đầu dòng (gạch, chấm tròn) để nguyên.
+Public Function DoiSoTuDong(doc As Document, n As Long) As String
+    Dim p As Paragraph, ds As New Collection, so As New Collection, i As Long, k As String, cu As String, moi As String
+    Dim dai As Long, loi As String
+    If doc.Revisions.Count > 0 Or doc.TrackRevisions Then
+        DoiSoTuDong = "Văn bản đang theo dõi thay đổi. Vào tab Xem lại, chấp nhận hết thay đổi và tắt theo dõi rồi bấm lại."
+        Exit Function
+    End If
+    For Each p In doc.Paragraphs
+        If p.Range.ListFormat.ListType >= 3 And p.Range.ListFormat.ListType <= 5 Then
+            k = p.Range.ListFormat.ListString
+            If k Like "*[0-9A-Za-z]*" And k <> "o" Then
+                ds.Add p
+                so.Add k
+            End If
+        End If
+    Next
+    n = ds.Count
+    If n = 0 Then Exit Function
+    MoDau doc, "Đổi số tự động"
+    dai = Len(TatCaChu(doc))
+    On Error GoTo Hong
+    ' Làm từ cuối lên: tắt số của đoạn trên thì các đoạn dưới bị đánh số lại
+    For i = n To 1 Step -1
+        Set p = ds.Item(i)
+        k = so.Item(i)
+        cu = p.Range.Text
+        p.Range.ListFormat.ConvertNumbersToText
+        daDoi = True
+        moi = p.Range.Text
+        If moi = k & vbTab & cu Then doc.Range(p.Range.Start + Len(k), p.Range.Start + Len(k) + 1).Text = " "
+        If moi = k & cu Then doc.Range(p.Range.Start + Len(k), p.Range.Start + Len(k)).InsertAfter " "
+        If p.Range.Text <> k & " " & cu Then Err.Raise 1000, , "số sau khi đổi không như dự tính"
+        dai = dai + Len(k) + 1
+    Next
+    DoiSoTuDong = KetThucThay(doc, "", dai)
+    Exit Function
+Hong:
+    loi = Err.Description
+    DoiSoTuDong = KetThucThay(doc, loi, -1)
+End Function

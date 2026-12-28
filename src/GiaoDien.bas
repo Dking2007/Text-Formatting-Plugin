@@ -676,6 +676,22 @@ Public Sub DonRoiBao()
     Bao lyDo
 End Sub
 
+Public Sub ChuyenPhongRoiBao()
+    Dim n As Long, lyDo As String
+    If BiKhoa(ActiveDocument) Then Exit Sub
+    lyDo = ChuyenPhong(ActiveDocument, n)
+    If lyDo = "" Then lyDo = IIf(n = 0, "Không có chữ nào dùng phông TCVN3 (.Vn...) hay VNI.", "Đã chuyển " & n & " đoạn sang Times New Roman. Đọc lại một lượt trước khi lưu. Ctrl+Z một lần để hoàn tác.")
+    Bao lyDo
+End Sub
+
+Public Sub DoiSoRoiBao()
+    Dim n As Long, lyDo As String
+    If BiKhoa(ActiveDocument) Then Exit Sub
+    lyDo = DoiSoTuDong(ActiveDocument, n)
+    If lyDo = "" Then lyDo = IIf(n = 0, "Không có đoạn nào đánh số tự động.", "Đã đổi " & n & " số thành chữ gõ tay. Bấm Nhận diện để gắn loại. Ctrl+Z một lần để hoàn tác.")
+    Bao lyDo
+End Sub
+
 Public Sub NoiDongChon()
     Dim lyDo As String
     If BiKhoa(ActiveDocument) Then Exit Sub

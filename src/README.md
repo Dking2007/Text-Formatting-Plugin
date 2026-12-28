@@ -1,4 +1,4 @@
-# Add-in ND30, bản v0.4 chạy thử
+# Add-in ND30, bản v0.5 chạy thử
 
 **Chưa được mở bằng Word thật.** File `.dotm` được đóng gói bằng Python theo đặc tả công khai của Microsoft, nên lần đầu hãy thử với một văn bản nháp.
 
@@ -19,6 +19,8 @@ Gỡ: đóng Word rồi xóa hai thứ vừa chép.
 ## Dùng
 
 - **Tạo văn bản:** chọn trong 64 khung, điền thông tin, kể cả Kính gửi và Nơi nhận. Lần đầu tool hỏi tên đơn vị, chỉ lưu trên máy.
+- **Chuyển phông cũ:** cho file gõ bằng `.VnTime`, `VNI-Times`. Làm trước Nhận diện, rồi đọc lại một lượt.
+- **Đổi số tự động:** cho file có số thứ tự do Word tự đánh. Làm trước Nhận diện.
 - **Nhận diện (file cũ):** tìm từng thành phần của văn bản để kiểm được đủ. Đoạn không chắc thì báo, bạn bấm **Gắn loại** để chọn. Hãy làm trên bản sao.
 - **Dọn khoảng trắng:** xóa dấu cách thụt dòng, dấu cách đôi, dòng trống thừa. Dùng sau Nhận diện.
 - **Nối dòng bị ngắt:** bôi đen các dòng của một đoạn chép từ PDF rồi bấm.
@@ -40,6 +42,7 @@ Khung riêng của đơn vị: chép file `.dotx` vào `ND30-khung/rieng`, tên 
 - [ ] Mở [công văn giả có lỗi](../thu-nghiem/README.md), bấm Nhận diện, so với bảng kết quả mong đợi
 
 - [ ] Mở [văn bản giả sai chính tả](../thu-nghiem/chinh-ta-loi.docx), bấm Soát chính tả: có danh sách, bấm từng dòng thì Word tới đúng chữ, sửa được và Ctrl+Z được
+- [ ] Mở [công văn phông cũ](../thu-nghiem/phong-cu.docx), bấm Chuyển phông cũ: chữ đọc được, dòng nào đậm vẫn đậm. Bấm Đổi số tự động: hai đoạn có số "1." và "2."
 
 ## Đóng gói lại
 
