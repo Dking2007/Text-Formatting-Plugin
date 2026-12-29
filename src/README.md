@@ -1,4 +1,4 @@
-# Add-in ND30, bản v0.5.6 chạy thử
+# Add-in ND30, bản v0.5.7 chạy thử
 
 **Mới thử trên một máy** (Word 16.0, Windows 11), mọi bài tự kiểm đều đạt. Lần đầu hãy bấm **Tự kiểm**, rồi thử với bản sao của văn bản.
 
@@ -37,7 +37,7 @@ Gỡ: đóng Word, xóa `ND30.dotm` và thư mục `ND30-khung` trong Startup, x
 - **Nối dòng bị ngắt:** bôi đen các dòng của một đoạn chép từ PDF rồi bấm.
 - **Tự kiểm:** chạy thử mọi chức năng trên văn bản tạm, khoảng một hai phút, rồi ghi kết quả ra văn bản mới. Khi báo lỗi thì gửi kèm kết quả này.
 - **Đọc số ra chữ:** bôi đen một số nguyên rồi bấm.
-- **Kiểm tra:** liệt kê chỗ sai (sửa được) và chỗ cần tự xem lại. Không sửa gì.
+- **Kiểm tra:** liệt kê chỗ sai (sửa được) và chỗ cần xem lại. Chỉ sửa khi bạn bấm **Sửa chỗ này**, **Sửa cả … lỗi** hoặc **Sửa nốt … việc**.
 - **Chuẩn hóa:** sửa mọi lỗi định dạng, giữ nguyên chữ. Ctrl+Z một lần là hoàn tác.
 
 - **Soát chính tả:** liệt kê chữ nghi sai, mỗi chữ kèm câu chứa nó. Bấm **Sửa chỗ này**, **Sửa cả … chỗ**, **Bỏ qua chữ này**, hoặc **Thêm vào từ điển** để không báo lại nữa. Không sửa gì khi bạn chưa bấm.

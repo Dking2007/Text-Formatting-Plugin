@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/github/license/Dking2007/Text-Formatting-Plugin?label=gi%E1%BA%A5y%20ph%C3%A9p"></a>
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Phiên bản 0.5.6 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.5.6%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
+  <a href="CHANGELOG.md"><img alt="Phiên bản 0.5.7 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.5.7%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
   <img alt="Word trên Windows" src="https://img.shields.io/badge/Word-Windows-1D4B8F">
 </p>
 
@@ -76,7 +76,7 @@ Duyệt từng chữ nghi sai, sửa một chỗ hoặc mọi chỗ. Tool không
 | | Gắn loại | Tự chọn loại cho đoạn mà tool không chắc |
 | | Dọn khoảng trắng | Xóa dấu cách thụt dòng, dấu cách đôi, dòng trống thừa |
 | | Nối dòng bị ngắt | Ghép các dòng chép từ PDF thành một đoạn |
-| **2. Soát văn bản** | Kiểm tra | Khổ giấy, lề, phông, cỡ, căn lề, giãn dòng và lỗi trong lời văn. Chỉ đọc, không sửa |
+| **2. Soát văn bản** | Kiểm tra | Khổ giấy, lề, phông, cỡ, căn lề, giãn dòng và lỗi trong lời văn. Mục nào chỉ có một đáp án đúng thì sửa được bằng một lần bấm |
 | | Chuẩn hóa | Sửa lỗi định dạng, giữ nguyên chữ. Một lần Ctrl+Z là hoàn tác |
 | | Soát chính tả | Chữ sai luật tiếng Việt, cụm hay nhầm, chữ lặp, dấu cách quanh dấu câu. Bạn duyệt từng chữ |
 | **Tiện ích** | Đọc số ra chữ | `1.250.000 đồng` thêm `(Bằng chữ: Một triệu hai trăm năm mươi nghìn đồng)` |
@@ -97,7 +97,7 @@ flowchart LR
     K -->|cần xem lại| X[Người soạn tự sửa] --> K
 ```
 
-Tờ giấy thu nhỏ trong cửa sổ Kiểm tra cho biết lỗi nằm ở đâu: đỏ là sai và sửa được, vàng là cần người xem.
+Tờ giấy thu nhỏ trong cửa sổ Kiểm tra cho biết lỗi nằm ở đâu: đỏ là sai và sửa được, vàng là cần bạn quyết, phần lớn bấm một lần là sửa được.
 
 ## Công nghệ
 
@@ -169,7 +169,7 @@ python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 | Bộ cài: 5 tình huống trong môi trường giả | Đạt |
 | Tab hiện trong Word thật | Đạt, bản 0.5.1 |
 | Hộp thoại trong Word thật | Đạt, bản 0.5.4 |
-| Tạo, sửa văn bản và Ctrl+Z trong Word thật | Đạt, bản 0.5.6: 11 nhóm chức năng, 64 khung và các file mẫu |
+| Tạo, sửa văn bản và Ctrl+Z trong Word thật | Đạt, bản 0.5.7: 12 nhóm chức năng, 64 khung và các file mẫu |
 
 ## Giới hạn
 

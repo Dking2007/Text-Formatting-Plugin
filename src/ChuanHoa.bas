@@ -37,19 +37,29 @@ Public Function KetThuc(doc As Document, ByVal loi As String, ByVal gopTrang As 
     End If
 End Function
 
-' Sửa chính tả có đổi chữ, nên so tổng số chữ với con số tính trước
-Public Function KetThucThay(doc As Document, ByVal loi As String, ByVal daiMong As Long) As String
+' Lệnh có đổi chữ thì so với con số tính trước: tổng số chữ, và tổng mã chữ nếu có
+Public Function KetThucThay(doc As Document, ByVal loi As String, ByVal daiMong As Long, Optional ByVal maMong As Double = -1) As String
     Dim sau As String
     ur.EndCustomRecord
     Application.ScreenUpdating = True
     sau = TatCaChu(doc)
-    If loi = "" And Len(sau) = daiMong Then Exit Function
+    If loi = "" And Len(sau) = daiMong Then
+        If maMong < 0 Then Exit Function
+        If TongMa(sau) = maMong Then Exit Function
+    End If
     If daDoi Then doc.Undo 1
     If TatCaChu(doc) = chuTruoc Then
         KetThucThay = "Không sửa được nên đã trả lại như cũ. " & loi
     Else
         KetThucThay = "Chữ bị đổi ngoài ý muốn. Bấm Ctrl+Z để trả lại như cũ, và đừng lưu file. " & loi
     End If
+End Function
+
+Public Function TongMa(ByVal s As String) As Double
+    Dim i As Long
+    For i = 1 To Len(s)
+        TongMa = TongMa + AscW(Mid$(s, i, 1))
+    Next
 End Function
 
 Private Function GopTrang1(ByVal s As String) As String

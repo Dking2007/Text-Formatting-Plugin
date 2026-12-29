@@ -9,8 +9,8 @@ Public Sub ChayTuKiem()
     Dim i As Long, kq As String, s As String, hong As Long, x As Variant, kh() As String, n As Long, bd As Double
     bd = Timer
     dangThu = True
-    For i = 1 To 11
-        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 12"
+    For i = 1 To 12
+        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 13"
         s = ThuBuoc(i)
         If s <> "" Then hong = hong + 1
         kq = kq & IIf(s = "", "Đạt: ", "LỖI: ") & TenBuoc(i) & IIf(s = "", "", ". " & s) & vbCr
@@ -18,7 +18,7 @@ Public Sub ChayTuKiem()
     For Each x In Split(MoiKhung(), vbLf)
         kh = Split(x, "|")
         n = n + 1
-        Application.StatusBar = "ND30 đang tự kiểm, bước 12 trên 12, khung thứ " & n
+        Application.StatusBar = "ND30 đang tự kiểm, bước 13 trên 13, khung thứ " & n
         s = ThuKhung(kh)
         If s <> "" Then
             hong = hong + 1
@@ -34,7 +34,7 @@ End Sub
 
 Private Function TenBuoc(ByVal i As Long) As String
     TenBuoc = Choose(i, "mã hóa chữ Việt", "đọc số ra chữ", "hộp Tạo văn bản và Thông tin đơn vị", "chuẩn hóa và hoàn tác", _
-        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ")
+        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem")
 End Function
 
 Private Sub Can(ByVal dung As Boolean, ByVal s As String)
@@ -56,7 +56,7 @@ Private Sub MoTam(ByVal chu As String)
 End Sub
 
 Private Function ThuBuoc(ByVal i As Long) As String
-    Dim kq As String
+    Dim kq As String, p As Paragraph
     thuGhi = ""
     On Error GoTo Hong
     Select Case i
@@ -82,11 +82,15 @@ Private Function ThuBuoc(ByVal i As Long) As String
         Case 9
             MoCongVan
             LamSai
+            For Each p In tam.Tables(1).Cell(1, 2).Range.Paragraphs
+                If CStr(p.Style) = "ND30 TieuNgu" Then tam.Range(p.Range.Start, p.Range.End - 1).Text = "ĐỘC LẬP - TỰ DO - HẠNH PHÚC"
+            Next
             MoKiem False
         Case 10
             MoTam "Các nghành, các cấp trong nghành phối hợp thực hiện viêc này."
             MoChinhTa
         Case 11: ThuKe
+        Case 12: ThuViec
     End Select
     kq = thuGhi
 Xong:
@@ -211,6 +215,27 @@ Private Sub ThuKe()
     Can s = "" And LoiKe() = "" And sh.Width > 25.5 And sh.Width < 27.7, "chưa sửa đúng nét vẽ: " & s & LoiKe() & Round(sh.Width, 1)
     tam.Undo 1
     Can sh.Width > 190, "hoàn tác chưa trả lại nét vẽ"
+End Sub
+
+Private Sub ThuViec()
+    Dim s As String, truoc As String
+    Can ChuDung("ND30", "ngay", "Hà Nội, ngày 6 tháng 1 năm 2026") = "Hà Nội, ngày 06 tháng 01 năm 2026", "thêm số 0 sai"
+    Can ChuDung("ND30", "ngay", "Hà Nội, ngày 15 tháng 12 năm 2026") = "", "đổi cả ngày đã đúng"
+    Can ChuDung("ND30", "phay", "Hà Nội ngày 06") = "Hà Nội, ngày 06", "thêm dấu phẩy sai"
+    Can ChuDung("ND30", "so_cv", "Số: 07/CV-STD") = "Số: 07/STD", "bỏ chữ CV sai"
+    Can ChuDung("ND30", "luu", "- Lưu VT, VP") = "- Lưu: VT, VP", "sửa dòng Lưu sai"
+    Can ChuDung("ND30", "ten_hoa", "NGUYỄN VĂN ĐỨC") = "Nguyễn Văn Đức", "viết lại họ tên sai"
+    Can ChuDung("ND30", "ket", "Đề nghị thực hiện.") = "Đề nghị thực hiện./.", "dấu kết thúc sai"
+    MoTam "ĐỘC LẬP - TỰ DO - HẠNH PHÚC" & vbCr & "Hà Nội ngày 6 tháng 1 năm 2026" & vbCr & "Hết."
+    s = GanTay(tam, tam.Range(0, 5).Paragraphs, "TieuNgu") & GanTay(tam, tam.Paragraphs(2).Range.Paragraphs, "DiaDanh")
+    Can s = "", s
+    truoc = tam.Content.Text
+    s = SuaViec(tam, "ND30", KiemTraVanBan(tam))
+    Can s = "", s
+    Can tam.Content.Text = "Độc lập - Tự do - Hạnh phúc" & vbCr & vbCr & "Hà Nội, ngày 06 tháng 01 năm 2026" & vbCr & "Hết." & vbCr, tam.Content.Text
+    Can LoiKe() = "", "đường kẻ mới vẽ: " & LoiKe()
+    tam.Undo 1
+    Can tam.Content.Text = truoc, "hoàn tác một lần chưa trả lại chữ cũ"
 End Sub
 
 Private Sub ThuPhong()

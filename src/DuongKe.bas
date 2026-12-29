@@ -1,11 +1,14 @@
 Option Explicit
 ' Độ dài đường kẻ dưới tên cơ quan, trích yếu (1/3 đến 1/2 dòng chữ), tiêu ngữ và tiêu đề Đảng (bằng dòng chữ).
-' Đo được nét vẽ rời và viền của đoạn trống ngay dưới. Gạch chân hoặc gõ dãy ---- là sai kiểu, chỉ báo.
+' Đo được nét vẽ rời và viền của đoạn trống ngay dưới. Gạch chân hoặc gõ dãy ---- là sai kiểu.
 Private xTrai As Double, xPhai As Double, yDong As Double   ' vị trí dòng chữ vừa đo, tính từ mép giấy, đơn vị pt
+Private yNet As Double                                      ' vị trí nét vẽ vừa tìm thấy
+Private soNet As Long                                       ' số nét vẽ đã biết là của thành phần nào
 
 ' Có kq thì ghi lỗi vào kq. kq là Nothing thì sửa các đường kẻ sai độ dài.
 Public Sub DuyetKe(doc As Document, ByVal he As String, kq As Collection)
-    Dim cu As Range, ve As Boolean, so As Long, loi As String
+    Dim cu As Range, ve As Boolean, so As Long, loi As String, l As clsLoi
+    soNet = 0
     Set cu = doc.ActiveWindow.Selection.Range
     ve = Application.ScreenUpdating
     Application.ScreenUpdating = False
@@ -18,6 +21,13 @@ Public Sub DuyetKe(doc As Document, ByVal he As String, kq As Collection)
     Application.ScreenUpdating = ve
     On Error GoTo 0
     If so <> 0 Then Err.Raise so, , loi
+    If kq Is Nothing Then Exit Sub
+    ' Còn hình chưa rõ của ai thì có thể chính là đường kẻ đang tìm: không vẽ thêm kẻo thành hai đường
+    If SoHinh(doc) > soNet Then
+        For Each l In kq
+            If l.Ma = "ke" And l.GiaTri = 1 Then l.GiaTri = 0
+        Next
+    End If
 End Sub
 
 ' Phải hỏi qua vùng chọn: hỏi qua Range thì Word trả lẫn lộn, có chữ tính như đoạn căn trái
@@ -75,7 +85,7 @@ End Function
 
 Private Sub XetKe(doc As Document, p As Paragraph, ByVal loai As String, ByVal rong As Double, kq As Collection)
     Dim ke As Paragraph, net As Shape, dai As Double, dich As Double, tu As Double, den As Double, m() As String
-    Dim suaDuoc As Boolean, le As Double, dung As String, tay As String
+    Dim suaDuoc As Boolean, le As Double, dung As String, tay As String, co As Double
     If loai = "TieuNgu" Or loai = "QuocHieu" Then
         dich = 1: tu = 0.9: den = 1.1: dung = "Dài bằng dòng chữ"
     Else
@@ -90,6 +100,16 @@ Private Sub XetKe(doc As Document, p As Paragraph, ByVal loai As String, ByVal r
         If Not net Is Nothing Then
             dai = net.Width
             suaDuoc = True
+            soNet = soNet + 1
+            If kq Is Nothing Then
+                co = p.Range.Font.Size
+                If co > 72 Then co = 14
+                le = yDong + co * 1.15 + 1       ' chữ đã thu nhỏ mà nét còn ở chỗ cũ thì đè lên dòng dưới
+                If yNet > le + 1 Then
+                    net.Top = net.Top + le - yNet
+                    daDoi = True
+                End If
+            End If
         ElseIf p.Format.Borders(wdBorderBottom).LineStyle <> wdLineStyleNone Then
             dai = KhungRong(p) - p.LeftIndent - p.RightIndent
         ElseIf KeGoTay(p.Next) Then
@@ -102,9 +122,9 @@ Private Sub XetKe(doc As Document, p As Paragraph, ByVal loai As String, ByVal r
     If Not kq Is Nothing Then
         m = Split(QuyTacCua(CStr(p.Style)), "|")
         If tay <> "" Then
-            ThemLoi kq, "xem", "ke", m(6) & ": đường kẻ sai kiểu", tay, "Bỏ đi, vẽ đường kẻ nét liền " & LCase$(dung), 0, m(7), p.Range
+            ThemLoi kq, "xem", "ke", m(6) & ": đường kẻ sai kiểu", tay, "Bỏ đi, vẽ đường kẻ nét liền " & LCase$(dung), 2, m(7), p.Range
         ElseIf dai = 0 Then
-            ThemLoi kq, "xem", "ke", m(6) & ": chưa thấy đường kẻ", "Không có, hoặc vẽ kiểu tool không nhận ra", dung, 0, m(7), p.Range
+            ThemLoi kq, "xem", "ke", m(6) & ": chưa thấy đường kẻ", "Không có, hoặc vẽ kiểu tool không nhận ra", dung, 1, m(7), p.Range
         Else
             ThemLoi kq, IIf(suaDuoc, "sai", "xem"), "ke", m(6) & ": độ dài đường kẻ", Round(dai / rong * 100) & "% dòng chữ", dung, 0, m(7), p.Range
         End If
@@ -122,6 +142,61 @@ Private Sub XetKe(doc As Document, p As Paragraph, ByVal loai As String, ByVal r
         End If
     End If
 End Sub
+
+' Số nét vẽ, nhóm hình, hình tự do trên trang đầu
+Private Function SoHinh(doc As Document) As Long
+    Dim sh As Shape, la As Boolean
+    For Each sh In doc.Shapes
+        la = False
+        On Error Resume Next
+        la = (sh.Type = 9 Or sh.Type = 5 Or sh.Type = 6 Or sh.Type = 20 Or sh.Connector) And sh.Anchor.Information(wdActiveEndPageNumber) = 1
+        On Error GoTo 0
+        If la Then SoHinh = SoHinh + 1
+    Next
+End Function
+
+' Đặt đường kẻ nét liền dưới p, bỏ gạch chân và dãy gạch cũ. DuyetKe chỉnh độ dài sau. Trả về dãy gạch đã xóa, "" nếu phải chèn đoạn mới.
+Public Function VeKe(doc As Document, ByVal he As String, p As Paragraph) As String
+    Dim q As Paragraph, r As Range, st As Style, cach As Double, cho As Long
+    daDoi = True
+    cach = p.SpaceAfter
+    If KeGoTay(p.Next) Then
+        Set q = p.Next
+        Set r = doc.Range(q.Range.Start, q.Range.End - 1)
+        VeKe = r.Text
+        r.Text = ""
+    Else
+        cho = p.Range.End - 1
+        doc.Range(cho, cho).InsertAfter vbCr
+        ' chèn xong thì p gộp cả đoạn mới, p.Next là dòng chữ kế tiếp: phải tìm lại theo vị trí
+        Set p = doc.Range(cho, cho).Paragraphs(1)
+        Set q = doc.Range(cho + 1, cho + 1).Paragraphs(1)
+        If Loi1(q.Range) <> "" Then Err.Raise 1000, , "Không đặt được đường kẻ ở đây."
+    End If
+    p.Range.Font.Underline = wdUnderlineNone
+    On Error Resume Next
+    Set st = doc.Styles(he & " Ke")
+    On Error GoTo 0
+    If st Is Nothing Then
+        Set st = doc.Styles.Add(he & " Ke", wdStyleTypeParagraph)
+        st.BaseStyle = ""
+        st.Font.AllCaps = False
+    End If
+    q.Style = he & " Ke"
+    q.Range.Font.Size = 1
+    q.Range.Font.Underline = wdUnderlineNone
+    q.Alignment = wdAlignParagraphLeft
+    q.LineSpacingRule = wdLineSpaceSingle
+    q.SpaceBefore = 2
+    p.SpaceAfter = 0
+    q.SpaceAfter = IIf(p.Range.Information(wdWithInTable), 4, 12)
+    If cach > q.SpaceAfter Then q.SpaceAfter = cach
+    With q.Format.Borders(wdBorderTop)
+        .LineStyle = wdLineStyleSingle
+        .LineWidth = wdLineWidth075pt
+        .Color = wdColorBlack
+    End With
+End Function
 
 ' q là dãy ---- hoặc ____ gõ ngay dưới thành phần phải có đường kẻ
 Public Function KeGoTay(q As Paragraph) As Boolean
@@ -212,9 +287,11 @@ Private Function DungCho(doc As Document, sh As Shape, ByVal co As Double) As Bo
         Case Else: y = ViTri(doc, r.Start, wdVerticalPositionRelativeToPage)
     End Select
     y = y + sh.Top
+    yNet = y
     If Not DuoiChu(y, co) Then
         If Not trongO Or sh.RelativeVerticalPosition > 1 Then Exit Function
-        If Not DuoiChu(yO + sh.Top, co) Then Exit Function        ' neo "bố trí trong ô" thì tính từ mép ô
+        yNet = yO + sh.Top
+        If Not DuoiChu(yNet, co) Then Exit Function        ' neo "bố trí trong ô" thì tính từ mép ô
     End If
     If sh.Left < -999000 Then
         x = xO + rongO / 2

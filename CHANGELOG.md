@@ -1,5 +1,11 @@
 # Lịch sử thay đổi
 
+## 0.5.7, thử nghiệm, 29/12/2026
+
+- **Sửa được nhiều mục "Xem lại" ngay trong hộp Kiểm tra.** Mục nào chỉ có một đáp án đúng thì nút **Sửa chỗ này** sáng lên và cho xem trước kết quả. Hết lỗi định dạng thì có nút **Sửa nốt … việc** để sửa một lượt, Ctrl+Z một lần là trả lại. Gồm: tiêu ngữ, quốc hiệu, số và ngày tháng thiếu số 0, chữ `CV` thừa, dấu phẩy sau địa danh, dòng Lưu, họ tên viết hoa hết, "điều" chưa viết hoa, dấu cuối câu, và vẽ đường kẻ còn thiếu hoặc gõ tay.
+- Nút **Chuẩn hóa** vẫn chỉ sửa định dạng, không đổi chữ. Mục cần hiểu nội dung, như học vị hay thứ tự Điều, vẫn để bạn tự sửa.
+- Sửa lỗi: sau Chuẩn hóa, đường kẻ vẽ rời đè lên dòng dưới khi chữ thu nhỏ lại.
+
 ## 0.5.6, thử nghiệm, 29/12/2026
 
 - **Đường kẻ gõ bằng dãy `----`, `____` hoặc gạch chân chữ** nay được báo là sai kiểu, kèm cách sửa. Trước đây dãy gạch bị báo "chưa rõ loại", còn tiêu ngữ gạch chân thì không báo gì.
