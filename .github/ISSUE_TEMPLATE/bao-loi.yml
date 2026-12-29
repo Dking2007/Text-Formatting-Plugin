@@ -24,7 +24,7 @@ body:
     id: phien-ban
     attributes:
       label: Phiên bản ND30
-      placeholder: "0.5.5"
+      placeholder: "0.5.6"
     validations:
       required: true
   - type: textarea

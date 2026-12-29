@@ -86,6 +86,25 @@ def duong_ke_loi():
     return d
 
 
+def ke_go_tay():
+    """L04, L06: tiêu ngữ viết hoa hết, đường kẻ thay bằng dãy gạch gõ tay hoặc gạch chân."""
+    d = van_ban((210, 297), (20, 20, 30, 20))
+    t = bang(d, [("UBND TỈNH MẪU", dict(co=13)), ("SỞ THÍ DỤ", dict(co=13, dam=True)), ("--------", dict(co=13)),        # L06
+                 ("Số: 15/TB-STD", dict(co=13))],
+             [("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", dict(co=12, dam=True)), ("ĐỘC LẬP - TỰ DO - HẠNH PHÚC", dict(co=13, dam=True)),   # L04
+              ("Hà Nội, ngày 20 tháng 01 năm 2026", dict(co=13, ng=True))])
+    t.rows[0].cells[1].paragraphs[1].runs[0].underline = True                                                            # L06
+    doan(d, "THÔNG BÁO", G, dam=True)
+    doan(d, "Về lịch trực thử nghiệm phần mềm", G, dam=True)
+    doan(d, "__________", G)                                                                                             # L06
+    k = dict(thut=12.7, sau=6)
+    doan(d, "Sở Thí dụ thông báo lịch trực thử nghiệm phần mềm.", **k)
+    doan(d, "Các đơn vị cử người trực đúng giờ./.", **k)
+    bang(d, [("Nơi nhận:", dict(can=T, co=12, dam=True, ng=True)), ("- Các đơn vị;", dict(can=T, co=11)), ("- Lưu: VT, TH.", dict(can=T, co=11))],
+         [("GIÁM ĐỐC", dict(dam=True)), ("", {}), ("Nguyễn Văn Mẫu", dict(dam=True))])
+    return d
+
+
 def so_trang(noi):
     p = noi.paragraphs[0]
     p.alignment = G
@@ -226,7 +245,7 @@ def dau_cach():
 
 
 VAN_BAN = {"cong-van-loi": cong_van_loi, "quyet-dinh-loi": quyet_dinh_loi, "cong-van-dung-L24": cong_van_dung, "bao-cao-dang-loi": dang_loi,
-           "dau-cach-L23": dau_cach, "duong-ke-loi": duong_ke_loi, "chinh-ta-loi": chinh_ta, "phong-cu": phong_cu}
+           "dau-cach-L23": dau_cach, "duong-ke-loi": duong_ke_loi, "ke-go-tay": ke_go_tay, "chinh-ta-loi": chinh_ta, "phong-cu": phong_cu}
 
 if __name__ == "__main__":
     for ten, ham in VAN_BAN.items():

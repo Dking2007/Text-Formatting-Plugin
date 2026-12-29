@@ -21,7 +21,7 @@ Private Function LaHoa(ByVal t As String) As Boolean
     LaHoa = (UCase$(t) = t) And (LCase$(t) <> t)
 End Function
 
-Private Function ChiGom(ByVal s As String, ByVal cho As String) As Boolean
+Public Function ChiGom(ByVal s As String, ByVal cho As String) As Boolean
     Dim i As Long
     For i = 1 To Len(s)
         If InStr(1, cho, Mid$(s, i, 1), vbBinaryCompare) = 0 Then Exit Function

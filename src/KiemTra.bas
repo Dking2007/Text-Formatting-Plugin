@@ -260,6 +260,8 @@ Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
         s = ChuTrong(p.Range.Text)
         If s = "" Then
             ' dòng trống, bỏ qua
+        ElseIf KeGoTay(p) Then
+            ' DuyetKe đã báo
         ElseIf Left$(ten, 5) = he & " " Then
             KiemChuViet kq, he, Mid$(ten, 6), s, p
             If Mid$(ten, 6) = "NoiDung" And Not p.Range.Information(wdWithInTable) Then Set cuoi = p

@@ -49,10 +49,10 @@ Công văn giả sẽ cài sẵn các lỗi này. Cột "Tool" là việc tool p
 | L01 | Khổ Letter | A4 | Sửa |
 | L02 | Lề 2,54 cm cả bốn phía | Trên, dưới 20-25; trái 30-35; phải 15-20 mm | Sửa |
 | L03 | Quốc hiệu cỡ 14 | 12-13, đi theo bộ với Tiêu ngữ | Sửa |
-| L04 | Tiêu ngữ viết hoa toàn bộ | Chỉ hoa chữ đầu mỗi cụm từ | Sửa |
-| L05 | Tiêu ngữ dùng gạch dài hoặc thiếu cách | Gạch nối `-`, có cách chữ | Sửa |
+| L04 | Tiêu ngữ viết hoa toàn bộ | Chỉ hoa chữ đầu mỗi cụm từ | Báo, vì Chuẩn hóa không đổi chữ |
+| L05 | Tiêu ngữ dùng gạch dài hoặc thiếu cách | Gạch nối `-`, có cách chữ | Báo, vì Chuẩn hóa không đổi chữ |
 | L06 | Dùng gạch chân hoặc gõ dãy `---` | Đường kẻ nét liền | Sửa trong khung, file cũ thì báo |
-| L07 | Kẻ dưới tên cơ quan dài hết dòng | 1/3 đến 1/2 dòng chữ | Sửa được nét vẽ và viền đoạn, gạch chân thì báo |
+| L07 | Kẻ dưới tên cơ quan dài hết dòng | 1/3 đến 1/2 dòng chữ | Sửa được nét vẽ và viền đoạn |
 | L08 | Cơ quan chủ quản in đậm | Không đậm, chỉ cơ quan ban hành đậm | Sửa |
 | L09 | `Số: 5/CV-UBND` | Số 05, công văn không có `CV` | Thêm 0, báo chữ `CV` |
 | L10 | `Hà Nội ngày 5 tháng 1`, chữ đứng | `Hà Nội, ngày 05 tháng 01`, nghiêng | Sửa trong khung, file cũ thì báo |

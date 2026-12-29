@@ -195,6 +195,12 @@ Private Sub ThuKe()
     Can x > 25.5 And x < 27.7, "viền đoạn dài " & Round(x, 1) & " pt, phải là 26,6"
     p.Format.Borders(wdBorderTop).LineStyle = wdLineStyleNone
     Can Left$(LoiKe(), 4) = "xem ", "không báo khi thiếu đường kẻ"
+    p.Range.InsertBefore "-----"
+    Can InStr(1, LoiKe(), "sai kiểu -----", vbBinaryCompare) > 0, "không nhận ra dãy gạch gõ tay: " & LoiKe()
+    tam.Range(p.Range.Start, p.Range.Start + 5).Delete
+    ten.Range.Font.Underline = wdUnderlineSingle
+    Can InStr(1, LoiKe(), "sai kiểu Gạch chân", vbBinaryCompare) > 0, "không nhận ra gạch chân: " & LoiKe()
+    ten.Range.Font.Underline = wdUnderlineNone
     Set sh = tam.Shapes.AddLine(0, 0, 200, 0, ten.Range)     ' nét vẽ rời dài hết ô
     sh.RelativeHorizontalPosition = 2
     sh.RelativeVerticalPosition = 2

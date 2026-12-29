@@ -9,10 +9,11 @@ Tên cơ quan, người và số liệu đều bịa. Tạo lại bằng `python
 | [cong-van-dung-L24.docx](cong-van-dung-L24.docx) | Đúng nhưng khác giá trị mặc định | Không có lỗi định dạng, Chuẩn hóa không đổi gì |
 | [bao-cao-dang-loi.docx](bao-cao-dang-loi.docx) | Lề phải, giãn dòng, kết thúc `./.` | 2 lỗi định dạng, 2 việc cần xem |
 | [duong-ke-loi.docx](duong-ke-loi.docx) | L07: nét vẽ quá dài, viền quá ngắn, gạch chân cả dòng | 2 lỗi sửa được (tên cơ quan 212%, tiêu ngữ 35%), 1 việc cần xem ở trích yếu |
+| [ke-go-tay.docx](ke-go-tay.docx) | L04, L06: tiêu ngữ viết hoa hết, đường kẻ gõ bằng `----`, `____`, gạch chân | 0 lỗi định dạng, 4 việc cần xem: tiêu ngữ viết sai và 3 đường kẻ sai kiểu |
 | [dau-cach-L23.docx](dau-cach-L23.docx) | L23, hai cột căn bằng dấu cách | 5 đoạn báo chưa rõ loại, không đoán bừa |
 | [chinh-ta-loi.docx](chinh-ta-loi.docx) | Lỗi chính tả, và một câu đúng dễ bị báo oan | Bấm Soát chính tả: 10 chữ nghi sai, 11 chỗ ("xử dụng" 2 chỗ). Câu cuối không bị báo |
 | [phong-cu.docx](phong-cu.docx) | Phông TCVN3, một đoạn VNI, hai đoạn đánh số tự động | Chuyển phông cũ: đọc được hết, đậm giữ nguyên. Đổi số tự động: 2 số thành chữ |
 
-Ngày 29/12/2026 đã chạy cả tám văn bản trong Microsoft Word thật (16.0), bản ND30 0.5.5, kết quả đúng như bảng và chữ không đổi.
+Ngày 29/12/2026 đã chạy cả chín văn bản trong Microsoft Word thật (16.0), bản ND30 0.5.6, kết quả đúng như bảng và chữ không đổi.
 
-**Chưa có trong các file này:** L04, L06. Ba file có lỗi định dạng ở trên không có đường kẻ, nên cũng bị nhắc "chưa thấy đường kẻ".
+Cả 24 ca đều đã có trong các file này. Ba file có lỗi định dạng ở trên không có đường kẻ, nên cũng bị nhắc "chưa thấy đường kẻ".

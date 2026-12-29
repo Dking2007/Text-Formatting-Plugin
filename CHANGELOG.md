@@ -1,5 +1,10 @@
 # Lịch sử thay đổi
 
+## 0.5.6, thử nghiệm, 29/12/2026
+
+- **Đường kẻ gõ bằng dãy `----`, `____` hoặc gạch chân chữ** nay được báo là sai kiểu, kèm cách sửa. Trước đây dãy gạch bị báo "chưa rõ loại", còn tiêu ngữ gạch chân thì không báo gì.
+- Thêm file mẫu cho hai lỗi này và lỗi tiêu ngữ viết hoa toàn bộ. Cả 24 ca kiểm thử nay đều có trong file mẫu.
+
 ## 0.5.5, thử nghiệm, 29/12/2026
 
 - **Kiểm độ dài đường kẻ** dưới tên cơ quan và trích yếu (1/3 đến 1/2 dòng chữ), dưới tiêu ngữ và tiêu đề Đảng (bằng dòng chữ). Nhận ba kiểu: nét vẽ rời, viền của đoạn trống ngay dưới, gạch chân cả dòng. Hai kiểu đầu sửa được, kiểu cuối và trường hợp không thấy đường kẻ thì báo để tự xem.

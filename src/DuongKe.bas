@@ -1,6 +1,6 @@
 Option Explicit
 ' Độ dài đường kẻ dưới tên cơ quan, trích yếu (1/3 đến 1/2 dòng chữ), tiêu ngữ và tiêu đề Đảng (bằng dòng chữ).
-' Nhận ba kiểu: nét vẽ rời, viền của đoạn trống ngay dưới, gạch chân cả dòng.
+' Đo được nét vẽ rời và viền của đoạn trống ngay dưới. Gạch chân hoặc gõ dãy ---- là sai kiểu, chỉ báo.
 Private xTrai As Double, xPhai As Double, yDong As Double   ' vị trí dòng chữ vừa đo, tính từ mép giấy, đơn vị pt
 
 ' Có kq thì ghi lỗi vào kq. kq là Nothing thì sửa các đường kẻ sai độ dài.
@@ -75,7 +75,7 @@ End Function
 
 Private Sub XetKe(doc As Document, p As Paragraph, ByVal loai As String, ByVal rong As Double, kq As Collection)
     Dim ke As Paragraph, net As Shape, dai As Double, dich As Double, tu As Double, den As Double, m() As String
-    Dim suaDuoc As Boolean, le As Double, dung As String
+    Dim suaDuoc As Boolean, le As Double, dung As String, tay As String
     If loai = "TieuNgu" Or loai = "QuocHieu" Then
         dich = 1: tu = 0.9: den = 1.1: dung = "Dài bằng dòng chữ"
     Else
@@ -92,14 +92,18 @@ Private Sub XetKe(doc As Document, p As Paragraph, ByVal loai As String, ByVal r
             suaDuoc = True
         ElseIf p.Format.Borders(wdBorderBottom).LineStyle <> wdLineStyleNone Then
             dai = KhungRong(p) - p.LeftIndent - p.RightIndent
+        ElseIf KeGoTay(p.Next) Then
+            tay = Left$(ChuTrong(p.Next.Range.Text), 20)
         ElseIf p.Range.Font.Underline <> wdUnderlineNone Then
-            dai = rong
+            tay = "Gạch chân chữ"
         End If
     End If
     If dai >= rong * tu And dai <= rong * den Then Exit Sub
     If Not kq Is Nothing Then
         m = Split(QuyTacCua(CStr(p.Style)), "|")
-        If dai = 0 Then
+        If tay <> "" Then
+            ThemLoi kq, "xem", "ke", m(6) & ": đường kẻ sai kiểu", tay, "Bỏ đi, vẽ đường kẻ nét liền " & LCase$(dung), 0, m(7), p.Range
+        ElseIf dai = 0 Then
             ThemLoi kq, "xem", "ke", m(6) & ": chưa thấy đường kẻ", "Không có, hoặc vẽ kiểu tool không nhận ra", dung, 0, m(7), p.Range
         Else
             ThemLoi kq, IIf(suaDuoc, "sai", "xem"), "ke", m(6) & ": độ dài đường kẻ", Round(dai / rong * 100) & "% dòng chữ", dung, 0, m(7), p.Range
@@ -118,6 +122,16 @@ Private Sub XetKe(doc As Document, p As Paragraph, ByVal loai As String, ByVal r
         End If
     End If
 End Sub
+
+' q là dãy ---- hoặc ____ gõ ngay dưới thành phần phải có đường kẻ
+Public Function KeGoTay(q As Paragraph) As Boolean
+    Dim s As String
+    If q Is Nothing Then Exit Function
+    If Not ChiGom(ChuTrong(q.Range.Text), "-_= " & ChrW(8211) & ChrW(8212)) Then Exit Function
+    If q.Previous Is Nothing Then Exit Function
+    s = CStr(q.Previous.Style)
+    KeGoTay = (s = "ND30 CoQuanBanHanh" Or s = "ND30 TieuNgu" Or s = "ND30 TrichYeu" Or s = "DANG QuocHieu")
+End Function
 
 ' Đoạn trống có viền ngay dưới p, trong cùng một ô.
 ' Phải đọc Format.Borders: với đoạn cuối ô, Paragraph.Borders trả viền của ô bảng
