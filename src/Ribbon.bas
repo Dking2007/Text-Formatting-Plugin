@@ -10,11 +10,18 @@ Public Sub Lenh(control As Object)
         Case "tao": MoTao
         Case "donvi": MoDonVi 0
         Case "tukiem": ChayTuKiem
+        Case "congcu": MoCongCu
         Case "huongdan": ThisDocument.FollowHyperlink TRANG
         Case "kiem", "chuan", "nhan", "don", "noi", "so", "chinhta", "suact", "phong", "sotd"
             LenhVanBan t
         Case Else
-            If Left$(t, 4) = "gan:" Then LenhVanBan t Else MoTao t
+            If Left$(t, 4) = "gan:" Then
+                LenhVanBan t
+            ElseIf Left$(t, 3) = "cc:" Then
+                MoCongCu Mid$(t, 4)
+            Else
+                MoTao t
+            End If
     End Select
     Exit Sub
 Hong:

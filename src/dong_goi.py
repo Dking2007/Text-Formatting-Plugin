@@ -21,6 +21,7 @@ import vba_bin  # noqa: E402
 
 MODULES = [("ThisDocument", "doc"), ("Chung", "bas"), ("DuLieu", "bas"), ("clsLoi", "cls"), ("clsNut", "cls"),
            ("frmHop", "frm"), ("KiemTra", "bas"), ("DuongKe", "bas"), ("SuaChu", "bas"), ("ChuanHoa", "bas"), ("NhanDien", "bas"), ("DonDep", "bas"),
+           ("CongCu", "bas"),
            ("PhongCu", "bas"), ("ChinhTa", "bas"), ("TaoMoi", "bas"), ("GiaoDien", "bas"), ("TuKiem", "bas"), ("Ribbon", "bas")]
 HAY_DUNG = {"18-cong-van", "02a-quyet-dinh-truc-tiep", "16-to-trinh", "14-bao-cao", "10-ke-hoach", "07-thong-bao", "15-bien-ban"}
 CAN = {"both": 3, "center": 1, "left": 0}
@@ -192,7 +193,7 @@ def dotm():
     goc = io.BytesIO()
     d.save(goc)
     ra = io.BytesIO()
-    anh = ("tao", "nhan", "kiem", "chuan", "chinhta")
+    anh = ("tao", "nhan", "kiem", "chuan", "chinhta", "congcu")
     qh = "http://schemas.openxmlformats.org/"
     with zipfile.ZipFile(goc) as z, zipfile.ZipFile(ra, "w", zipfile.ZIP_DEFLATED) as m:
         def ghi(ten, b):

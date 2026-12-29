@@ -51,6 +51,7 @@ src/KiemTra.bas         đọc và liệt kê lỗi
 src/ChuanHoa.bas        sửa lỗi, so chữ, hoàn tác
 src/NhanDien.bas        đoán loại từng đoạn của file cũ, gắn style
 src/DonDep.bas          dọn khoảng trắng, nối dòng, đọc số
+src/CongCu.bas          các công cụ trong Hộp công cụ
 src/GiaoDien.bas        các hộp thoại
 src/Ribbon.bas          nối các nút với lệnh
 src/ribbon.xml          tab và nút trên Word

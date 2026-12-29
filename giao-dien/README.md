@@ -32,9 +32,10 @@ Phần PerfectIt và Litera dựa trên tài liệu của hãng, chưa dùng th�
 | 1. Tạo mới | **Tạo văn bản**, 6 loại hay dùng | v0.2 |
 | 1. File cũ | **Nhận diện**, Gắn loại, Dọn khoảng trắng, Nối dòng bị ngắt (v0.3), Chuyển phông cũ, Đổi số tự động (v0.5) | v0.5 |
 | 2. Soát văn bản | **Kiểm tra**, **Chuẩn hóa** (v0.2), **Soát chính tả** (v0.4), Tự sửa chính tả (v0.5.8) | v0.5.8 |
+| 3. Công cụ | **Hộp công cụ**, menu Đổi chữ hoa, menu Làm nhanh | v0.6.0 |
 | Tiện ích | Đọc số ra chữ, Thông tin đơn vị, Hướng dẫn | v0.3 |
 
-Tab xếp theo **thứ tự công việc**, đọc từ trái sang phải: bước 1 có hai lối vào (viết mới hoặc có file cũ), bước 2 dùng chung. Chỉ năm nút lớn, đúng năm việc chính. Lệnh nào chỉ dùng khi tool không chắc thì để nút nhỏ. Nút chưa làm xong thì không hiện.
+Tab xếp theo **thứ tự công việc**, đọc từ trái sang phải: bước 1 có hai lối vào (viết mới hoặc có file cũ), bước 2 dùng chung. Sáu nút lớn: năm việc chính và Hộp công cụ. Lệnh nào chỉ dùng khi tool không chắc thì để nút nhỏ. Nút chưa làm xong thì không hiện.
 
 Hình động trên trang chính dựng bằng `python giao-dien/dung_hinh.py`, cần Pillow và Chrome hoặc Edge. Đổi tab thì sửa cả bảng nút trong script đó.
 

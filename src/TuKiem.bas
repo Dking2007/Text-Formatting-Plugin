@@ -9,8 +9,8 @@ Public Sub ChayTuKiem()
     Dim i As Long, kq As String, s As String, hong As Long, x As Variant, kh() As String, n As Long, bd As Double
     bd = Timer
     dangThu = True
-    For i = 1 To 12
-        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 13"
+    For i = 1 To 13
+        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 14"
         s = ThuBuoc(i)
         If s <> "" Then hong = hong + 1
         kq = kq & IIf(s = "", "Đạt: ", "LỖI: ") & TenBuoc(i) & IIf(s = "", "", ". " & s) & vbCr
@@ -18,7 +18,7 @@ Public Sub ChayTuKiem()
     For Each x In Split(MoiKhung(), vbLf)
         kh = Split(x, "|")
         n = n + 1
-        Application.StatusBar = "ND30 đang tự kiểm, bước 13 trên 13, khung thứ " & n
+        Application.StatusBar = "ND30 đang tự kiểm, bước 14 trên 14, khung thứ " & n
         s = ThuKhung(kh)
         If s <> "" Then
             hong = hong + 1
@@ -34,7 +34,7 @@ End Sub
 
 Private Function TenBuoc(ByVal i As Long) As String
     TenBuoc = Choose(i, "mã hóa chữ Việt", "đọc số ra chữ", "hộp Tạo văn bản và Thông tin đơn vị", "chuẩn hóa và hoàn tác", _
-        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem")
+        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem", "hộp công cụ")
 End Function
 
 Private Sub Can(ByVal dung As Boolean, ByVal s As String)
@@ -91,6 +91,7 @@ Private Function ThuBuoc(ByVal i As Long) As String
             MoChinhTa False
         Case 11: ThuKe
         Case 12: ThuViec
+        Case 13: ThuCongCu
     End Select
     kq = thuGhi
 Xong:
@@ -236,6 +237,95 @@ Private Sub ThuViec()
     Can LoiKe() = "", "đường kẻ mới vẽ: " & LoiKe()
     tam.Undo 1
     Can tam.Content.Text = truoc, "hoàn tác một lần chưa trả lại chữ cũ"
+End Sub
+
+' Chạy một công cụ trên văn bản tạm, đòi phải có thay đổi
+Private Sub Chay(ByVal ma As String)
+    Dim doi As Boolean, s As String
+    s = ChayCongCu(tam, ma, doi)
+    Can doi, "công cụ " & ma & " không làm được: " & s
+End Sub
+
+Private Sub ThuCongCu()
+    Dim t As Table, s As String, i As Long, doi As Boolean
+    MoTam "NGUYỄN VĂN ĐỨC báo cáo ""tình hình"" và 5"" ống." & vbCr & _
+        "Theo quy định tại khoản 2 Điều 5 của Nghị định này thì ngày 06 tháng 01 phải nộp 500 triệu đồng tiền mặt." & vbCr & "Đoạn sau bảng."
+    tam.Range(0, 14).Select
+    Chay "tu"
+    Can Left$(tam.Content.Text, 14) = "Nguyễn Văn Đức", "viết hoa đầu mỗi chữ: " & Left$(tam.Content.Text, 14)
+    tam.Range(0, 14).Select
+    Chay "hoa"
+    Can Left$(tam.Content.Text, 14) = "NGUYỄN VĂN ĐỨC", "viết hoa: " & Left$(tam.Content.Text, 14)
+    tam.Undo 1
+    Can Left$(tam.Content.Text, 14) = "Nguyễn Văn Đức", "hoàn tác viết hoa chưa đúng"
+    Chay "ngoac"
+    Can InStr(1, tam.Content.Text, ChrW(8220) & "tình hình" & ChrW(8221) & " và 5"" ống", vbBinaryCompare) > 0, "ngoặc kép: " & tam.Paragraphs(1).Range.Text
+    Chay "dinh"
+    s = tam.Paragraphs(2).Range.Text
+    Can InStr(1, s, "khoản" & ChrW(160) & "2 Điều" & ChrW(160) & "5 của", vbBinaryCompare) > 0 And InStr(1, s, "500" & ChrW(160) & "triệu đồng", vbBinaryCompare) > 0, "giữ số: " & s
+    tam.Paragraphs(1).Range.Font.Color = 255
+    tam.Paragraphs(1).Range.HighlightColorIndex = 7
+    Chay "web"
+    Can tam.Paragraphs(1).Range.Font.Color = wdColorAutomatic And tam.Paragraphs(1).Range.HighlightColorIndex = 0, "chưa bỏ hết màu"
+    tam.Paragraphs(2).Range.InsertParagraphAfter
+    Set t = tam.Tables.Add(tam.Paragraphs(3).Range, 3, 3)
+    t.Borders.Enable = True
+    For i = 1 To 9
+        t.Range.Cells(i).Range.Text = Choose(i, "STT", "Tên", "Tiền", "1", "Bàn", "1.250.000", "2", "Ghế 2 chỗ", "300.000")
+    Next
+    tam.Range(0, 0).Select
+    Chay "bang_vua"
+    Chay "bang_tieude"
+    Chay "bang_dep"
+    Can t.Rows(1).HeadingFormat <> 0 And t.Rows(2).AllowBreakAcrossPages = 0, "chưa lặp tiêu đề bảng"
+    Can t.Cell(1, 2).Range.ParagraphFormat.Alignment = 1 And t.Cell(2, 1).Range.ParagraphFormat.Alignment = 1 And t.Cell(2, 3).Range.ParagraphFormat.Alignment = 2 _
+        And t.Cell(3, 2).Range.ParagraphFormat.Alignment <> 2, "căn chữ trong bảng sai"
+    Chay "so_trang"
+    Can tam.Sections(1).Headers(1).Range.Fields.Count = 1 And tam.Sections(1).PageSetup.DifferentFirstPageHeaderFooter <> 0, "số trang chưa đúng chỗ"
+    s = tam.Content.Text
+    t.Range.Select
+    Chay "ngang"
+    Can tam.Sections.Count = 3, "có " & tam.Sections.Count & " phần trang, phải là 3"
+    Can tam.Sections(1).PageSetup.Orientation = 0 And tam.Sections(2).PageSetup.Orientation = 1 And tam.Sections(3).PageSetup.Orientation = 0, "sai hướng trang"
+    Can tam.Sections(2).Range.Tables.Count = 1 And tam.Sections(2).Headers(1).Range.Fields.Count = 1, "bảng hoặc số trang không nằm ở trang ngang"
+    tam.Undo 1
+    Can tam.Sections.Count = 1 And tam.Content.Text = s, "hoàn tác trang ngang chưa đúng"
+    tam.Content.InsertAfter " Gõ tiếp."          ' hoàn tác xong vẫn phải soạn tiếp được
+    tam.Repaginate
+    Can Right$(tam.Content.Text, 10) = " Gõ tiếp." & vbCr, "hoàn tác xong không gõ tiếp được"
+    tam.Range(tam.Content.End - 1, tam.Content.End - 1).InsertBreak wdPageBreak
+    tam.Repaginate
+    DongTam
+    MoTam "Đoạn cuối." & vbCr & vbCr & vbCr & " "
+    s = "Đoạn cuối." & vbCr
+    tam.Range(tam.Paragraphs(3).Range.Start, tam.Paragraphs(3).Range.Start).InsertBreak wdPageBreak
+    Chay "trang_trang"
+    Can tam.Content.Text = s, "cuối văn bản còn: " & MaHoa(Right$(tam.Content.Text, 12))
+    tam.Comments.Add tam.Range(0, 5), "ghi chú"
+    s = ChayCongCu(tam, "soat_gui", doi)
+    Can InStr(1, s, "1 ghi chú", vbBinaryCompare) > 0 And Not doi, s
+    Chay "don_gui"
+    Can tam.Comments.Count = 0, "chưa xóa ghi chú"
+    Can Right$(TenPdf(tam), 4) = ".pdf", TenPdf(tam)
+    DongTam
+    MoTam "Mở đầu." & vbCr & "Điều 1. Phạm vi" & vbCr & "Nội dung." & vbCr & "Điều 2. Hiệu lực" & vbCr & "Nội dung hai."
+    s = GanTay(tam, tam.Paragraphs(2).Range.Paragraphs, "Dieu") & GanTay(tam, tam.Paragraphs(4).Range.Paragraphs, "Dieu")
+    Can s = "", s
+    s = tam.Content.Text
+    tam.Range(0, 0).Select
+    Chay "muc_luc"
+    Can tam.TablesOfContents.Count = 1, "chưa có mục lục"
+    Can InStr(1, tam.TablesOfContents(1).Range.Text, "Điều 2. Hiệu lực", vbBinaryCompare) > 0, "mục lục: " & tam.TablesOfContents(1).Range.Text
+    tam.Undo 1
+    Can tam.Content.Text = s, "hoàn tác mục lục chưa đúng"
+    DongTam
+    MoCongVan
+    Chay "chu_ky"
+    Can SoSai() = 0, "giữ khối ký xong lại có " & SoSai() & " lỗi"
+    For i = 1 To tam.Paragraphs.Count
+        If InStr(1, tam.Paragraphs(i).Range.Text, "Nguyễn Văn A", vbBinaryCompare) > 0 Then tam.Paragraphs(i).Range.Select
+    Next
+    MoCongCu
 End Sub
 
 Private Sub ThuPhong()

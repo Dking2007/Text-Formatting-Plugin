@@ -27,6 +27,15 @@ Private luuTd As Boolean
 Private lanCt As Collection       ' các lần sửa còn hoàn tác được, mỗi lần là các dòng "sai → đúng"
 Private chuCt As Collection       ' chữ của văn bản sau từng lần đó
 
+' Hộp công cụ (mở cạnh văn bản)
+Private hopCc As frmHop
+Private nhomCc As String
+Private dsCc As Collection        ' các dòng của nhóm đang xem
+Private vbCc As Document          ' văn bản vừa sửa, để hoàn tác
+Private chuCc As String
+Private gomBao As Boolean         ' đang chạy từ hộp công cụ: lời báo hiện trong hộp, không mở cửa sổ mới
+Private loiGom As String
+
 Private Function MauNhan() As Long
     MauNhan = RGB(29, 75, 143)
 End Function
@@ -66,6 +75,7 @@ Public Sub SuKien(f As frmHop, ByVal ten As String, ByVal viec As String)
         Case "donvi": SuKienDonVi f, ten, viec
         Case "kiem": SuKienKiem f, ten, viec
         Case "chinhta": SuKienCt f, ten, viec
+        Case "congcu": SuKienCc f, ten
         Case "tudien"
             If ten = "luu" Then luuTd = True
             If ten = "luu" Or ten = "thoi" Or ten = "huy" Then f.Hide
@@ -75,7 +85,8 @@ Public Sub SuKien(f As frmHop, ByVal ten As String, ByVal viec As String)
 Hong:
     loiWord = Err.Description
     ban = False
-    If f.Tag = "kiem" Or f.Tag = "chinhta" Then f.DatNut "het", "Thử lại", True
+    gomBao = False
+    If f.Tag = "kiem" Or f.Tag = "chinhta" Or f.Tag = "congcu" Then f.DatNut "het", "Thử lại", True
     Bao "Có lỗi, chưa làm xong việc vừa bấm. Word báo: " & loiWord
 End Sub
 
@@ -121,6 +132,10 @@ End Sub
 
 Public Sub Bao(ByVal s As String)
     Dim f As New frmHop, c As Object
+    If gomBao Then
+        loiGom = s
+        Exit Sub
+    End If
     ban = False      ' lệnh hỏng giữa chừng có thể để kẹt cờ này, khi đó nút Đóng không ăn
     f.Tag = "bao"
     f.DatKho 340, 138
@@ -1078,6 +1093,141 @@ Private Function SuaTuDien() As Boolean
     SuaTuDien = luuTd
 End Function
 
+' ---------- Hộp công cụ ----------
+' chaySan: mã công cụ chạy ngay khi mở, để trống thì chỉ mở hộp
+Public Sub MoCongCu(Optional ByVal chaySan As String = "")
+    Dim c As Object, y As Double, x As Variant, m() As String, i As Long
+    If hopCc Is Nothing Then
+        Set hopCc = New frmHop
+        With hopCc
+            .Tag = "congcu"
+            .DatKho 300, 432
+            Set c = .Them("Label", "tong", 12, 10, 276, 24, "Hộp công cụ")
+            c.Font.Size = 15
+            c.Font.Bold = True
+            .Nut "n_chu", 12, 40, 44, 24, "Chữ"
+            .Nut "n_bang", 60, 40, 64, 24, "Bảng, ảnh"
+            .Nut "n_trang", 128, 40, 48, 24, "Trang"
+            .Nut "n_cu", 180, 40, 48, 24, "File cũ"
+            .Nut "n_xong", 232, 40, 56, 24, "Hoàn tất"
+            y = .DungDs(12, 72, 276, 7) - 16
+            TheNen hopCc, "nen", 12, y, 276, 78
+            .Them "Label", "ct", 20, y + 6, 260, 68
+            .Nut "het", 12, y + 86, 276, 30, "Làm ngay", "chinh"
+            .Nut "hoan", 12, y + 122, 80, 22, "Hoàn tác", "chu"
+            .Controls("trang").Visible = False
+            DatBen hopCc
+        End With
+        NutEsc hopCc
+        nhomCc = "chu"
+    End If
+    If chaySan <> "" Then
+        For Each x In Split(DsCongCu(), vbLf)
+            If Split(x, "|")(0) = chaySan Then nhomCc = Split(x, "|")(1)
+        Next
+    End If
+    LietKeCc
+    If chaySan <> "" Then
+        For i = 1 To dsCc.Count
+            If Split(dsCc(i), "|")(0) = chaySan Then hopCc.ChonMuc i
+        Next
+        ChayCc
+    End If
+    hopCc.Mo vbModeless
+End Sub
+
+Private Sub LietKeCc()
+    Dim x As Variant, m() As String
+    Set dsCc = New Collection
+    hopCc.XoaMuc
+    For Each x In Split(DsCongCu(), vbLf)
+        m = Split(x, "|")
+        If m(1) = nhomCc Then
+            dsCc.Add x
+            hopCc.ThemMuc m(2), IIf(m(3) = "1", "Bôi đen", ""), MauXem
+        End If
+    Next
+    hopCc.VeDs
+    For Each x In Array("chu", "bang", "trang", "cu", "xong")
+        hopCc.KieuNut "n_" & x, IIf(x = nhomCc, "chinh", "phu")
+    Next
+    hopCc.ChonMuc 1
+    HienCc
+End Sub
+
+Private Sub HienCc()
+    hopCc.Controls("ct").ForeColor = RGB(27, 36, 48)
+    hopCc.Controls("ct").Caption = Split(dsCc(hopCc.MucChon), "|")(4)
+    hopCc.DatNut "het", "Làm ngay", True
+    hopCc.DatNut "hoan", "", Not vbCc Is Nothing
+End Sub
+
+Private Sub ChayCc()
+    Dim ma As String, kq As String, doi As Boolean, doc As Document, truoc As String
+    If Documents.Count = 0 Then
+        kq = "Chưa mở văn bản nào."
+    Else
+        Set doc = ActiveDocument
+        ma = Split(dsCc(hopCc.MucChon), "|")(0)
+        gomBao = True
+        loiGom = ""
+        If ma <> "soat_gui" And ma <> "pdf" Then
+            If BiKhoa(doc) Then ma = ""
+        End If
+        DangChay hopCc, "Đang làm..."
+        Select Case ma
+            Case "": kq = ""
+            Case "so", "phong", "sotd", "noi", "don"
+                truoc = TatCaChu(doc)
+                Select Case ma
+                    Case "so": ChenSoBangChu
+                    Case "phong": ChuyenPhongRoiBao
+                    Case "sotd": DoiSoRoiBao
+                    Case "noi": NoiDongChon
+                    Case "don": DonRoiBao
+                End Select
+                doi = TatCaChu(doc) <> truoc
+                If loiGom = "" Then kq = "Đã làm xong."
+            Case Else: kq = ChayCongCu(doc, ma, doi)
+        End Select
+        gomBao = False
+        If loiGom <> "" Then kq = loiGom
+        If doi Then
+            Set vbCc = doc
+            chuCc = TatCaChu(doc)
+        End If
+    End If
+    HienCc
+    hopCc.Controls("ct").ForeColor = IIf(doi, MauDat, MauXem)
+    hopCc.Controls("ct").Caption = kq & IIf(doi, " Ctrl+Z một lần để hoàn tác.", "")
+    hopCc.Repaint
+    If dangThu Then thuGhi = thuGhi & IIf(doi, "", ma & ": " & kq & vbLf)
+End Sub
+
+Private Sub SuKienCc(f As frmHop, ByVal ten As String)
+    Select Case ten
+        Case "huy": f.Hide
+        Case "loi": HienCc
+        Case "n_chu", "n_bang", "n_trang", "n_cu", "n_xong"
+            nhomCc = Mid$(ten, 3)
+            LietKeCc
+        Case "het": ChayCc
+        Case "hoan"
+            If vbCc Is Nothing Then Exit Sub
+            If Not ConMo(vbCc) Then
+                Set vbCc = Nothing
+                HienCc
+            ElseIf TatCaChu(vbCc) = chuCc Then
+                vbCc.Undo 1
+                Set vbCc = Nothing
+                HienCc
+                f.Controls("ct").Caption = "Đã trả lại như trước."
+            Else
+                Bao "Bạn đã gõ thêm sau khi sửa. Bấm Ctrl+Z trong Word để lùi từng bước."
+            End If
+    End Select
+End Sub
+
 ' ---------- Dùng cho nút Tự kiểm ----------
 Public Sub DongHop()
     If Not hopKt Is Nothing Then
@@ -1089,6 +1239,12 @@ Public Sub DongHop()
         hopCt.Thao
         Unload hopCt
         Set hopCt = Nothing
+    End If
+    If Not hopCc Is Nothing Then
+        hopCc.Thao
+        Unload hopCc
+        Set hopCc = Nothing
+        Set vbCc = Nothing
     End If
 End Sub
 
@@ -1124,6 +1280,20 @@ Public Sub ThuHop(f As frmHop)
             If DemViec() > 0 Then Err.Raise 1000, , "bấm Sửa nốt xong vẫn còn " & DemViec() & " việc"
             SuKienKiem f, "hoan", "bam"
             SuKienKiem f, "lai", "bam"
+        Case "congcu"
+            For Each x In Array("n_bang", "n_trang", "n_cu", "n_xong", "n_chu")
+                SuKien f, x, "bam"
+                For i = 1 To dsCc.Count
+                    SuKien f, "hang" & i, "bam"
+                    If f.Controls("ct").Caption <> Split(dsCc(i), "|")(4) Then Err.Raise 1000, , "ghi chú công cụ không khớp"
+                Next
+            Next
+            cu = TatCaChu(ActiveDocument)
+            SuKien f, "hang2", "bam"
+            SuKien f, "het", "bam"
+            If TatCaChu(ActiveDocument) = cu Then Err.Raise 1000, , "bấm Làm ngay không có tác dụng" & ": " & f.Controls("ct").Caption
+            SuKien f, "hoan", "bam"
+            If TatCaChu(ActiveDocument) <> cu Then Err.Raise 1000, , "nút Hoàn tác của hộp công cụ chưa trả lại"
         Case "chinhta"
             If loiCt.Count <> 2 Then Err.Raise 1000, , "thấy " & loiCt.Count & " chữ nghi sai, đúng ra là 2"
             ThuChuot f

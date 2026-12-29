@@ -52,6 +52,31 @@
           <button id="nd30Ct" size="large" label="Soát chính tả" image="chinhta" tag="chinhta" onAction="Lenh" screentip="Soát chính tả offline" supertip="Liệt kê chữ viết sai luật, cụm từ hay nhầm, chữ lặp và lỗi dấu câu, kèm gợi ý. Bấm một lần để sửa hết, hoặc duyệt từng chữ."/>
           <button id="nd30Sct" label="Tự sửa chính tả" tag="suact" onAction="Lenh" screentip="Tự sửa chính tả" supertip="Sửa ngay mọi chữ có gợi ý chắc rồi liệt kê những chữ đã sửa. Chữ không chắc thì để bạn quyết. Ctrl+Z một lần để hoàn tác."/>
         </group>
+        <group id="nd30Cc" label="3. Công cụ">
+          <button id="nd30BtnCc" size="large" label="Hộp công cụ" image="congcu" tag="congcu" onAction="Lenh" screentip="Hộp công cụ" supertip="24 công cụ cho chữ, bảng, ảnh, trang và file cũ. Chọn một công cụ, đọc ghi chú rồi bấm Làm ngay."/>
+          <menu id="nd30CcHoa" label="Đổi chữ hoa" screentip="Đổi chữ hoa, chữ thường" supertip="Bôi đen chữ cần đổi trước.">
+            <button id="nd30Cc_hoa" label="VIẾT HOA TOÀN BỘ" tag="cc:hoa" onAction="Lenh"/>
+            <button id="nd30Cc_thuong" label="viết thường toàn bộ" tag="cc:thuong" onAction="Lenh"/>
+            <button id="nd30Cc_cau" label="Viết hoa đầu câu" tag="cc:cau" onAction="Lenh"/>
+            <button id="nd30Cc_tu" label="Viết Hoa Đầu Mỗi Chữ" tag="cc:tu" onAction="Lenh"/>
+          </menu>
+          <menu id="nd30CcNhanh" label="Làm nhanh" screentip="Chạy ngay một công cụ" supertip="Kết quả hiện trong Hộp công cụ, có nút Hoàn tác.">
+            <menuSeparator id="nd30CcS0" title="Bảng, ảnh"/>
+            <button id="nd30Cc_bang_vua" label="Bảng vừa khổ giấy" tag="cc:bang_vua" onAction="Lenh"/>
+            <button id="nd30Cc_bang_tieude" label="Lặp dòng tiêu đề bảng" tag="cc:bang_tieude" onAction="Lenh"/>
+            <button id="nd30Cc_bang_dep" label="Căn chỉnh chữ trong bảng" tag="cc:bang_dep" onAction="Lenh"/>
+            <button id="nd30Cc_anh" label="Ảnh vừa lề, căn giữa" tag="cc:anh" onAction="Lenh"/>
+            <menuSeparator id="nd30CcS1" title="Trang"/>
+            <button id="nd30Cc_ngang" label="Quay ngang trang phần đang chọn" tag="cc:ngang" onAction="Lenh"/>
+            <button id="nd30Cc_so_trang" label="Đánh số trang đúng quy định" tag="cc:so_trang" onAction="Lenh"/>
+            <button id="nd30Cc_muc_luc" label="Chèn mục lục" tag="cc:muc_luc" onAction="Lenh"/>
+            <button id="nd30Cc_chu_ky" label="Giữ khối chữ ký liền một trang" tag="cc:chu_ky" onAction="Lenh"/>
+            <button id="nd30Cc_trang_trang" label="Xóa trang trắng ở cuối" tag="cc:trang_trang" onAction="Lenh"/>
+            <menuSeparator id="nd30CcS2" title="Hoàn tất"/>
+            <button id="nd30Cc_soat_gui" label="Kiểm trước khi gửi" tag="cc:soat_gui" onAction="Lenh"/>
+            <button id="nd30Cc_pdf" label="Xuất PDF" tag="cc:pdf" onAction="Lenh"/>
+          </menu>
+        </group>
         <group id="nd30ThietLap" label="Tiện ích">
           <button id="nd30So" label="Đọc số ra chữ" tag="so" onAction="Lenh" screentip="Đọc số ra chữ" supertip="Bôi đen một số, tool ghi thêm phần bằng chữ ở phía sau."/>
           <button id="nd30Dv" label="Thông tin đơn vị" tag="donvi" onAction="Lenh"/>

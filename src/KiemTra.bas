@@ -120,7 +120,7 @@ Private Sub KiemDoan(doc As Document, ByVal he As String, kq As Collection)
             If q <> "" Then m = Split(q, "|")
             truoc = tenStyle
         End If
-        If q <> "" And p.Range.End - p.Range.Start > 1 Then
+        If q <> "" And p.Range.End - p.Range.Start > 1 And Not ChiCoAnh(p) Then
             Set r = p.Range
             r.MoveEnd wdCharacter, -1
             KiemChu kq, m, r
@@ -131,6 +131,11 @@ Private Sub KiemDoan(doc As Document, ByVal he As String, kq As Collection)
         End If
     Next
 End Sub
+
+' Dòng chỉ có một ảnh thì không theo quy tắc của lời văn
+Private Function ChiCoAnh(p As Paragraph) As Boolean
+    If p.Range.End - p.Range.Start = 2 Then ChiCoAnh = p.Range.InlineShapes.Count = 1
+End Function
 
 Private Sub KiemChu(kq As Collection, m() As String, r As Range)
     Dim x As Double, f As Font
@@ -262,6 +267,8 @@ Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
             ' dòng trống, bỏ qua
         ElseIf KeGoTay(p) Then
             ' DuyetKe đã báo
+        ElseIf LaMucLuc(doc, p.Range) Then
+            ' chữ do Word sinh ra
         ElseIf Left$(ten, 5) = he & " " Then
             KiemChuViet kq, he, Mid$(ten, 6), s, p
             If Mid$(ten, 6) = "NoiDung" And Not p.Range.Information(wdWithInTable) Then Set cuoi = p
@@ -401,7 +408,7 @@ Private Sub KiemBang(kq As Collection, doc As Document)
 End Sub
 
 Public Function ChuTrong(ByVal s As String) As String
-    ChuTrong = Trim$(Replace(Replace(Replace(s, vbCr, ""), Chr$(7), ""), ChrW(160), " "))
+    ChuTrong = Trim$(Replace(Replace(Replace(Replace(s, vbCr, ""), Chr$(7), ""), Chr$(12), ""), ChrW(160), " "))
 End Function
 
 Private Sub TimChu(doc As Document, kq As Collection, ByVal tim As String, ByVal ma As String, ByVal ten As String, _

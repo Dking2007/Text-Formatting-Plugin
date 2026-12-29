@@ -21,6 +21,7 @@ Xong bước nào thì đánh dấu `[x]` bước đó. Mỗi giai đoạn kết
 | 4. Xử lý file cũ | Các nút gắn loại, dọn văn bản copy từ PDF | v0.3 |
 | 4b. Soát chính tả | Soát offline theo luật âm tiết và danh sách cụm hay nhầm | v0.4 |
 | 4c. Phông cũ, số tự động | Chuyển TCVN3, VNI sang Unicode, đổi số tự động thành chữ | v0.5 |
+| 4d. Hộp công cụ | 24 công cụ cho chữ, bảng, ảnh, trang, file cũ và khâu hoàn tất | v0.6 |
 | 5. Thử thật và chia sẻ | Bản ổn định kèm hướng dẫn cài | v1.0 |
 | 6. Mở rộng | Mẫu thật của đơn vị, bộ thông số riêng | v1.1 trở đi |
 

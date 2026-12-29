@@ -1,5 +1,17 @@
 # Lịch sử thay đổi
 
+## 0.6.0, thử nghiệm, 29/12/2026
+
+- **Hộp công cụ mới, 24 công cụ** chia năm nhóm, mở cạnh văn bản. Chọn một công cụ, đọc ghi chú rồi bấm **Làm ngay**. Kết quả hiện ngay trong hộp, có nút **Hoàn tác**. Công cụ hay dùng còn có trong hai menu **Đổi chữ hoa** và **Làm nhanh** trên tab.
+  - **Chữ:** bốn kiểu đổi chữ hoa, chữ thường, ngoặc kép cong, giữ số không rớt xuống dòng, đọc số ra chữ.
+  - **Bảng, ảnh:** bảng vừa khổ giấy, lặp dòng tiêu đề, căn chỉnh chữ trong bảng, ảnh vừa lề.
+  - **Trang:** quay ngang phần đang chọn, đánh số trang đúng quy định, chèn mục lục, giữ khối chữ ký liền một trang, xóa trang trắng ở cuối.
+  - **File cũ:** bỏ màu và liên kết dán từ web, cùng bốn lệnh đã có là chuyển phông, đổi số tự động, nối dòng, dọn khoảng trắng.
+  - **Hoàn tất:** kiểm trước khi gửi, chấp nhận sửa đổi và xóa ghi chú, xuất PDF.
+- Công cụ nào không được đổi chữ thì tool so lại chữ sau khi chạy, lệch thì tự trả lại.
+- Kiểm tra không còn áp quy tắc lời văn cho mục lục và cho dòng chỉ có một ảnh.
+- Sửa lỗi: phép so chữ có thể báo nhầm khi Word tự thêm hoặc bớt đầu trang, chân trang rỗng.
+
 ## 0.5.8, thử nghiệm, 29/12/2026
 
 - **Tự sửa chính tả.** Nút mới **Tự sửa chính tả** sửa ngay mọi chữ có gợi ý chắc rồi liệt kê từng chữ đã sửa. Trong hộp Soát chính tả có thêm **Sửa hết … chữ** và **Hoàn tác**. Chữ không có gợi ý chắc vẫn để bạn quyết. Ctrl+Z một lần là trả lại.

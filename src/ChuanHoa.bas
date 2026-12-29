@@ -132,7 +132,8 @@ Public Function TatCaChu(doc As Document) As String
     For Each r In doc.StoryRanges
         Set x = r
         Do While Not x Is Nothing
-            kq = kq & x.Text & vbFormFeed
+            ' Word tự thêm bớt đầu trang, chân trang rỗng, không phải chữ của người dùng
+            If x.Text <> vbCr Then kq = kq & x.Text & vbFormFeed
             Set x = x.NextStoryRange
         Loop
     Next

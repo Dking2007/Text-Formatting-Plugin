@@ -93,6 +93,12 @@ Public Sub DatNut(ByVal ten As String, ByVal chu As String, ByVal bat As Boolean
     End If
 End Sub
 
+' Đổi nút giữa nền xanh và viền, dùng cho hàng nút chọn nhóm
+Public Sub KieuNut(ByVal ten As String, ByVal kieu As String)
+    Me.Controls("v_" & ten).Tag = kieu
+    VeNut ten
+End Sub
+
 Public Function BamDuoc(ByVal ten As String) As Boolean
     BamDuoc = True
     If Co("v_" & ten) Then BamDuoc = Me.Controls(ten).Enabled
@@ -255,6 +261,7 @@ Private Sub VeHang(ByVal i As Long)
         .Font.Size = IIf(Len(m(0)) > 34, 8.25, 9.75)      ' tên dài xuống hai dòng
         .Top = Me.Controls("hb_" & i).Top + IIf(Len(m(0)) > 34, 0.5, 5)
     End With
+    Me.Controls("hn_" & i).Visible = m(1) <> ""
     With Me.Controls("hn_" & i)
         .Caption = m(1)
         .ForeColor = m(2)

@@ -1,4 +1,4 @@
-# Add-in ND30, bản v0.5.8 chạy thử
+# Add-in ND30, bản v0.6.0 chạy thử
 
 **Mới thử trên một máy** (Word 16.0, Windows 11), mọi bài tự kiểm đều đạt. Lần đầu hãy bấm **Tự kiểm**, rồi thử với bản sao của văn bản.
 
@@ -42,6 +42,7 @@ Gỡ: đóng Word, xóa `ND30.dotm` và thư mục `ND30-khung` trong Startup, x
 
 - **Soát chính tả:** liệt kê chữ nghi sai, mỗi chữ kèm câu chứa nó. Bấm **Sửa hết … chữ** để sửa một lượt mọi chữ có gợi ý chắc, hoặc dùng **Sửa chỗ này**, **Sửa cả … chỗ**, **Bỏ qua chữ này**, **Thêm vào từ điển** để không báo lại nữa.
 - **Tự sửa chính tả:** sửa ngay mọi chữ có gợi ý chắc rồi liệt kê những chữ đã sửa. **Hoàn tác** hoặc Ctrl+Z một lần là trả lại.
+- **Hộp công cụ:** 24 công cụ chia năm nhóm. Công cụ có nhãn **Bôi đen** thì phải bôi đen phần cần làm trước. Công cụ về bảng chỉ sửa bảng đang đặt con trỏ, con trỏ ở ngoài thì sửa mọi bảng có kẻ khung. Mục lục và Giữ khối chữ ký cần bấm **Nhận diện** trước.
 
 Khung riêng của đơn vị: chép file `.dotx` vào `%APPDATA%\Microsoft\Word\Startup\ND30-khung\rieng`, tên file không dấu. Khung riêng tải từ mạng có thể bị Word chặn. Muốn điền tự động thì ô trong khung phải có nhãn giống [khung có sẵn](../khung/README.md).
 
@@ -56,6 +57,7 @@ Khung riêng của đơn vị: chép file `.dotx` vào `%APPDATA%\Microsoft\Word
 
 - [ ] Mở [văn bản giả sai chính tả](../thu-nghiem/chinh-ta-loi.docx), bấm Soát chính tả: có danh sách, bấm từng dòng thì Word tới đúng chữ, sửa được và Ctrl+Z được
 - [ ] Mở [công văn phông cũ](../thu-nghiem/phong-cu.docx), bấm Chuyển phông cũ: chữ đọc được, dòng nào đậm vẫn đậm. Bấm Đổi số tự động: hai đoạn có số "1." và "2."
+- [ ] Mở Hộp công cụ, bôi đen một họ tên, chọn Viết Hoa Đầu Mỗi Chữ, bấm Làm ngay rồi Hoàn tác
 
 ## Đóng gói lại
 
