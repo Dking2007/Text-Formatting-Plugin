@@ -13,6 +13,8 @@ Tên cơ quan, người và số liệu đều bịa. Tạo lại bằng `python
 | [dau-cach-L23.docx](dau-cach-L23.docx) | L23, hai cột căn bằng dấu cách | 5 đoạn báo chưa rõ loại, không đoán bừa |
 | [chinh-ta-loi.docx](chinh-ta-loi.docx) | Lỗi chính tả, và một câu đúng dễ bị báo oan | Bấm Soát chính tả: 10 chữ nghi sai, 11 chỗ ("xử dụng" 2 chỗ). Câu cuối không bị báo |
 | [phong-cu.docx](phong-cu.docx) | Phông TCVN3, một đoạn VNI, hai đoạn đánh số tự động | Chuyển phông cũ: đọc được hết, đậm giữ nguyên. Đổi số tự động: 2 số thành chữ |
+| [hop-cong-cu.docx](hop-cong-cu.docx) | 21 công cụ của các nhóm Chữ, Bảng ảnh, Trang, File cũ | Mỗi chỗ có ghi chú bên lề chỉ công cụ cần bấm. Làm hết thì bảng nằm trên trang ngang, số trang ở giữa đầu trang, không còn trang trắng |
+| [truoc-khi-gui.docx](truoc-khi-gui.docx) | Nhóm Hoàn tất: 2 sửa đổi, 2 ghi chú, chữ ẩn, chỗ tô sáng | Chấp nhận sửa đổi: "mời họp vào sáng thứ Ba", hết ghi chú. Hoàn tác thì trở lại đủ |
 
 Ngày 29/12/2026 đã chạy cả chín văn bản trong Microsoft Word thật (16.0), bản ND30 0.5.7, kết quả đúng như bảng và Chuẩn hóa không đổi chữ.
 

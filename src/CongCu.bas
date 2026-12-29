@@ -219,8 +219,7 @@ Private Function SuaBang(doc As Document, ByVal ma As String) As String
             Case "bang_vua"
                 t.Rows.LeftIndent = 0
                 t.Rows.Alignment = wdAlignRowCenter
-                t.PreferredWidthType = wdPreferredWidthPercent
-                t.PreferredWidth = 100
+                t.AutoFitBehavior wdAutoFitWindow      ' chỉ đặt 100% thì bảng có cột cố định vẫn tràn
                 n = n + 1
             Case "bang_tieude"
                 If LapTieuDe(t) Then n = n + 1 Else bo = bo + 1
@@ -621,7 +620,7 @@ Private Function KiemTruocGui(doc As Document) As String
 End Function
 
 Private Function DonTruocGui(doc As Document) As String
-    Dim a As Long, b As Long
+    Dim a As Long, b As Long, i As Long, r As Range, x As Range
     a = doc.Revisions.Count
     b = doc.Comments.Count
     If a + b = 0 Then
@@ -630,9 +629,21 @@ Private Function DonTruocGui(doc As Document) As String
     End If
     daDoi = True
     doc.TrackRevisions = False
-    If a > 0 Then doc.AcceptAllRevisions
-    If b > 0 Then doc.DeleteAllComments
+    ' Không dùng AcceptAllRevisions: hoàn tác lệnh đó làm Word treo (đo trên Word 16.0.20625)
+    For Each r In doc.StoryRanges
+        Set x = r
+        Do While Not x Is Nothing
+            For i = x.Revisions.Count To 1 Step -1
+                If i <= x.Revisions.Count Then x.Revisions(i).Accept
+            Next
+            Set x = x.NextStoryRange
+        Loop
+    Next
+    For i = doc.Comments.Count To 1 Step -1
+        If i <= doc.Comments.Count Then doc.Comments(i).Delete     ' xóa ghi chú gốc thì trả lời của nó mất theo
+    Next
     DonTruocGui = "Đã chấp nhận " & a & " sửa đổi, xóa " & b & " ghi chú."
+    If doc.Revisions.Count > 0 Then DonTruocGui = DonTruocGui & " Còn " & doc.Revisions.Count & " sửa đổi Word không cho chấp nhận tự động, bạn xem ở tab Xem lại."
 End Function
 
 Public Function TenPdf(doc As Document) As String

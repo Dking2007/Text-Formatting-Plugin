@@ -1,5 +1,12 @@
 # Lịch sử thay đổi
 
+## 0.6.1, thử nghiệm, 29/12/2026
+
+- **Sửa lỗi Word treo khi hoàn tác "Chấp nhận sửa đổi, xóa ghi chú".** Lỗi nằm ở lệnh chấp nhận hàng loạt của Word, nay tool chấp nhận từng sửa đổi một.
+- **Bảng vừa khổ giấy** nay thu được cả bảng có cột đặt bề rộng cố định. Bản 0.6.0 báo đã sửa mà bảng vẫn tràn lề.
+- Nút Hoàn tác không còn báo nhầm là bạn đã gõ thêm khi số trang ở đầu trang, chân trang tự đổi.
+- Thêm hai file mẫu để thử Hộp công cụ, mỗi chỗ sai có ghi chú bên lề chỉ công cụ cần bấm.
+
 ## 0.6.0, thử nghiệm, 29/12/2026
 
 - **Hộp công cụ mới, 24 công cụ** chia năm nhóm, mở cạnh văn bản. Chọn một công cụ, đọc ghi chú rồi bấm **Làm ngay**. Kết quả hiện ngay trong hộp, có nút **Hoàn tác**. Công cụ hay dùng còn có trong hai menu **Đổi chữ hoa** và **Làm nhanh** trên tab.

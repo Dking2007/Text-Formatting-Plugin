@@ -273,8 +273,16 @@ Private Sub ThuCongCu()
     For i = 1 To 9
         t.Range.Cells(i).Range.Text = Choose(i, "STT", "Tên", "Tiền", "1", "Bàn", "1.250.000", "2", "Ghế 2 chỗ", "300.000")
     Next
+    t.AllowAutoFit = False
+    For i = 1 To 3
+        t.Columns(i).Width = 220
+    Next
     tam.Range(0, 0).Select
     Chay "bang_vua"
+    tam.Repaginate
+    With tam.Sections(1).PageSetup
+        Can Abs(t.Cell(1, 1).Width + t.Cell(1, 2).Width + t.Cell(1, 3).Width - (.PageWidth - .LeftMargin - .RightMargin)) < 15, "bảng rộng " & (t.Cell(1, 1).Width + t.Cell(1, 2).Width + t.Cell(1, 3).Width) & " pt, chưa vừa khổ"
+    End With
     Chay "bang_tieude"
     Chay "bang_dep"
     Can t.Rows(1).HeadingFormat <> 0 And t.Rows(2).AllowBreakAcrossPages = 0, "chưa lặp tiêu đề bảng"
@@ -304,8 +312,18 @@ Private Sub ThuCongCu()
     tam.Comments.Add tam.Range(0, 5), "ghi chú"
     s = ChayCongCu(tam, "soat_gui", doi)
     Can InStr(1, s, "1 ghi chú", vbBinaryCompare) > 0 And Not doi, s
+    tam.TrackRevisions = True
+    tam.Range(0, 0).InsertBefore "Thêm "
+    tam.Range(tam.Content.End - 4, tam.Content.End - 2).Delete
+    tam.TrackRevisions = False
+    s = tam.Content.Text
     Chay "don_gui"
-    Can tam.Comments.Count = 0, "chưa xóa ghi chú"
+    Can tam.Comments.Count = 0 And tam.Revisions.Count = 0, "chưa hết sửa đổi, ghi chú"
+    tam.Undo 1
+    Can tam.Comments.Count = 1 And tam.Revisions.Count = 2 And tam.Content.Text = s, "hoàn tác chấp nhận sửa đổi chưa đúng"
+    tam.Sections(1).Footers(1).Range.Text = "Trang "
+    tam.Fields.Add tam.Sections(1).Footers(1).Range.Characters.Last, wdFieldPage
+    Can InStr(1, TatCaChu(tam), "Trang 1", vbBinaryCompare) = 0, "số trang tự đổi bị tính là chữ"
     Can Right$(TenPdf(tam), 4) = ".pdf", TenPdf(tam)
     DongTam
     MoTam "Mở đầu." & vbCr & "Điều 1. Phạm vi" & vbCr & "Nội dung." & vbCr & "Điều 2. Hiệu lực" & vbCr & "Nội dung hai."

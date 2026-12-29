@@ -1199,7 +1199,7 @@ Private Sub ChayCc()
     End If
     HienCc
     hopCc.Controls("ct").ForeColor = IIf(doi, MauDat, MauXem)
-    hopCc.Controls("ct").Caption = kq & IIf(doi, " Ctrl+Z một lần để hoàn tác.", "")
+    hopCc.Controls("ct").Caption = kq & IIf(doi And InStr(1, kq, "Ctrl+Z", vbBinaryCompare) = 0, " Ctrl+Z một lần để hoàn tác.", "")
     hopCc.Repaint
     If dangThu Then thuGhi = thuGhi & IIf(doi, "", ma & ": " & kq & vbLf)
 End Sub

@@ -127,13 +127,25 @@ Private Sub SuaMot(l As clsLoi)
 End Sub
 
 ' Chữ ở mọi phần: thân, đầu trang, chân trang, chú thích, hộp chữ
+' Số trang ở đầu trang, chân trang tự đổi theo trang đang xem, không phải chữ bị sửa
+' shortcut: bỏ mọi chữ số ở phần đó, khi nào có lệnh sửa số trong đầu trang thì phải so kỹ hơn
+Private Function BoSoTrang(x As Range) As String
+    Dim i As Long
+    BoSoTrang = x.Text
+    If x.StoryType < wdEvenPagesHeaderStory Or x.StoryType > wdFirstPageFooterStory Then Exit Function
+    If x.Fields.Count = 0 Then Exit Function
+    For i = 0 To 9
+        BoSoTrang = Replace(BoSoTrang, CStr(i), "")
+    Next
+End Function
+
 Public Function TatCaChu(doc As Document) As String
     Dim r As Range, x As Range, kq As String
     For Each r In doc.StoryRanges
         Set x = r
         Do While Not x Is Nothing
             ' Word tự thêm bớt đầu trang, chân trang rỗng, không phải chữ của người dùng
-            If x.Text <> vbCr Then kq = kq & x.Text & vbFormFeed
+            If x.Text <> vbCr Then kq = kq & BoSoTrang(x) & vbFormFeed
             Set x = x.NextStoryRange
         Loop
     Next

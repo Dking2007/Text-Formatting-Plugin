@@ -1,12 +1,13 @@
-"""Sinh văn bản giả để thử add-in: python thu-nghiem/tao.py (cần python-docx).
+"""Sinh văn bản giả để thử add-in: python thu-nghiem/tao.py [tên file] (cần python-docx, Pillow).
 
 Tên cơ quan, người và số liệu đều bịa. Mã L.. là ca trong NGHIEN-CUU-VIDEO.md.
 """
+import io
 import sys
 from pathlib import Path
 
 from docx import Document
-from docx.enum.text import WD_ALIGN_PARAGRAPH as CAN, WD_LINE_SPACING
+from docx.enum.text import WD_ALIGN_PARAGRAPH as CAN, WD_BREAK, WD_COLOR_INDEX, WD_LINE_SPACING
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn
 from docx.shared import Mm, Pt
@@ -244,12 +245,139 @@ def dau_cach():
     return d
 
 
+def chi(d, p, chu):
+    """Ghi chú bên lề, chỉ người thử bấm công cụ nào ở chỗ đó."""
+    d.add_comment(p.runs, text=chu, author="Hướng dẫn thử", initials="HD")
+
+
+def cong_cu():
+    """Mỗi chỗ sai ứng với một công cụ trong Hộp công cụ, trừ nhóm Hoàn tất."""
+    from docx.opc.constants import RELATIONSHIP_TYPE as RT
+    from docx.shared import RGBColor
+    from PIL import Image, ImageDraw
+    d = van_ban((210, 297), (20, 20, 30, 20))
+    v = dict(thut=10, sau=6)
+    bang(d, [("UBND TỈNH MẪU", dict(co=13)), ("SỞ THÍ DỤ", dict(co=13, dam=True)), ("Số: 15/QĐ-STD", dict(co=13))],
+         [("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", dict(co=13, dam=True)), ("Độc lập - Tự do - Hạnh phúc", dict(dam=True)),
+          ("Hà Nội, ngày 15 tháng 01 năm 2026", dict(ng=True))])
+    doan(d, "")
+    p = doan(d, "QUYẾT ĐỊNH", G, dam=True)
+    chi(d, p, "Trang, Đánh số trang đúng quy định: số trang đang ở cuối trang, phải chuyển lên giữa đầu trang.")
+    doan(d, "Về việc quản lý thiết bị văn phòng", G, dam=True, sau=6)
+
+    p = doan(d, "Điều 1. Tên gọi và cách viết", dam=True, **v)
+    chi(d, p, "Trang, Chèn mục lục: bấm Nhận diện trước, đặt con trỏ ở đây rồi chạy.")
+    chi(d, doan(d, "phòng hành chính tổng hợp", **v), "Chữ, VIẾT HOA TOÀN BỘ: bôi đen dòng này.")
+    chi(d, doan(d, "CÁC ĐƠN VỊ NỘP BÁO CÁO ĐÚNG HẠN", **v), "Chữ, viết thường toàn bộ: bôi đen dòng này.")
+    chi(d, doan(d, "các phòng nộp báo cáo. văn phòng tổng hợp. giám đốc xem xét.", **v), "Chữ, Viết hoa đầu câu: bôi đen dòng này.")
+    chi(d, doan(d, "NGUYỄN VĂN MẪU", **v), "Chữ, Viết Hoa Đầu Mỗi Chữ: bôi đen dòng này.")
+    chi(d, doan(d, 'Thiết bị "dùng chung" và thiết bị "cấp riêng" được ghi vào hai sổ khác nhau, trừ màn hình 24" đã cũ.', **v),
+        "Chữ, Ngoặc kép thẳng thành cong: hai cặp ngoặc đổi, dấu inch ở 24\" giữ nguyên.")
+    chi(d, doan(d, "Việc mua sắm theo khoản 2 Điều 5 của Quy chế này phải xong trước ngày 30 tháng 6 năm 2026, tổng số tiền không quá "
+                "500 triệu đồng, mỗi lần mua không quá 50 triệu đồng.", **v),
+        "Chữ, Giữ số không rớt xuống dòng: \"khoản 2\", \"ngày 30\", \"500 triệu\" dính liền nhau. Bấm Ctrl+Shift+8 để thấy dấu cách cứng.")
+    p = doan(d, "Kinh phí mua sắm là ", **v)
+    r = p.add_run("1.250.000 đồng")
+    r.font.name, r.font.size = "Times New Roman", Pt(14)
+    p.add_run(".").font.size = Pt(14)
+    d.add_comment(r, text="Chữ, Đọc số ra chữ: chỉ bôi đen 1.250.000 đồng.", author="Hướng dẫn thử", initials="HD")
+
+    doan(d, "Điều 2. Nội dung chép từ nơi khác", dam=True, **v)
+    p = doan(d, "Đoạn này dán từ một trang web nên có chữ xanh, nền vàng và ", **v)
+    p.runs[0].font.color.rgb = RGBColor(0x1F, 0x4E, 0xC8)
+    p.runs[0]._r.rPr.append(parse_xml(f'<w:shd xmlns:w="{W}" w:val="clear" w:color="auto" w:fill="FFF2A8"/>'))
+    lk = d.part.relate_to("https://example.com/", RT.HYPERLINK, is_external=True)
+    p._p.append(parse_xml(f'<w:hyperlink xmlns:w="{W}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="{lk}">'
+                          '<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>'
+                          '<w:color w:val="0563C1"/><w:sz w:val="28"/><w:u w:val="single"/></w:rPr><w:t>một liên kết</w:t></w:r></w:hyperlink>'))
+    chi(d, p, "File cũ, Bỏ màu và liên kết dán từ web.")
+    for i, chu in enumerate(("Đoạn này chép từ file PDF nên mỗi dòng", "bị ngắt thành một đoạn riêng, phải ghép", "lại thì chữ mới chạy đều hai bên lề.")):
+        p = doan(d, chu, T, sau=0 if i < 2 else 6)
+        if i == 0:
+            chi(d, p, "File cũ, Nối dòng bị ngắt: bôi đen cả ba dòng.")
+    p = doan(d, ma_cu("Đoạn này gõ bằng phông cũ nên mở ra bị vỡ chữ.", "tcvn"), phong=".VnTime", **v)
+    p.runs[0]._r.rPr.rFonts.set(qn("w:hAnsi"), ".VnTime")
+    chi(d, p, "File cũ, Chuyển phông cũ sang Unicode.")
+    for i, chu in enumerate(("Kiểm kê thiết bị đang dùng.", "Lập danh sách thiết bị hỏng.")):
+        p = doan(d, chu, sau=6)
+        p.style = "List Number"
+        if i == 0:
+            chi(d, p, "File cũ, Đổi số tự động thành chữ: số 1. và 2. thành số gõ tay.")
+    p = doan(d, "     Các phòng  gửi danh sách  về Văn phòng   Sở để tổng hợp.", sau=6)
+    chi(d, p, "File cũ, Dọn khoảng trắng: bấm Nhận diện trước.")
+
+    doan(d, "Điều 3. Bảng và hình", dam=True, **v)
+    cot = ("STT", "Tên thiết bị", "Phòng sử dụng", "Số lượng", "Thành tiền")
+    ten = ("Máy in", "Máy quét", "Tủ hồ sơ", "Bàn làm việc", "Ghế xoay", "Điện thoại bàn")
+    noi = ("Văn phòng Sở", "Phòng Kế hoạch", "Phòng Tổ chức")
+    t = d.add_table(1, 5)
+    t.style = "Table Grid"
+    t.autofit = False
+    hang = [cot] + [(str(i + 1), ten[i % 6], noi[i % 3], str(i % 4 + 1), f"{(i % 4 + 1) * 1250:,}.000".replace(",", ".")) for i in range(34)]
+    for i, h in enumerate(hang):
+        for o, chu, rong in zip((t.rows[0] if i == 0 else t.add_row()).cells, h, (20, 55, 55, 35, 45)):
+            o.width = Mm(rong)
+            doan(o, chu, T, co=13, thut=5 if i else 0, moi=False)
+    chi(d, t.rows[0].cells[1].paragraphs[0], "Bảng, ảnh: bấm vào bảng rồi chạy lần lượt Bảng vừa khổ giấy, Lặp dòng tiêu đề khi sang trang, Căn chỉnh chữ trong bảng. "
+        "Sau đó bôi đen cả bảng và thử Trang, Quay ngang phần đang chọn.")
+    doan(d, "")
+    h = Image.new("RGB", (1200, 420), (222, 233, 248))
+    v2 = ImageDraw.Draw(h)
+    for i, cao in enumerate((120, 210, 160, 300, 250, 340)):
+        v2.rectangle((90 + i * 180, 390 - cao, 200 + i * 180, 390), fill=(29, 75, 143))
+    f = io.BytesIO()
+    h.save(f, "PNG")
+    f.seek(0)
+    p = doan(d, "", T, thut=10, gian=18)
+    p.runs[0].add_picture(f, width=Mm(230))
+    p = doan(d, "Hình trên rộng quá lề và bị che mất phần trên.", **v)
+    chi(d, p, "Bảng, ảnh, Ảnh vừa lề, căn giữa.")
+
+    doan(d, "Điều 4. Hiệu lực", dam=True, **v)
+    chi(d, doan(d, "Quyết định này có hiệu lực kể từ ngày ký./.", **v),
+        "Trang, Giữ khối chữ ký liền một trang: bấm Nhận diện trước. Đoạn này và khối ký bên dưới sẽ luôn đi cùng nhau.")
+    bang(d, [("Nơi nhận:", dict(can=T, co=12, dam=True, ng=True)), ("- Như Điều 4;", dict(can=T, co=11)), ("- Lưu: VT.", dict(can=T, co=11))],
+         [("GIÁM ĐỐC", dict(dam=True))] + [("", {})] * 4 + [("Nguyễn Văn Mẫu", dict(dam=True))])
+    p = doan(d, "")
+    chi(d, p, "Trang, Xóa trang trắng ở cuối: sau khối ký còn một trang trắng.")
+    p.add_run().add_break(WD_BREAK.PAGE)
+    for _ in range(3):
+        doan(d, "")
+    p = d.sections[0].footer.paragraphs[0]
+    p.alignment = CAN.RIGHT
+    p.add_run("Trang ")
+    p._p.append(parse_xml(f'<w:fldSimple xmlns:w="{W}" w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple>'))
+    return d
+
+
+def truoc_khi_gui():
+    """Nhóm Hoàn tất: sửa đổi đang theo dõi, ghi chú, chữ ẩn, chỗ tô sáng."""
+    d = van_ban((210, 297), (20, 20, 30, 20))
+    v = dict(thut=10, sau=6)
+    doan(d, "THÔNG BÁO", G, dam=True, sau=6)
+    p = doan(d, "Sở Thí dụ mời các phòng dự họp vào ", **v)
+    sz = '<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="28"/></w:rPr>'
+    ai = 'w:author="Người sửa thử" w:date="2026-01-15T08:00:00Z"'
+    for x in (f'<w:del xmlns:w="{W}" w:id="901" {ai}><w:r>{sz}<w:delText>chiều thứ Hai</w:delText></w:r></w:del>',
+              f'<w:ins xmlns:w="{W}" w:id="902" {ai}><w:r>{sz}<w:t>sáng thứ Ba</w:t></w:r></w:ins>',
+              f'<w:r xmlns:w="{W}">{sz}<w:t>.</w:t></w:r>'):
+        p._p.append(parse_xml(x))
+    chi(d, p, "Hoàn tất, Kiểm trước khi gửi rồi Chấp nhận sửa đổi, xóa ghi chú. Kết quả đúng: mời họp vào sáng thứ Ba, ghi chú này biến mất.")
+    doan(d, "Địa điểm: phòng họp tầng 2, chờ xác nhận lại.", **v).runs[0].font.highlight_color = WD_COLOR_INDEX.YELLOW
+    doan(d, "Dòng này là chữ ẩn, bấm Ctrl+Shift+8 mới thấy.", **v).runs[0].font.hidden = True
+    chi(d, doan(d, "Đề nghị các phòng dự họp đúng giờ./.", **v), "Hoàn tất, Xuất PDF: file PDF nằm cạnh file Word. Bấm lần nữa thì ra file có số (2).")
+    return d
+
+
 VAN_BAN = {"cong-van-loi": cong_van_loi, "quyet-dinh-loi": quyet_dinh_loi, "cong-van-dung-L24": cong_van_dung, "bao-cao-dang-loi": dang_loi,
-           "dau-cach-L23": dau_cach, "duong-ke-loi": duong_ke_loi, "ke-go-tay": ke_go_tay, "chinh-ta-loi": chinh_ta, "phong-cu": phong_cu}
+           "dau-cach-L23": dau_cach, "duong-ke-loi": duong_ke_loi, "ke-go-tay": ke_go_tay, "chinh-ta-loi": chinh_ta, "phong-cu": phong_cu,
+           "hop-cong-cu": cong_cu, "truoc-khi-gui": truoc_khi_gui}
 
 if __name__ == "__main__":
     for ten, ham in VAN_BAN.items():
+        if sys.argv[1:] and ten not in sys.argv[1:]:
+            continue
         d = ham()
         d.core_properties.author, d.core_properties.comments = "", ""
         d.save(Path(__file__).parent / f"{ten}.docx")
-    print("Đã tạo", len(VAN_BAN), "văn bản giả")
+    print("Đã tạo", len(sys.argv[1:] or VAN_BAN), "văn bản giả")
