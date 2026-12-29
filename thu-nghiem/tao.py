@@ -41,9 +41,12 @@ def doan(noi, chu, can=D, co=14, dam=False, ng=False, phong="Times New Roman", t
     return p
 
 
-def bang(d, trai, phai):
-    """Hai cột, mỗi dòng là (chữ, tùy chọn của doan)."""
+def bang(d, trai, phai, cot=(58, 102)):
+    """Hai cột, mỗi dòng là (chữ, tùy chọn của doan). cot: bề rộng tính bằng mm, 102 vừa đủ cho Quốc hiệu cỡ 13 một dòng."""
     t = d.add_table(1, 2)
+    t.autofit = False
+    for c, o, rong in zip(t.columns, t.rows[0].cells, cot):
+        c.width = o.width = Mm(rong)
     for o, ds in zip(t.rows[0].cells, (trai, phai)):
         for i, (chu, k) in enumerate(ds):
             doan(o, chu, moi=i > 0, **{"can": G, **k})
@@ -75,8 +78,8 @@ def duong_ke_loi():
              [("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", dict(co=12, dam=True)), ("Độc lập - Tự do - Hạnh phúc", dict(co=13, dam=True)),
               ("Hà Nội, ngày 15 tháng 01 năm 2026", dict(co=13, ng=True))])
     trai, phai = t.rows[0].cells
-    net(trai.paragraphs[1], 40, 17, 140)            # L07: dài gấp đôi tên cơ quan
-    ke(phai, 1, 80)                                 # tiêu ngữ: kẻ ngắn hơn dòng chữ
+    net(trai.paragraphs[1], 9, 17, 140)             # L07: dài gấp đôi tên cơ quan
+    ke(phai, 1, 111)                                # tiêu ngữ: kẻ ngắn hơn dòng chữ
     doan(d, "THÔNG BÁO", G, dam=True)
     doan(d, "Về lịch thử nghiệm phần mềm", G, dam=True).runs[0].underline = True
     k = dict(thut=12.7, sau=6)
@@ -155,7 +158,7 @@ def cong_van_loi():
     bang(d, [("UBND TỈNH MẪU", dict(co=13)), ("SỞ THÍ DỤ", dict(co=13, dam=True)), ("Số: 5/CV-STD", dict(co=13)),       # L09
              ("V/v báo cáo tình hình thử nghiệm phần mềm", dict(co=13, dam=True, can=T))],                              # L12
          [("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", dict(co=14, dam=True)), ("Độc lập – Tự do – Hạnh Phúc", dict(dam=True)),   # L03, L05
-          ("Hà Nội ngày 5 tháng 1 năm 2026", {})])                                                                      # L10
+          ("Hà Nội ngày 5 tháng 1 năm 2026", {})], cot=(82, 82))                                                                      # L10
     doan(d, "Kính gửi:", T)
     doan(d, "- Ủy ban nhân dân các huyện;", T, thut=20)                                                                 # L13
     doan(d, "- Các phòng, đơn vị thuộc Sở.", T, thut=5)
@@ -203,8 +206,8 @@ def cong_van_dung():
              ("V/v mời dự buổi giới thiệu phần mềm", dict(co=12))],
          [("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", dict(co=12, dam=True)), ("Độc lập - Tự do - Hạnh phúc", dict(co=13, dam=True)),
           ("Hà Nội, ngày 05 tháng 01 năm 2026", dict(co=13, ng=True))])
-    ke(t.rows[0].cells[0], 1, 94)
-    ke(t.rows[0].cells[1], 1, 26)
+    ke(t.rows[0].cells[0], 1, 63)
+    ke(t.rows[0].cells[1], 1, 57)
     doan(d, "Kính gửi: Trường Trung học Thí dụ", T, 13)
     k = dict(co=13, thut=10, sau=6, gian=1.5)
     doan(d, "Sở Thí dụ trân trọng mời Quý trường dự buổi giới thiệu phần mềm.", **k)

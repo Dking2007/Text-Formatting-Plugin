@@ -271,8 +271,10 @@ Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
             ' chữ do Word sinh ra
         ElseIf Left$(ten, 5) = he & " " Then
             KiemChuViet kq, he, Mid$(ten, 6), s, p
+            If InStr(1, LOI_VAN, "," & Mid$(ten, 6) & ",", vbBinaryCompare) > 0 Then TimCachDoi doc, kq, p
             If Mid$(ten, 6) = "NoiDung" And Not p.Range.Information(wdWithInTable) Then Set cuoi = p
-            If Not choBang Is Nothing Then BaoChuaGan kq, choBang
+            ' lời văn đứng sau bảng số liệu thì ô cuối của bảng không phải chỗ sót
+            If Not choBang Is Nothing And p.Range.Information(wdWithInTable) Then BaoChuaGan kq, choBang
             Set choBang = Nothing
             ganTrongBang = p.Range.Information(wdWithInTable)
         ElseIf p.Range.Information(wdWithInTable) Then
@@ -342,7 +344,7 @@ Private Sub KiemChuViet(kq As Collection, ByVal he As String, ByVal loai As Stri
             Set canCuCuoi = p.Range
         Case "NoiDung", "Dieu"
             If Left$(p.Range.Text, 1) = " " Or Left$(p.Range.Text, 1) = vbTab Or Left$(p.Range.Text, 1) = ChrW(160) Then
-                Bao1 kq, "cach_dau", "Thụt dòng bằng dấu cách", "Có dấu cách hoặc tab ở đầu đoạn", "Bấm Dọn khoảng trắng", "than", p.Range
+                Bao1 kq, "cach_dau", "Thụt dòng bằng dấu cách", "Có dấu cách hoặc tab ở đầu đoạn", "Đầu đoạn không có dấu cách, thụt dòng bằng định dạng", "than", p.Range
             End If
             If k Like "dieu #*" Then
                 i = Val(Mid$(k, 6))
@@ -425,6 +427,25 @@ Private Sub TimChu(doc As Document, kq As Collection, ByVal tim As String, ByVal
     End With
     Do While r.Find.Execute
         ThemLoi kq, "xem", ma, ten, dang, dung, 0, "than", r.Duplicate
+        r.Collapse wdCollapseEnd
+    Loop
+End Sub
+
+' Hai dấu cách trở lên ở giữa câu. Mỗi chỗ là một vùng riêng để bấm là tới đúng chỗ
+Private Sub TimCachDoi(doc As Document, kq As Collection, p As Paragraph)
+    Dim r As Range, a As Long, b As Long, dau As Long
+    If InStr(1, p.Range.Text, "  ", vbBinaryCompare) = 0 Then Exit Sub
+    dau = p.Range.Start
+    Set r = p.Range
+    r.Find.ClearFormatting
+    Do While r.Find.Execute(FindText:="  ", MatchWildcards:=False, Forward:=True, Wrap:=wdFindStop)
+        If r.Start >= p.Range.End Then Exit Do
+        r.MoveEndWhile " "
+        If r.Start > dau Then                ' dấu cách ở đầu đoạn là mục khác
+            a = IIf(r.Start - 12 < dau, dau, r.Start - 12)
+            b = IIf(r.End + 12 > p.Range.End - 1, p.Range.End - 1, r.End + 12)
+            Bao1 kq, "cach_doi", "Thừa dấu cách giữa câu", doc.Range(a, b).Text, "Giữa hai chữ chỉ có một dấu cách", "than", r.Duplicate
+        End If
         r.Collapse wdCollapseEnd
     Loop
 End Sub

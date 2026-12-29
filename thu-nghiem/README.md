@@ -4,7 +4,7 @@ Tên cơ quan, người và số liệu đều bịa. Tạo lại bằng `python
 
 | File | Có sẵn | Kết quả mong đợi sau Nhận diện |
 |---|---|---|
-| [cong-van-loi.docx](cong-van-loi.docx) | L01, L02, L03, L05, L09, L10, L12 đến L16, L18 đến L21 | 20 lỗi định dạng, sửa được hết. Các lỗi trong lời văn được liệt kê để tự sửa |
+| [cong-van-loi.docx](cong-van-loi.docx) | L01, L02, L03, L05, L09, L10, L12 đến L16, L18 đến L21 | 21 lỗi định dạng, sửa được hết, gồm cả Quốc hiệu bị rớt dòng. Các lỗi trong lời văn được liệt kê để tự sửa |
 | [quyet-dinh-loi.docx](quyet-dinh-loi.docx) | L08, L11, L17, L22 | "UBND TỈNH MẪU" báo chưa rõ loại, vì hai dòng cùng đậm. Báo Điều 4 đứng sau Điều 2 |
 | [cong-van-dung-L24.docx](cong-van-dung-L24.docx) | Đúng nhưng khác giá trị mặc định | Không có lỗi định dạng, Chuẩn hóa không đổi gì |
 | [bao-cao-dang-loi.docx](bao-cao-dang-loi.docx) | Lề phải, giãn dòng, kết thúc `./.` | 2 lỗi định dạng, 2 việc cần xem |

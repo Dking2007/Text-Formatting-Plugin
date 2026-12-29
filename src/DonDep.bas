@@ -1,6 +1,6 @@
 Option Explicit
 ' Dọn khoảng trắng. Chỉ đụng phần đã gắn loại, vì khoảng trắng ở chỗ khác có thể đang giữ bố cục.
-Private Const LOI_VAN As String = ",NoiDung,CanCu,Dieu,KhoanTieuDe,MucLaMa,KinhGuiMuc,NoiNhanMuc,"
+Public Const LOI_VAN As String = ",NoiDung,CanCu,Dieu,KhoanTieuDe,MucLaMa,KinhGuiMuc,NoiNhanMuc,"
 
 Public Function DonVanBan(doc As Document, n As Long) As String
     Dim p As Paragraph, he As String, s As String, trong As Collection, xoa As New Collection, van As New Collection

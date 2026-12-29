@@ -80,7 +80,7 @@ Public Function SuaLoi(doc As Document, ds As Collection) As String
         If l.Loai = "sai" Then
             SuaMot l
             daDoi = True
-            If l.Ma = "ke" Then ke = True
+            If l.Ma = "ke" Or l.Ma = "mot_dong" Then ke = True
         End If
     Next
     he = HeCua(doc)
@@ -105,7 +105,7 @@ Private Sub SuaMot(l As clsLoi)
             Case "cach"
                 r.ParagraphFormat.SpaceAfterAuto = False
                 r.ParagraphFormat.SpaceAfter = l.GiaTri
-            Case "ke"                ' SuaLoi gọi DuyetKe sau cùng
+            Case "ke", "mot_dong"    ' SuaLoi gọi DuyetKe sau cùng
             Case "dong": r.ParagraphFormat.LineSpacingRule = wdLineSpaceSingle
             Case "dong_dang"
                 r.ParagraphFormat.LineSpacingRule = wdLineSpaceExactly

@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/github/license/Dking2007/Text-Formatting-Plugin?label=gi%E1%BA%A5y%20ph%C3%A9p"></a>
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Phiên bản 0.6.1 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.6.1%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
+  <a href="CHANGELOG.md"><img alt="Phiên bản 0.6.2 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.6.2%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
   <img alt="Word trên Windows" src="https://img.shields.io/badge/Word-Windows-1D4B8F">
 </p>
 
@@ -184,7 +184,7 @@ python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 | Bộ cài: 5 tình huống trong môi trường giả | Đạt |
 | Tab hiện trong Word thật | Đạt, bản 0.5.1 |
 | Hộp thoại trong Word thật | Đạt, bản 0.5.4 |
-| Tạo, sửa văn bản và Ctrl+Z trong Word thật | Đạt. Bản 0.6.1: 13 nhóm chức năng, 64 khung, và 24 công cụ trên hai file mẫu của Hộp công cụ. Bản 0.5.8: sửa chính tả trên file mẫu. Bản 0.5.7: chuẩn hóa các file mẫu |
+| Tạo, sửa văn bản và Ctrl+Z trong Word thật | Đạt. Bản 0.6.2: 13 nhóm chức năng, 64 khung, sửa lỗi trên 7 file mẫu. Bản 0.6.1: 24 công cụ trên hai file mẫu của Hộp công cụ. Bản 0.5.8: sửa chính tả trên file mẫu. Bản 0.5.7: chuẩn hóa các file mẫu |
 
 ## Giới hạn
 

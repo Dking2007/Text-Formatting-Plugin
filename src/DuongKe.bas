@@ -3,6 +3,7 @@ Option Explicit
 ' Đo được nét vẽ rời và viền của đoạn trống ngay dưới. Gạch chân hoặc gõ dãy ---- là sai kiểu.
 Private xTrai As Double, xPhai As Double, yDong As Double   ' vị trí dòng chữ vừa đo, tính từ mép giấy, đơn vị pt
 Private yNet As Double                                      ' vị trí nét vẽ vừa tìm thấy
+Private xNet As Double                                      ' điểm giữa của nét vẽ đó
 Private soNet As Long                                       ' số nét vẽ đã biết là của thành phần nào
 
 ' Có kq thì ghi lỗi vào kq. kq là Nothing thì sửa các đường kẻ sai độ dài.
@@ -14,7 +15,8 @@ Public Sub DuyetKe(doc As Document, ByVal he As String, kq As Collection)
     Application.ScreenUpdating = False
     On Error Resume Next
     doc.Repaginate               ' vừa đổi chữ mà không dàn trang lại thì Word trả vị trí cũ
-    DuyetDoan doc, he, kq
+    If he = "ND30" Then QuocHieuMotDong doc, kq     ' nới cột trước, vì bề rộng cột quyết định chỗ đặt đường kẻ
+    If Err.Number = 0 Then DuyetDoan doc, he, kq
     so = Err.Number
     loi = Err.Description
     cu.Select                    ' trả con trỏ về chỗ cũ dù đo có hỏng
@@ -35,6 +37,54 @@ Private Function ViTri(doc As Document, ByVal cho As Long, ByVal gi As Long) As 
     doc.ActiveWindow.Selection.SetRange cho, cho
     ViTri = doc.ActiveWindow.Selection.Information(gi)
 End Function
+
+' Quốc hiệu bị rớt xuống hai dòng vì ô bên phải hẹp. Có kq thì ghi lỗi, không thì chia lại hai cột.
+Private Sub QuocHieuMotDong(doc As Document, kq As Collection)
+    Dim p As Paragraph, q As Paragraph, c As Cell, t As Table, tong As Double, phai As Double, co As Double
+    For Each q In doc.Paragraphs
+        If CStr(q.Style) = "ND30 QuocHieu" Then
+            Set p = q
+            Exit For
+        End If
+    Next
+    If p Is Nothing Then Exit Sub
+    If Abs(ViTri(doc, p.Range.End - 1, wdVerticalPositionRelativeToPage) - ViTri(doc, p.Range.Start, wdVerticalPositionRelativeToPage)) < 4 Then Exit Sub
+    If p.Range.Information(wdWithInTable) And InStr(1, p.Range.Text, Chr$(11), vbBinaryCompare) = 0 Then
+        Set c = p.Range.Cells(1)
+        Set t = p.Range.Tables(1)
+        If t.Uniform And c.ColumnIndex = 2 Then
+            If t.Columns.Count = 2 Then
+                co = p.Range.Font.Size
+                If co > 13 Then co = 13
+                ' 20,86 là bề rộng câu Quốc hiệu đậm ở cỡ 1, tính từ file phông Times New Roman
+                phai = 20.86 * co + c.LeftPadding + c.RightPadding + p.LeftIndent + p.RightIndent + Abs(p.FirstLineIndent) + 4
+                With p.Range.Sections(1).PageSetup
+                    tong = .PageWidth - .LeftMargin - .RightMargin
+                End With
+                If tong - phai < 140 Then Set t = Nothing      ' cột trái còn dưới 5 cm thì không tự chia
+            Else
+                Set t = Nothing
+            End If
+        Else
+            Set t = Nothing
+        End If
+    End If
+    If Not kq Is Nothing Then
+        If t Is Nothing Then
+            ThemLoi kq, "xem", "mot_dong", "Quốc hiệu: bị rớt dòng", "2 dòng", "Nằm trên một dòng. Nới ô bên phải hoặc giảm cỡ chữ xuống 12", 0, "qh", p.Range
+        Else
+            ThemLoi kq, "sai", "mot_dong", "Quốc hiệu: bị rớt dòng", "2 dòng", "Nằm trên một dòng, tool nới ô bên phải", 0, "qh", p.Range
+        End If
+    ElseIf Not t Is Nothing Then
+        daDoi = True
+        t.AllowAutoFit = False
+        t.PreferredWidthType = wdPreferredWidthPoints
+        t.PreferredWidth = tong
+        t.Columns(1).Width = tong - phai
+        t.Columns(2).Width = phai
+        doc.Repaginate
+    End If
+End Sub
 
 Private Sub DuyetDoan(doc As Document, ByVal he As String, kq As Collection)
     Dim p As Paragraph, s As String, sau As String, rong As Double, x As Double
@@ -107,6 +157,11 @@ Private Sub XetKe(doc As Document, p As Paragraph, ByVal loai As String, ByVal r
                 le = yDong + co * 1.15 + 1       ' chữ đã thu nhỏ mà nét còn ở chỗ cũ thì đè lên dòng dưới
                 If yNet > le + 1 Then
                     net.Top = net.Top + le - yNet
+                    daDoi = True
+                End If
+                le = (xTrai + xPhai) / 2         ' vừa chia lại cột hay đổi cỡ chữ thì nét lệch khỏi giữa dòng chữ
+                If net.Left > -999000 And Abs(xNet - le) > 5 Then
+                    net.Left = net.Left + le - xNet
                     daDoi = True
                 End If
             End If
@@ -309,6 +364,7 @@ Private Function DungCho(doc As Document, sh As Shape, ByVal co As Double) As Bo
         x = xO + sh.Left + sh.Width / 2
         DungCho = (x > xTrai - 15 And x < xPhai + 15)
     End If
+    xNet = x
 End Function
 
 Private Function DuoiChu(ByVal y As Double, ByVal co As Double) As Boolean

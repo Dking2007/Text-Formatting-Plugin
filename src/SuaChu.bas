@@ -58,6 +58,11 @@ Public Function ChuDung(ByVal he As String, ByVal ma As String, ByVal s As Strin
         Case "ket"
             If Right$(Trim$(s), 1) <> ":" Then kq = BoDuoi(s, " .;,/") & IIf(he = "ND30", "./.", ".")
         Case "vien_dan": kq = Replace(s, "điều", "Điều", 1, 1, vbBinaryCompare)
+        Case "cach_doi": kq = " "
+        Case "cach_dau"
+            Do While Left$(kq, 1) = " " Or Left$(kq, 1) = vbTab Or Left$(kq, 1) = ChrW(160)
+                kq = Mid$(kq, 2)
+            Loop
         Case "chu_d": kq = Replace(s, ChrW(208), ChrW(272))
     End Select
     If kq <> s Then ChuDung = kq

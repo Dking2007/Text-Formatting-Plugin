@@ -180,6 +180,13 @@ Private Function LoiKe() As String
     Next
 End Function
 
+Private Function CoLoi(ByVal ma As String) As Boolean
+    Dim l As clsLoi
+    For Each l In KiemTraVanBan(tam)
+        If l.Ma = ma Then CoLoi = True
+    Next
+End Function
+
 Private Sub ThuKe()
     Dim p As Paragraph, ten As Paragraph, sh As Shape, s As String, x As Double
     MoCongVan
@@ -216,10 +223,19 @@ Private Sub ThuKe()
     Can s = "" And LoiKe() = "" And sh.Width > 25.5 And sh.Width < 27.7, "chưa sửa đúng nét vẽ: " & s & LoiKe() & Round(sh.Width, 1)
     tam.Undo 1
     Can sh.Width > 190, "hoàn tác chưa trả lại nét vẽ"
+    tam.Tables(1).Columns(1).Width = MillimetersToPoints(80)
+    tam.Tables(1).Columns(2).Width = MillimetersToPoints(80)
+    Can CoLoi("mot_dong"), "không thấy Quốc hiệu bị rớt dòng"
+    s = SuaLoi(tam, KiemTraVanBan(tam))
+    Can s = "" And Not CoLoi("mot_dong"), "Quốc hiệu vẫn rớt dòng: " & s
+    x = sh.Left + sh.Width / 2 - tam.Tables(1).Cell(1, 1).Width / 2
+    Can Abs(x) < 6, "đường kẻ lệch khỏi giữa ô " & Round(x, 1) & " pt"
+    tam.Undo 1
+    Can CoLoi("mot_dong"), "hoàn tác chưa trả lại cột cũ"
 End Sub
 
 Private Sub ThuViec()
-    Dim s As String, truoc As String
+    Dim s As String, truoc As String, ds As Collection, l As clsLoi, n As Long
     Can ChuDung("ND30", "ngay", "Hà Nội, ngày 6 tháng 1 năm 2026") = "Hà Nội, ngày 06 tháng 01 năm 2026", "thêm số 0 sai"
     Can ChuDung("ND30", "ngay", "Hà Nội, ngày 15 tháng 12 năm 2026") = "", "đổi cả ngày đã đúng"
     Can ChuDung("ND30", "phay", "Hà Nội ngày 06") = "Hà Nội, ngày 06", "thêm dấu phẩy sai"
@@ -237,6 +253,22 @@ Private Sub ThuViec()
     Can LoiKe() = "", "đường kẻ mới vẽ: " & LoiKe()
     tam.Undo 1
     Can tam.Content.Text = truoc, "hoàn tác một lần chưa trả lại chữ cũ"
+    DongTam
+    MoTam "  Gửi báo cáo về  Văn phòng   Sở trước ngày 25." & vbCr & "Hết./."
+    s = GanTay(tam, tam.Range.Paragraphs, "NoiDung")
+    Can s = "", s
+    truoc = tam.Content.Text
+    tam.Range(16, 19).Font.Bold = True
+    Set ds = KiemTraVanBan(tam)
+    For Each l In ds
+        If l.Ma = "cach_doi" Then n = l.Vung.Count
+    Next
+    Can n = 2, "thấy " & n & " chỗ thừa dấu cách, phải là 2"
+    s = SuaViec(tam, "ND30", ds)
+    Can s = "", s
+    Can tam.Content.Text = "Gửi báo cáo về Văn phòng Sở trước ngày 25." & vbCr & "Hết./." & vbCr, "sửa dấu cách thừa: " & tam.Content.Text
+    tam.Undo 1
+    Can tam.Content.Text = truoc, "hoàn tác dấu cách chưa đúng"
 End Sub
 
 ' Chạy một công cụ trên văn bản tạm, đòi phải có thay đổi

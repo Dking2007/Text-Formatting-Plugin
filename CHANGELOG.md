@@ -1,5 +1,11 @@
 # Lịch sử thay đổi
 
+## 0.6.2, thử nghiệm, 29/12/2026
+
+- **Kiểm tra báo Quốc hiệu bị rớt xuống hai dòng.** Chuẩn hóa tự nới ô bên phải để câu nằm trọn một dòng, rồi chỉnh lại đường kẻ. Cột trái không đủ chỗ thì chỉ nhắc.
+- **Kiểm tra báo dấu cách thừa ở giữa câu**, bấm vào là tới đúng chỗ và sửa được. Dấu cách dùng để thụt đầu dòng nay cũng sửa được ngay trong hộp Kiểm tra.
+- Ô cuối của bảng số liệu không còn bị báo nhầm là "chưa rõ loại".
+
 ## 0.6.1, thử nghiệm, 29/12/2026
 
 - **Sửa lỗi Word treo khi hoàn tác "Chấp nhận sửa đổi, xóa ghi chú".** Lỗi nằm ở lệnh chấp nhận hàng loạt của Word, nay tool chấp nhận từng sửa đổi một.
