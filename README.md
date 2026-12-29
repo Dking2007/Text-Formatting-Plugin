@@ -1,7 +1,7 @@
 <p align="center">
-  <a href="docs/video/nd30-gioi-thieu.mp4"><img src="docs/images/video.jpg" width="100%" alt="Bấm để xem video 46 giây: xử lý một công văn sai thể thức, gợi ý khi soạn, bộ chuẩn tự học và 64 khung"></a>
+  <a href="https://cdn.jsdelivr.net/gh/Dking2007/Text-Formatting-Plugin@b4adc6a/docs/video/nd30-gioi-thieu.mp4"><img src="docs/images/video.jpg" width="100%" alt="Bấm để xem video 46 giây: xử lý một công văn sai thể thức, gợi ý khi soạn, bộ chuẩn tự học và 64 khung"></a>
 </p>
-<p align="center"><sub>Bấm vào hình để xem video 46 giây, không có tiếng. Văn bản và hộp thoại chụp từ Word thật, dữ liệu là giả. Phần dựng có phóng to, ghép hộp thoại và đổi nền giấy sang trắng.</sub></p>
+<p align="center"><sub>Bấm vào hình để xem video 46 giây, không có tiếng (hoặc <a href="docs/video/nd30-gioi-thieu.mp4">tải file</a>). Văn bản và hộp thoại chụp từ Word thật, dữ liệu là giả. Phần dựng có phóng to, ghép hộp thoại và đổi nền giấy sang trắng.</sub></p>
 
 <h1 align="center">ND30</h1>
 
