@@ -146,9 +146,9 @@ Public Function DoiSoTuDong(doc As Document, n As Long) As String
         Exit Function
     End If
     For Each p In doc.Paragraphs
-        If p.Range.ListFormat.ListType >= 3 And p.Range.ListFormat.ListType <= 5 Then
+        If p.Range.ListFormat.ListType >= 2 And p.Range.ListFormat.ListType <= 5 Then
             k = p.Range.ListFormat.ListString
-            If k Like "*[0-9A-Za-z]*" And k <> "o" Then
+            If k = "-" Or k = "+" Or k Like "*[0-9A-Za-z]*" And k <> "o" Then
                 ds.Add p
                 so.Add k
             End If

@@ -232,7 +232,7 @@ Private Function SuaBang(doc As Document, ByVal ma As String) As String
     SuaBang = "Đã sửa " & n & " bảng." & IIf(bo > 0, " Bỏ qua " & bo & " bảng có ô gộp dọc ở hàng đầu.", "")
 End Function
 
-Private Function LapTieuDe(t As Table) As Boolean
+Public Function LapTieuDe(t As Table) As Boolean
     t.Rows.AllowBreakAcrossPages = False
     On Error Resume Next                 ' bảng có ô gộp dọc không cho đọc từng hàng
     t.Rows(1).HeadingFormat = True
@@ -400,6 +400,30 @@ Public Function SoTrangChuan(doc As Document) As String
         doc.Fields.Add r, wdFieldPage
     End If
     SoTrangChuan = "Đã đánh số ở giữa đầu trang, từ trang 2."
+End Function
+
+' Đầu trang, chân trang trống hoặc chỉ có số trang thì SoTrangChuan làm được, không đụng tới chữ của người dùng
+Public Function SoTrangDuoc(doc As Document) As Boolean
+    Dim s As Section, x As HeaderFooter, i As Long, j As Long, t As String, f As Field, co As Boolean
+    For Each s In doc.Sections
+        For i = 1 To 6
+            If i <= 3 Then Set x = s.Headers(i) Else Set x = s.Footers(i - 3)
+            If x.Shapes.Count > 0 Then Exit Function
+            t = LCase$(ChuTrong(x.Range.Text))
+            If t <> "" Then
+                co = False
+                For Each f In x.Range.Fields
+                    If f.Type = wdFieldPage Then co = True
+                Next
+                If Not co Then Exit Function
+                t = Replace(Replace(t, "trang", ""), "page", "")
+                For j = 1 To Len(t)
+                    If InStr(1, "0123456789 -/|." & ChrW(8211) & vbTab, Mid$(t, j, 1), vbBinaryCompare) = 0 Then Exit Function
+                Next
+            End If
+        Next
+    Next
+    SoTrangDuoc = True
 End Function
 
 ' Đầu trang chỉ có đúng một số trang

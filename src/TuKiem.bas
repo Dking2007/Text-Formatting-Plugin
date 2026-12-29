@@ -85,6 +85,9 @@ Private Function ThuBuoc(ByVal i As Long) As String
             For Each p In tam.Tables(1).Cell(1, 2).Range.Paragraphs
                 If CStr(p.Style) = "ND30 TieuNgu" Then tam.Range(p.Range.Start, p.Range.End - 1).Text = "ĐỘC LẬP - TỰ DO - HẠNH PHÚC"
             Next
+            tam.Content.InsertAfter "Gửi kèm số liệu"
+            tam.Paragraphs(tam.Paragraphs.Count).Style = wdStyleNormal
+            tam.Paragraphs(tam.Paragraphs.Count).Range.ListFormat.ApplyNumberDefault
             MoKiem False
         Case 10
             MoTam "Các nghành, các cấp trong nghành phối hợp thực hiện viêc này."
@@ -168,6 +171,26 @@ Private Sub ThuNhanDien()
     Can tam.Tables.Count = 1 And n = 8, "khối đầu gõ bằng tab chỉ nhận ra " & n & " trên 8 đoạn"
     tam.Undo 1
     Can tam.Content.Text = s, "hoàn tác chưa trả lại khối đầu gõ bằng tab"
+    DongTam
+    MoTam "Giao Văn phòng thực hiện./." & vbCr & "Nơi nhận:" & vbTab & vbTab & "GIÁM ĐỐC" & vbCr & "- Như trên;" & vbCr & "- Lưu: VT." & vbCr & vbCr & _
+        vbTab & vbTab & "NGUYỄN VĂN A"
+    s = tam.Content.Text
+    Can NhanDienVanBan(tam, n) = "", "không dựng được bảng khối ký"
+    Can tam.Tables.Count = 1 And Not DoanCua("ChucVu") Is Nothing And Not DoanCua("HoTen") Is Nothing And n = 6, "khối ký gõ bằng tab chỉ nhận ra " & n & " trên 6 đoạn"
+    tam.Undo 1
+    Can tam.Content.Text = s, "hoàn tác chưa trả lại khối ký gõ bằng tab"
+    DongTam
+    MoTam "Giao Văn phòng thực hiện./." & vbCr & "GIÁM ĐỐC" & vbCr & vbCr & "Nguyễn Văn A" & vbCr & "Nơi nhận:" & vbCr & "- Như trên;" & vbCr & "- Lưu: VT."
+    tam.Range(tam.Paragraphs(2).Range.Start, tam.Paragraphs(4).Range.End).ParagraphFormat.Alignment = wdAlignParagraphCenter
+    s = tam.Content.Text
+    Can NhanDienVanBan(tam, n) = "", "không xếp được Nơi nhận nằm dưới khối ký"
+    Can tam.Tables.Count = 1 And n = 6, "Nơi nhận nằm dưới khối ký chỉ nhận ra " & n & " trên 6 đoạn"
+    tam.Undo 1
+    Can tam.Content.Text = s, "hoàn tác chưa trả lại Nơi nhận nằm dưới khối ký"
+    MoDau tam, "Thử làm lệch chữ"         ' chữ lệch thì phải tự trả lại
+    tam.Range(0, 4).Delete
+    daDoi = True
+    Can KetThuc(tam, "", False) <> "" And tam.Content.Text = s, "chữ lệch mà không tự hoàn tác"
 End Sub
 
 Private Sub ThuDoiSo()

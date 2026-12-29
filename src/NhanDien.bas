@@ -135,7 +135,7 @@ Private Function PhanThan(ByVal t As String, ByVal k As String, ByVal he As Stri
         pha = 3       ' Nơi nhận và chức vụ chung một dòng: hai cột căn bằng dấu cách, không đoán tiếp
     ElseIf cot > 0 Then
         kq = "-"
-        If LaHoa(t) And (k Like "tm.*" Or k Like "kt.*" Or k Like "tl.*" Or k Like "tuq.*" Or k Like "t/m*" Or k Like "k/t*" Or k Like "t/l*") Then
+        If LaHoa(t) And (k Like "tm.*" Or k Like "kt.*" Or k Like "tl.*" Or k Like "tuq.*" Or k Like "t/m*" Or k Like "k/t*" Or k Like "t/l*" Or k = "thu ky" Or k = "chu toa" Or k = "chu tri") Then
             pha = 2
             kq = PhanCuoi(t, k, he, cot)
         End If
@@ -210,13 +210,18 @@ End Function
 
 ' Trả về lý do nếu không làm được. n là số đoạn đã gắn.
 Public Function NhanDienVanBan(doc As Document, n As Long) As String
-    Dim p As Paragraph, he As String, loai As String, cot As Long, s As String, loi As String, dai As Long, ma As Double
+    Dim p As Paragraph, he As String, loai As String, cot As Long, s As String, loi As String, dai As Long, ma As Double, theo As Boolean
     Dim dsDoan As New Collection, dsLoai As New Collection, coQuan As New Collection
     MoDau doc, "Nhận diện file cũ"
     On Error GoTo Hong
     s = ChiChu(TatCaChu(doc))
+    ' tắt theo dõi trong lúc dựng bảng, để nguyên thì chữ cũ còn lại thành bản xóa nằm lẫn trong bảng
+    theo = doc.TrackRevisions
+    If theo Then doc.TrackRevisions = False
     DungBangDau doc
     TachDongDau doc
+    DungBangKy doc
+    If theo Then doc.TrackRevisions = True
     If daDoi Then
         loi = ChiChu(TatCaChu(doc))
         If Len(loi) <> Len(s) Or TongMa(loi) <> TongMa(s) Then Err.Raise 1000, , "Khối đầu văn bản có trường hoặc ký tự ẩn."
@@ -252,6 +257,7 @@ Public Function NhanDienVanBan(doc As Document, n As Long) As String
     Exit Function
 Hong:
     loi = Err.Description
+    If theo Then doc.TrackRevisions = True
     NhanDienVanBan = KetThucThay(doc, loi, -1)
 End Function
 
@@ -280,9 +286,8 @@ End Sub
 ' Khối đầu gõ bằng tab, dấu cách thì đưa vào bảng hai cột như khung, vì không bảng thì không căn giữa từng cột được.
 ' Gặp dòng không chắc thì dừng ở dòng trước nó.
 Private Sub DungBangDau(doc As Document)
-    Dim p As Paragraph, dau As Paragraph, cuoi As Paragraph, r As Range, t As Table
-    Dim i As Long, a As Long, b As Long, n As Long, l As Long, s As String, k As String, rong As Double
-    If doc.TrackRevisions Or doc.Revisions.Count > 0 Then Exit Sub
+    Dim p As Paragraph, dau As Paragraph, cuoi As Paragraph
+    Dim i As Long, a As Long, b As Long, n As Long, s As String, k As String
     For Each p In doc.Paragraphs
         i = i + 1
         If i > 10 Then Exit Sub
@@ -292,13 +297,10 @@ Private Sub DungBangDau(doc As Document)
         End If
     Next
     If dau Is Nothing Then Exit Sub
-    If dau.Range.Information(wdWithInTable) Then Exit Sub
     Set p = dau
     For i = 1 To 9
-        If p Is Nothing Then Exit For
+        If Not DongThuong(p) Then Exit For
         s = Loi1(p.Range)
-        If Len(s) <> p.Range.End - p.Range.Start - 1 Or p.Range.ListFormat.ListType <> 0 Then Exit For
-        If p.Range.Information(wdWithInTable) Then Exit For
         KheGiua s, a, b, n
         k = KhongDau(Gon(s))
         If n > 1 Or (i = 1 And n = 0) Then Exit For
@@ -309,9 +311,141 @@ Private Sub DungBangDau(doc As Document)
         End If
         Set p = p.Next
     Next
-    If cuoi Is Nothing Then Exit Sub
+    If Not cuoi Is Nothing Then VaoBang doc, dau, cuoi, False, 0.36
+End Sub
+
+' Đoạn chữ thường, ngoài bảng, không đánh số tự động, không có trường hay ký tự ẩn
+Private Function DongThuong(p As Paragraph) As Boolean
+    If p Is Nothing Then Exit Function
+    If p.Range.Tables.Count > 0 Or p.Range.ListFormat.ListType <> 0 Then Exit Function
+    If InStr(1, p.Range.Text, Chr$(12), vbBinaryCompare) > 0 Then Exit Function
+    DongThuong = (Len(p.Range.Text) = p.Range.End - p.Range.Start)
+End Function
+
+' Khối ký và nơi nhận gõ bằng tab, dấu cách
+Private Sub DungBangKy(doc As Document)
+    Dim r As Range, x As Variant, k As String
+    For Each x In Array("Nơi nhận", "THƯ KÝ")
+        Set r = doc.Content
+        r.Find.ClearFormatting
+        Do While r.Find.Execute(FindText:=CStr(x), MatchCase:=(x <> "Nơi nhận"), MatchWildcards:=False, Forward:=True, Wrap:=wdFindStop)
+            k = KhongDau(Gon(r.Paragraphs(1).Range.Text))
+            If k Like "noi nhan*" Or k Like "thu ky ?*" Then
+                If XetBangKy(doc, r.Paragraphs(1)) Then Exit Sub
+                If k Like "noi nhan*" Then
+                    If DuaNoiNhanLen(doc, r.Paragraphs(1)) Then Exit Sub
+                End If
+            End If
+            r.Collapse wdCollapseEnd
+        Loop
+    Next
+End Sub
+
+' Chỉ dựng bảng khi thấy đủ chức vụ và họ tên ở bên phải. Không đủ thì trả False và để nguyên.
+Private Function XetBangKy(doc As Document, p As Paragraph) As Boolean
+    Dim q As Paragraph, dau As Paragraph, cuoi As Paragraph
+    Dim i As Long, a As Long, b As Long, n As Long, soPhai As Long, s As String, k As String, phai As String, trong As Boolean, coTen As Boolean
+    If Not DongThuong(p) Then Exit Function
+    Set dau = p
+    Set q = p.Previous
+    For i = 1 To 4                       ' chức vụ gõ cao hơn dòng Nơi nhận
+        If Not DongThuong(q) Then Exit For
+        s = Loi1(q.Range)
+        KheGiua s, a, b, n
+        If n > 0 Or Not LaHoa(Gon(s)) Or Right$(Gon(s), 1) = ":" Or Not LechPhai(q, s) Then Exit For
+        Set dau = q
+        soPhai = soPhai + 1
+        Set q = q.Previous
+    Next
+    Set q = p
+    For i = 1 To 40
+        If Not DongThuong(q) Then Exit For
+        s = Loi1(q.Range)
+        k = KhongDau(Gon(s))
+        KheGiua s, a, b, n
+        phai = ""
+        If k = "" Then
+            trong = True
+        ElseIf n > 1 Or k Like "phu luc*" Then
+            Exit For
+        Else
+            If n = 1 Then
+                phai = Gon(Mid$(s, b))
+            ElseIf Not (k Like "noi nhan*" Or k Like "[-+] *" Or k Like "-[a-z]*") Then
+                If Len(k) > 60 Or Not LechPhai(q, s) Then Exit For
+                phai = Gon(s)
+            End If
+            If phai <> "" Then
+                If coTen Then Exit For
+                If soPhai > 0 And Left$(phai, 1) <> "(" And (trong Or Not LaHoa(phai)) Then coTen = True
+                soPhai = soPhai + 1
+                trong = False
+            End If
+            Set cuoi = q
+        End If
+        Set q = q.Next
+    Next
+    If Not coTen Then Exit Function
+    If doc.Range(dau.Range.Start, cuoi.Range.End).Revisions.Count > 0 Then Exit Function
+    VaoBang doc, dau, cuoi, True, 0.5
+    XetBangKy = True
+End Function
+
+' Khối ký đặt trước, Nơi nhận nằm dưới: đưa Nơi nhận lên ngang chức vụ rồi dựng bảng
+Private Function DuaNoiNhanLen(doc As Document, p As Paragraph) As Boolean
+    Dim q As Paragraph, dau As Paragraph, cuoi As Paragraph, r As Range, s As String, k As String, i As Long, a As Long, coTen As Boolean
+    If Not DongThuong(p) Then Exit Function
+    Set q = p.Previous
+    For i = 1 To 15
+        If Not DongThuong(q) Then Exit For
+        s = Loi1(q.Range)
+        k = Gon(s)
+        If k <> "" Then
+            If Len(k) > 60 Or Right$(k, 1) = ":" Or Not LechPhai(q, s) Then Exit For
+            If Not coTen Then
+                coTen = True                 ' dòng đầu tiên gặp khi đi ngược lên là họ tên
+            ElseIf LaHoa(k) Then
+                Set dau = q
+            ElseIf Left$(k, 1) <> "(" Then
+                Exit For
+            End If
+        ElseIf Not dau Is Nothing Then
+            Exit For                         ' dòng trống phía trên chức vụ
+        End If
+        Set q = q.Previous
+    Next
+    If dau Is Nothing Then Exit Function
+    Set cuoi = p
+    For i = 1 To 30
+        Set q = cuoi.Next
+        If Not DongThuong(q) Then Exit For
+        If Not KhongDau(Gon(q.Range.Text)) Like "[-+]*" Then Exit For
+        Set cuoi = q
+    Next
+    Set r = doc.Range(p.Range.Start, cuoi.Range.End)
+    If r.Start = p.Range.Start And cuoi.Range.Start = p.Range.Start Then Exit Function      ' Nơi nhận không có dòng nào
+    If doc.Range(dau.Range.Start, r.End).Revisions.Count > 0 Then Exit Function
+    a = dau.Range.Start
     daDoi = True
+    doc.Range(a, a).FormattedText = r.FormattedText
+    r.Delete                                 ' r tự dời theo chữ vừa chèn phía trên
+    DuaNoiNhanLen = XetBangKy(doc, doc.Range(a, a).Paragraphs(1))
+    If Not DuaNoiNhanLen Then Err.Raise 1000, , "Khối ký và Nơi nhận xếp kiểu lạ."
+End Function
+
+Private Function LechPhai(p As Paragraph, ByVal s As String) As Boolean
+    s = Left$(s, Len(s) - Len(BoDau(s)))
+    LechPhai = Len(s) > 2 Or InStr(1, s, vbTab, vbBinaryCompare) > 0 Or p.Format.LeftIndent + p.Format.FirstLineIndent > 100 Or _
+        p.Format.Alignment = wdAlignParagraphCenter Or p.Format.Alignment = wdAlignParagraphRight
+End Function
+
+' Đổi các dòng từ dau đến cuoi thành bảng hai cột không viền. ky: khối ký, cột trái là nơi nhận.
+Private Sub VaoBang(doc As Document, dau As Paragraph, cuoi As Paragraph, ByVal ky As Boolean, ByVal tyLe As Double)
+    Dim r As Range, t As Table, p As Paragraph, i As Long, a As Long, b As Long, n As Long, l As Long
+    Dim s As String, k As String, phai As Boolean, rong As Double
     Set r = doc.Range(dau.Range.Start, cuoi.Range.End)
+    If r.Revisions.Count > 0 Then Exit Sub
+    daDoi = True
     For i = r.Paragraphs.Count To 1 Step -1
         Set p = r.Paragraphs(i)
         s = Loi1(p.Range)
@@ -320,34 +454,41 @@ Private Sub DungBangDau(doc As Document)
         KheGiua s, a, b, n
         If n = 1 Then doc.Range(l + a - 1, l + b - 1).Text = vbTab
         b = Len(s) - Len(BoDau(s))
-        If n = 1 Or k = "" Then
-            If b > 0 Then doc.Range(l, l + b).Delete
-            If k = "" Then doc.Range(l, l).InsertBefore vbTab
-        ElseIf b > 0 Or k Like "doc lap*" Or k Like "*, ngay*" Then
-            If b > 0 Then doc.Range(l, l + b).Delete
-            doc.Range(l, l).InsertBefore vbTab
+        If ky Then
+            phai = Not (k Like "noi nhan*" Or k Like "-*" Or k Like "+*")
         Else
-            doc.Range(l + Len(s), l + Len(s)).InsertAfter vbTab
+            phai = b > 0 Or k Like "doc lap*" Or k Like "*, ngay*"
         End If
+        If n = 0 And k <> "" And Not phai Then doc.Range(l + Len(s), l + Len(s)).InsertAfter vbTab
+        If b > 0 Then doc.Range(l, l + b).Delete
+        If k = "" Or (n = 0 And phai) Then doc.Range(l, l).InsertBefore IIf(ky And k = "", " " & vbTab & " ", vbTab)
     Next
     Set r = doc.Range(dau.Range.Start, cuoi.Range.End)
-    r.ParagraphFormat.TabStops.ClearAll
-    r.ParagraphFormat.LeftIndent = 0
-    r.ParagraphFormat.RightIndent = 0
-    r.ParagraphFormat.FirstLineIndent = 0
-    r.ParagraphFormat.Alignment = wdAlignParagraphCenter
+    With r.ParagraphFormat
+        .TabStops.ClearAll
+        .LeftIndent = 0
+        .RightIndent = 0
+        .FirstLineIndent = 0
+        .Alignment = wdAlignParagraphCenter
+    End With
     With r.Sections(1).PageSetup
         rong = .PageWidth - .LeftMargin - .RightMargin
     End With
     Set t = r.ConvertToTable(Separator:=wdSeparateByTabs, NumColumns:=2)
     t.Borders.Enable = False
     t.AllowAutoFit = False
-    t.Columns(1).Width = rong * 0.36
-    t.Columns(2).Width = rong * 0.64
+    t.Columns(1).Width = rong * tyLe
+    t.Columns(2).Width = rong * (1 - tyLe)
     If t.Rows.Count > 1 Then
         t.Cell(1, 2).Merge t.Cell(t.Rows.Count, 2)
         t.Cell(1, 1).Merge t.Cell(t.Rows.Count, 1)
     End If
+    If ky Then                           ' gộp ô thì Word bỏ dòng trống, nên chỗ để ký phải giữ bằng một dấu cách rồi mới xóa đi
+        For Each p In t.Range.Paragraphs
+            If Loi1(p.Range) = " " Then doc.Range(p.Range.Start, p.Range.Start + 1).Delete
+        Next
+    End If
+    If ky And KhongDau(Gon(t.Cell(1, 1).Range.Text)) Like "noi nhan*" Then t.Cell(1, 1).Range.ParagraphFormat.Alignment = wdAlignParagraphLeft
 End Sub
 
 ' Bỏ khoảng trắng ở đầu
@@ -362,8 +503,9 @@ End Function
 ' Khối đầu xuống dòng bằng Shift+Enter: tách thành đoạn riêng ở chỗ chắc chắn là sang thành phần khác
 Private Sub TachDongDau(doc As Document)
     Dim t As Table, p As Paragraph, i As Long, j As Long, a As Long, l As Long, m() As String, k As String, tach As Boolean
-    If doc.Tables.Count = 0 Or doc.TrackRevisions Then Exit Sub
+    If doc.Tables.Count = 0 Then Exit Sub
     Set t = doc.Tables(1)
+    If t.Range.Revisions.Count > 0 Then Exit Sub
     k = KhongDau(Gon(t.Range.Text))
     If InStr(k, "cong hoa xa hoi chu nghia viet nam") = 0 And InStr(k, "dang cong san viet nam") = 0 Then Exit Sub
     For i = t.Range.Paragraphs.Count To 1 Step -1
@@ -377,7 +519,7 @@ Private Sub TachDongDau(doc As Document)
                 k = KhongDau(Gon(m(j)))
                 tach = k Like "doc lap*tu do*hanh phuc*" Or k Like "v/v*" Or k Like "so*/*" Or (k Like "*, ngay*thang*nam*" And Len(k) < 60)
                 If Not tach And LaHoa(m(j)) And LaHoa(m(j - 1)) Then       ' cơ quan chủ quản không đậm, cơ quan ban hành đậm
-                    tach = doc.Range(a, a + Len(m(j))).Font.Bold = True And doc.Range(a - 1 - Len(m(j - 1)), a - 1).Font.Bold = 0
+                    tach = TenDonVi(m(j - 1), m(j)) Or doc.Range(a, a + Len(m(j))).Font.Bold = True And doc.Range(a - 1 - Len(m(j - 1)), a - 1).Font.Bold = 0
                 End If
                 a = a - 1
                 If tach Then
@@ -397,8 +539,19 @@ Private Sub GanDanhSach(doc As Document, ByVal he As String, dsDoan As Collectio
     Next
 End Sub
 
-' Dòng cuối là cơ quan ban hành. Dòng trên không đậm là chủ quản, còn cùng đậm thì
-' có thể là tên dài hai dòng hoặc chủ quản bị tô đậm: không đoán.
+' Dòng dưới mở đầu bằng tên một loại đơn vị thì dòng trên là cơ quan chủ quản, không phải tên dài hai dòng
+Private Function TenDonVi(ByVal tren As String, ByVal duoi As String) As Boolean
+    Dim x As Variant
+    tren = KhongDau(Gon(tren))
+    duoi = KhongDau(Gon(duoi))
+    If tren Like "*van phong" Or tren Like "*chi nhanh" Or tren Like "* va" Then Exit Function
+    For Each x In Array("so", "phong", "cuc", "chi cuc", "tong cuc", "vu", "truong", "trung tam", "vien", "benh vien", "cong ty", "thanh tra")
+        If duoi Like x & " *" Then TenDonVi = True
+    Next
+End Function
+
+' Dòng cuối là cơ quan ban hành. Dòng trên không đậm là chủ quản, còn cùng đậm mà dòng dưới
+' không mở đầu bằng loại đơn vị thì có thể là tên dài hai dòng: không đoán.
 Private Sub XepCoQuan(coQuan As Collection, dsDoan As Collection, dsLoai As Collection)
     Dim p As Paragraph, i As Long
     For Each p In coQuan
@@ -406,7 +559,7 @@ Private Sub XepCoQuan(coQuan As Collection, dsDoan As Collection, dsLoai As Coll
         If i = coQuan.Count Then
             dsDoan.Add p
             dsLoai.Add "CoQuanBanHanh"
-        ElseIf p.Range.Font.Bold = 0 Then
+        ElseIf p.Range.Font.Bold = 0 Or TenDonVi(p.Range.Text, coQuan(i + 1).Range.Text) Then
             dsDoan.Add p
             dsLoai.Add "CoQuanChuQuan"
         End If
@@ -439,10 +592,11 @@ End Function
 
 Private Sub GanStyle(doc As Document, p As Paragraph, ByVal ten As String)
     Dim f As Font, can As Long, thut As Double, tr As Double, sa As Double, kieu As Long, dong As Double
-    Dim phong As String, co As Double, dam As Long, ng As Long, gach As Long
+    Dim phong As String, co As Double, dam As Long, ng As Long, gach As Long, cum As Collection, x As Variant
     TaoStyle doc, ten
     Set f = p.Range.Font
     phong = f.Name: co = f.Size: dam = f.Bold: ng = f.Italic: gach = f.Underline
+    If phong = "" Or co = TRON Or dam = TRON Or ng = TRON Or gach = TRON Then Set cum = GhiCum(p.Range)
     can = p.Alignment: thut = p.FirstLineIndent: tr = p.SpaceBefore: sa = p.SpaceAfter
     kieu = p.LineSpacingRule: dong = p.LineSpacing
     p.Style = ten
@@ -451,13 +605,38 @@ Private Sub GanStyle(doc As Document, p As Paragraph, ByVal ten As String)
     p.LineSpacingRule = kieu
     If kieu > 2 Then p.LineSpacing = dong
     Set f = p.Range.Font
-    ' shortcut: đoạn có nhiều cỡ hoặc phông lẫn lộn thì Word tự quyết giữ phần nào, cần giữ từng chữ thì phải đi theo từng cụm
     If phong <> "" Then f.Name = phong
     If co <> TRON Then f.Size = co
     If dam <> TRON Then f.Bold = dam
     If ng <> TRON Then f.Italic = ng
     If gach <> TRON Then f.Underline = gach
+    If cum Is Nothing Then Exit Sub
+    For Each x In cum                    ' gắn style xong Word tự bỏ kiểu chữ chiếm quá nửa đoạn, nên trả lại từng cụm
+        Set f = doc.Range(x(0), x(1)).Font
+        If f.Name <> x(2) Then f.Name = x(2)
+        If f.Size <> x(3) Then f.Size = x(3)
+        If f.Bold <> x(4) Then f.Bold = x(4)
+        If f.Italic <> x(5) Then f.Italic = x(5)
+        If f.Underline <> x(6) Then f.Underline = x(6)
+    Next
 End Sub
+
+' Kiểu chữ của từng từ, từ nào lẫn kiểu thì ghi từng chữ
+Private Function GhiCum(r As Range) As Collection
+    Dim w As Range, c As Range
+    Set GhiCum = New Collection
+    For Each w In r.Words
+        With w.Font
+            If .Name = "" Or .Size = TRON Or .Bold = TRON Or .Italic = TRON Or .Underline = TRON Then
+                For Each c In w.Characters
+                    GhiCum.Add Array(c.Start, c.End, c.Font.Name, c.Font.Size, c.Font.Bold, c.Font.Italic, c.Font.Underline)
+                Next
+            Else
+                GhiCum.Add Array(w.Start, w.End, .Name, .Size, .Bold, .Italic, .Underline)
+            End If
+        End With
+    Next
+End Function
 
 ' Số liệu style sinh từ khung/tao_khung.py: cỡ|đậm|nghiêng|gạch|hoa|căn|thụt|trái|trước|sau|dòng chính xác|đi liền
 Private Sub TaoStyle(doc As Document, ByVal ten As String)

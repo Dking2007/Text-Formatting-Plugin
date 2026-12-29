@@ -1,5 +1,16 @@
 # Lịch sử thay đổi
 
+## 0.6.5, thử nghiệm, 29/12/2026
+
+- **Nhận diện dựng bảng cho khối ký và Nơi nhận gõ bằng tab hoặc dấu cách**, kể cả hai người ký ở biên bản. Nơi nhận nằm dưới khối ký được đưa lên ngang chức vụ. Không thấy đủ chức vụ và họ tên thì để nguyên.
+- File đang bật theo dõi sửa đổi cũng dựng được bảng khối đầu và khối ký, xong bật theo dõi lại như cũ.
+- **Hộp Kiểm tra sửa được thêm:** số tự động, phông cũ, số trang ở cuối trang hoặc ở trang đầu, bảng sang trang chưa lặp tiêu đề. Nút Hoàn tác lùi đủ các bước đã làm.
+- Gạch đầu dòng tự động trong Nơi nhận, Kính gửi đổi được thành dấu gạch gõ tay.
+- Cơ quan chủ quản bị tô đậm nay nhận ra được khi dòng dưới mở đầu bằng Sở, Phòng, Cục, Trường...
+- Đoạn có chữ đậm xen chữ thường giữ nguyên kiểu chữ khi Nhận diện.
+- Kiểm tra văn bản 454 đoạn còn khoảng 1,4 giây, trước là gần 6 giây.
+- File gõ bằng phông cũ thì Nhận diện nhắc chuyển phông trước.
+
 ## 0.6.4, thử nghiệm, 29/12/2026
 
 Thử trên chín kiểu trình bày hay gặp ở file cũ.

@@ -84,11 +84,12 @@ Private Sub KiemLe(kq As Collection, ByVal he As String, ByVal ma As String, ByV
 End Sub
 
 Private Sub KiemSoTrang(doc As Document, kq As Collection)
-    Dim f As Field, h As HeaderFooter, x As HeaderFooter, c As Section, trong As Double
+    Dim f As Field, h As HeaderFooter, x As HeaderFooter, duoc As Double
+    If SoTrangDuoc(doc) Then duoc = 1       ' tool tự đánh số được
     For Each x In doc.Sections(1).Footers
         For Each f In x.Range.Fields
             If f.Type = wdFieldPage Then
-                ThemLoi kq, "xem", "so_trang", "Số trang ở cuối trang", "Cuối trang", "Đầu trang, căn giữa, từ trang 2", 0, "qh", _
+                ThemLoi kq, "xem", "so_trang", "Số trang ở cuối trang", "Cuối trang", "Đầu trang, căn giữa, từ trang 2", duoc, "qh", _
                     doc.Paragraphs(1).Range
                 Exit Sub
             End If
@@ -99,23 +100,13 @@ Private Sub KiemSoTrang(doc As Document, kq As Collection)
         If f.Type = wdFieldPage Then
             If doc.Sections(1).PageSetup.DifferentFirstPageHeaderFooter = 0 Then
                 ThemLoi kq, "xem", "so_trang", "Số trang hiện ở trang đầu", "Có", _
-                    "Trang đầu không ghi số. Bật “Trang đầu khác” ở phần Đầu trang", 0, "qh", doc.Paragraphs(1).Range
+                    "Trang đầu không ghi số. Bật “Trang đầu khác” ở phần Đầu trang", duoc, "qh", doc.Paragraphs(1).Range
             End If
             Exit Sub
         End If
     Next
     ' Khung số trang có thể nằm trong hộp chữ, nên chỉ nhắc chứ không kết luận sai
-    ' Đầu trang, chân trang đều trống thì tool đánh số được, giá trị 1
-    trong = 1
-    For Each c In doc.Sections
-        For Each x In c.Headers
-            If ChuTrong(x.Range.Text) <> "" Or x.Shapes.Count > 0 Then trong = 0
-        Next
-        For Each x In c.Footers
-            If ChuTrong(x.Range.Text) <> "" Then trong = 0
-        Next
-    Next
-    ThemLoi kq, "xem", "so_trang", "Chưa thấy số trang", "Không có ở đầu trang", "Đầu trang, căn giữa, từ trang 2", trong, "qh", _
+    ThemLoi kq, "xem", "so_trang", "Chưa thấy số trang", "Không có ở đầu trang", "Đầu trang, căn giữa, từ trang 2", duoc, "qh", _
         doc.Paragraphs(1).Range
 End Sub
 
@@ -134,8 +125,8 @@ Private Sub KiemDoan(doc As Document, ByVal he As String, kq As Collection)
             Set r = p.Range
             r.MoveEnd wdCharacter, -1
             KiemChu kq, m, r
-            If Val(m(4)) >= 0 And p.Alignment <> Val(m(4)) Then
-                ThemLoi kq, "sai", "can", m(6) & ": căn lề", TenCan(p.Alignment), TenCan(Val(m(4))), Val(m(4)), m(7), r
+            If Val(m(4)) >= 0 And p.Format.Alignment <> Val(m(4)) Then
+                ThemLoi kq, "sai", "can", m(6) & ": căn lề", TenCan(p.Format.Alignment), TenCan(Val(m(4))), Val(m(4)), m(7), r
             End If
             If InStr(1, ",NoiDung,CanCu,Dieu,KhoanTieuDe,MucLaMa,", "," & Mid$(tenStyle, 6) & ",", vbBinaryCompare) > 0 Then KiemDangDoan kq, he, m, p, r
         End If
@@ -152,7 +143,7 @@ Private Sub KiemChu(kq As Collection, m() As String, r As Range)
     Set f = r.Font
     If CoPhongRieng(r) Then
         ThemLoi kq, "xem", "phong_cu", "Phông cũ hoặc phông ký hiệu", IIf(f.Name = "", "Nhiều phông", f.Name), _
-            IIf(KieuPhong(f.Name) <> "" Or f.Name = "", "Bấm Chuyển phông cũ trước. Đổi thẳng phông thì chữ bị vỡ", "Phông ký hiệu, giữ nguyên"), 0, m(7), r
+            IIf(KieuPhong(f.Name) <> "" Or f.Name = "", "Bấm Chuyển phông cũ trước. Đổi thẳng phông thì chữ bị vỡ", "Phông ký hiệu, giữ nguyên"), IIf(KieuPhong(f.Name) <> "", 1, 0), m(7), r
     ElseIf f.Name <> PHONG Then
         ThemLoi kq, "sai", "phong", m(6) & ": phông chữ", IIf(f.Name = "", "Nhiều phông", f.Name), PHONG, 0, m(7), r
     End If
@@ -220,28 +211,30 @@ End Function
 
 Private Sub KiemDangDoan(kq As Collection, ByVal he As String, m() As String, p As Paragraph, r As Range)
     Dim thut As Double, dongDat As Boolean, co As Double, tu As Double, den As Double
-    If p.Range.Information(wdWithInTable) Then Exit Sub   ' chữ trong bảng không theo quy tắc của lời văn
-    thut = Mm(p.FirstLineIndent)
+    Dim f As ParagraphFormat
+    If p.Range.Tables.Count > 0 Then Exit Sub             ' chữ trong bảng không theo quy tắc của lời văn
+    Set f = p.Format             ' lấy một lần rồi đọc: hỏi thẳng Paragraph từng thứ thì chậm gấp trăm lần
+    thut = Mm(f.FirstLineIndent)
     If thut < 9.8 Or thut > 12.9 Then
         ThemLoi kq, "sai", "thut", m(6) & ": thụt đầu dòng", So(thut) & " mm", "10 đến 12,7 mm", _
             IIf(he = "DANG", 10, 12.7), m(7), r
     End If
-    If p.SpaceAfter < 5.9 And p.SpaceBefore < 5.9 Then
-        ThemLoi kq, "sai", "cach", m(6) & ": cách đoạn", So(p.SpaceAfter) & " pt", "Từ 6 pt", 6, m(7), r
+    If f.SpaceAfter < 5.9 And f.SpaceBefore < 5.9 Then
+        ThemLoi kq, "sai", "cach", m(6) & ": cách đoạn", So(f.SpaceAfter) & " pt", "Từ 6 pt", 6, m(7), r
     End If
     If he = "DANG" Then
         tu = 18: den = 22
-        dongDat = (p.LineSpacingRule = wdLineSpaceExactly Or p.LineSpacingRule = wdLineSpaceAtLeast)
+        dongDat = (f.LineSpacingRule = wdLineSpaceExactly Or f.LineSpacingRule = wdLineSpaceAtLeast)
     Else
         dongDat = True
-        If p.LineSpacingRule = wdLineSpaceExactly Or p.LineSpacingRule = wdLineSpaceAtLeast Then
+        If f.LineSpacingRule = wdLineSpaceExactly Or f.LineSpacingRule = wdLineSpaceAtLeast Then
             co = Val(m(5))
             tu = co * 1.14: den = co * 1.74   ' một dòng đơn của Times New Roman cao khoảng 1,15 cỡ chữ
         Else
             tu = 12: den = 18                 ' Word tính dòng đơn là 12, dòng rưỡi là 18
         End If
     End If
-    If Not dongDat Or p.LineSpacing < tu - 0.1 Or p.LineSpacing > den + 0.1 Then
+    If Not dongDat Or f.LineSpacing < tu - 0.1 Or f.LineSpacing > den + 0.1 Then
         ThemLoi kq, "sai", IIf(he = "DANG", "dong_dang", "dong"), m(6) & ": giãn dòng", TenDong(p), _
             IIf(he = "DANG", "Chính xác 18 đến 22 pt", "Dòng đơn đến 1,5 dòng"), 0, m(7), r
     End If
@@ -258,7 +251,7 @@ End Function
 ' ---------- Những chỗ chỉ nhắc, không tự sửa ----------
 Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
     Dim cc As ContentControl, p As Paragraph, cuoi As Paragraph, s As String, ten As String, m() As String, r As Range
-    Dim choBang As Range, ganTrongBang As Boolean
+    Dim choBang As Range, ganTrongBang As Boolean, trongBang As Boolean
     diemTruoc = "": soDieu = 0: coKinhGui = False: dongKy = 0
     Set nhuTren = Nothing: Set canCuCuoi = Nothing: Set thuaLenh = Nothing
     For Each cc In doc.ContentControls
@@ -273,6 +266,7 @@ Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
     For Each p In doc.Paragraphs
         ten = CStr(p.Style)
         s = ChuTrong(p.Range.Text)
+        trongBang = p.Range.Tables.Count > 0
         If s = "" Then
             ' dòng trống, bỏ qua
         ElseIf KeGoTay(p) Then
@@ -282,12 +276,15 @@ Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
         ElseIf Left$(ten, 5) = he & " " Then
             KiemChuViet kq, he, Mid$(ten, 6), s, p
             If InStr(1, LOI_VAN, "," & Mid$(ten, 6) & ",", vbBinaryCompare) > 0 Then TimCachDoi doc, kq, p
-            If Mid$(ten, 6) = "NoiDung" And Not p.Range.Information(wdWithInTable) Then Set cuoi = p
+            If Mid$(ten, 6) = "NoiDung" And Not trongBang Then Set cuoi = p
             ' lời văn đứng sau bảng số liệu thì ô cuối của bảng không phải chỗ sót
-            If Not choBang Is Nothing And p.Range.Information(wdWithInTable) Then BaoChuaGan kq, choBang
+            If Not choBang Is Nothing And trongBang Then BaoChuaGan kq, choBang
             Set choBang = Nothing
-            ganTrongBang = p.Range.Information(wdWithInTable)
-        ElseIf p.Range.Information(wdWithInTable) Then
+            ganTrongBang = trongBang
+        ElseIf trongBang And ganTrongBang And p.Range.ListFormat.ListType <> 0 Then
+            ThemLoi kq, "xem", "tu_dong", "Đánh số tự động, chưa kiểm", Left$(s, 40), _
+                "Đổi thành số gõ tay thì tool mới kiểm được. Mục lục trỏ tới số này phải cập nhật lại", 1, "nhan", p.Range
+        ElseIf trongBang Then
             ' Bảng số liệu thì không cần gắn loại. Chỉ báo dòng nằm cạnh thành phần đã nhận ra, như khối đầu và khối ký
             If ganTrongBang Then
                 BaoChuaGan kq, p.Range
@@ -300,7 +297,7 @@ Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
             ganTrongBang = False
             If p.Range.ListFormat.ListType <> 0 Then
                 ThemLoi kq, "xem", "tu_dong", "Đánh số tự động, chưa kiểm", Left$(s, 40), _
-                    "Bấm Đổi số tự động rồi Nhận diện lại thì tool mới kiểm được", 0, "than", p.Range
+                    "Đổi thành số gõ tay thì tool mới kiểm được. Mục lục trỏ tới số này phải cập nhật lại", 1, "than", p.Range
             Else
                 BaoChuaGan kq, p.Range
             End If
@@ -419,7 +416,7 @@ Private Sub KiemBang(kq As Collection, doc As Document)
         lap = t.Rows(1).HeadingFormat
         On Error GoTo 0
         If b > a And lap = 0 And Not LaKhoiKy(t) Then
-            Bao1 kq, "bang", "Bảng sang trang không lặp tiêu đề", "Trang " & a & " đến " & b, "Chọn hàng đầu, tab Bố trí, bấm Lặp lại Hàng Tiêu đề", "than", t.Range
+            ThemLoi kq, "xem", "bang", "Bảng sang trang không lặp tiêu đề", "Trang " & a & " đến " & b, "Hàng đầu lặp lại ở mỗi trang", 1, "than", t.Range
         End If
     Next
 End Sub

@@ -4,7 +4,7 @@ Option Explicit
 Public Function CoTheSua(ByVal he As String, l As clsLoi) As Boolean
     If l.Loai = "sai" Then
         CoTheSua = True
-    ElseIf l.Ma = "ke" Or l.Ma = "so_trang" Then
+    ElseIf l.Ma = "ke" Or l.Ma = "so_trang" Or l.Ma = "bang" Or l.Ma = "phong_cu" Or l.Ma = "tu_dong" Then
         CoTheSua = (l.GiaTri > 0)
     Else
         CoTheSua = (ChuDung(he, l.Ma, Loi1(l.Vung(1))) <> "")
@@ -89,14 +89,17 @@ End Function
 
 ' Sửa mọi mục trong ds, gộp thành một bước Ctrl+Z. Trả về "" nếu xong.
 Public Function SuaViec(doc As Document, ByVal he As String, ds As Collection) As String
-    Dim l As clsLoi, i As Long, dai As Long, moi As String, cu As String, ke As Boolean, loi As String, ma As Double
+    Dim l As clsLoi, i As Long, dai As Long, moi As String, cu As String, ke As Boolean, loi As String, ma As Double, boQua As Long
     cu = TatCaChu(doc)
     dai = Len(cu)
     ma = TongMa(cu)
     MoDau doc, "Sửa mục cần xem"
     On Error GoTo Hong
     For Each l In ds
-        If l.Loai = "xem" And l.Ma <> "ke" Then
+        If l.Loai = "xem" And l.Ma <> "ke" And doc.TrackRevisions Then
+            ' đang theo dõi thì chữ cũ vẫn nằm lại nên không so được số chữ
+            If ChuDung(he, l.Ma, Loi1(l.Vung(1))) <> "" Then boQua = boQua + 1
+        ElseIf l.Loai = "xem" And l.Ma <> "ke" Then
             For i = l.Vung.Count To 1 Step -1
                 cu = Loi1(l.Vung(i))
                 moi = ChuDung(he, l.Ma, cu)
@@ -125,6 +128,12 @@ Public Function SuaViec(doc As Document, ByVal he As String, ds As Collection) A
         End If
     Next
     For Each l In ds
+        If l.Ma = "bang" And l.GiaTri > 0 Then
+            For i = 1 To l.Vung.Count
+                LapTieuDe l.Vung(i).Tables(1)
+                daDoi = True
+            Next
+        End If
         If l.Ma = "so_trang" And l.GiaTri > 0 Then
             cu = TatCaChu(doc)
             moi = doc.Content.Text
@@ -137,6 +146,7 @@ Public Function SuaViec(doc As Document, ByVal he As String, ds As Collection) A
     Next
     If ke Then DuyetKe doc, he, Nothing, ds.Count > 1      ' vẽ thêm đường kẻ đẩy dòng dưới xuống, phải căn lại hai cột
     SuaViec = KetThucThay(doc, "", dai, ma)
+    If SuaViec = "" And boQua > 0 Then SuaViec = "Văn bản đang theo dõi thay đổi nên còn " & boQua & " mục phải đổi chữ chưa sửa. Vào tab Xem lại, tắt theo dõi rồi bấm lại."
     Exit Function
 Hong:
     loi = Err.Description

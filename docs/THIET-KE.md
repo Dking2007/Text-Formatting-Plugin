@@ -71,11 +71,11 @@ thu-nghiem/             công văn giả theo 24 ca
 
 ## 5. Phải thử trên Word trước khi tin
 
-- [ ] Word mở được `.dotm` đóng gói ngoài Word và chữ tiếng Việt hiện đúng dấu trong hộp thoại
+- [x] Word mở được `.dotm` đóng gói ngoài Word và chữ tiếng Việt hiện đúng dấu trong hộp thoại
 - [x] Đo độ rộng tên cơ quan để đặt đường kẻ, kể cả khi tên dài hai dòng
-- [ ] Hoàn tác tự động khi chữ bị lệch
-- [ ] Khối chữ ký không bị tách trang
-- [ ] Tốc độ trên văn bản khoảng 50 trang
+- [x] Hoàn tác tự động khi chữ bị lệch
+- [x] Khối chữ ký không bị tách trang
+- [x] Tốc độ trên văn bản dài: 454 đoạn, mỗi lần Kiểm tra khoảng 1,4 giây
 
 ## 6. Chưa làm
 

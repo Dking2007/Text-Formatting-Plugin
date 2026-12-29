@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/github/license/Dking2007/Text-Formatting-Plugin?label=gi%E1%BA%A5y%20ph%C3%A9p"></a>
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Phiên bản 0.6.4 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.6.4%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
+  <a href="CHANGELOG.md"><img alt="Phiên bản 0.6.5 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.6.5%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
   <img alt="Word trên Windows" src="https://img.shields.io/badge/Word-Windows-1D4B8F">
 </p>
 
@@ -80,7 +80,7 @@ Hình động dưới đây mô phỏng cách duyệt từng chữ, giao diện 
 | Nhóm trên tab | Nút | Làm gì |
 |---|---|---|
 | **1. Tạo mới** | Tạo văn bản | 31 khung hành chính và 33 khung của Đảng. Gõ "to trinh" vẫn ra "Tờ trình". Có 6 nút tắt |
-| **1. File cũ** | Nhận diện | Tìm Quốc hiệu, số ký hiệu, Điều, khối ký, nơi nhận. Khối đầu gõ bằng tab, dấu cách được đưa vào bảng. Chỗ không chắc thì báo, không đoán |
+| **1. File cũ** | Nhận diện | Tìm Quốc hiệu, số ký hiệu, Điều, khối ký, nơi nhận. Khối đầu, khối ký gõ bằng tab, dấu cách được đưa vào bảng. Chỗ không chắc thì báo, không đoán |
 | | Chuyển phông cũ | Đổi chữ TCVN3 (`.VnTime`) và VNI sang Unicode, Times New Roman |
 | | Đổi số tự động | Biến số thứ tự do Word tự đánh thành số gõ tay để nhận diện được |
 | | Gắn loại | Tự chọn loại cho đoạn mà tool không chắc |
@@ -190,17 +190,16 @@ python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 | Bộ cài: 5 tình huống trong môi trường giả | Đạt |
 | Tab hiện trong Word thật | Đạt, bản 0.5.1 |
 | Hộp thoại trong Word thật | Đạt, bản 0.5.4 |
-| Tạo, sửa văn bản và Ctrl+Z trong Word thật | Đạt. Bản 0.6.4: chín kiểu trình bày của file cũ, có văn bản dài 454 đoạn. Bản 0.6.3: 13 nhóm chức năng, 64 khung, sửa lỗi trên 7 file mẫu, so ảnh với mẫu của Nghị định 30. Bản 0.6.1: 24 công cụ trên hai file mẫu của Hộp công cụ. Bản 0.5.8: sửa chính tả trên file mẫu. Bản 0.5.7: chuẩn hóa các file mẫu |
+| Tạo, sửa văn bản và Ctrl+Z trong Word thật | Đạt. Bản 0.6.5: 15 kiểu trình bày của file cũ, tự kiểm 13 nhóm và 64 khung. Bản 0.6.4: chín kiểu trình bày của file cũ, có văn bản dài 454 đoạn. Bản 0.6.3: 13 nhóm chức năng, 64 khung, sửa lỗi trên 7 file mẫu, so ảnh với mẫu của Nghị định 30. Bản 0.6.1: 24 công cụ trên hai file mẫu của Hộp công cụ. Bản 0.5.8: sửa chính tả trên file mẫu. Bản 0.5.7: chuẩn hóa các file mẫu |
 
 ## Giới hạn
 
 - Mới thử trên một máy, Word 16.0 và Windows 11. Add-in không chạy trong WPS, chưa hỗ trợ Word trên Mac và Word trên web.
 - Không kiểm được thẩm quyền ký, căn cứ pháp lý và nội dung. Người soạn tự chịu trách nhiệm.
-- Đoạn đánh số tự động phải bấm Đổi số tự động trước khi nhận diện. Mục lục và tham chiếu chéo trỏ tới số đó cần cập nhật lại.
+- Đoạn đánh số tự động phải đổi thành số gõ tay thì mới kiểm được, bấm sửa trong hộp Kiểm tra. Mục lục và tham chiếu chéo trỏ tới số đó cần cập nhật lại.
 - Chuyển phông cũ chỉ hỗ trợ TCVN3 (`.Vn...`) và VNI (`VNI-...`), chưa hỗ trợ VPS, VISCII và các mã khác.
 - Soát chính tả chỉ thấy chữ viết sai luật và các cụm có trong danh sách. Chữ đúng luật nhưng dùng sai nghĩa ("bàn bạc" thành "bàn bạt") thì không thấy. Chữ không dấu và phần lớn tên riêng được bỏ qua.
-- Văn bản 454 đoạn: mỗi lần Kiểm tra khoảng 6 giây trên máy thử.
-- Khối ký gõ bằng tab hoặc dấu cách, không có bảng, thì phải tự đưa vào bảng.
+- Khối đầu, khối ký xếp khác các kiểu đã thử thì tool để nguyên và báo, không đoán.
 
 ## Tài liệu
 
