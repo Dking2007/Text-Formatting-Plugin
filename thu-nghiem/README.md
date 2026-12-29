@@ -4,12 +4,12 @@ Tên cơ quan, người và số liệu đều bịa. Tạo lại bằng `python
 
 | File | Có sẵn | Kết quả mong đợi sau Nhận diện |
 |---|---|---|
-| [cong-van-loi.docx](cong-van-loi.docx) | L01, L02, L03, L05, L09, L10, L12 đến L16, L18 đến L21 | 21 lỗi định dạng, sửa được hết, gồm cả Quốc hiệu bị rớt dòng. Các lỗi trong lời văn được liệt kê để tự sửa |
+| [cong-van-loi.docx](cong-van-loi.docx) | L01, L02, L03, L05, L09, L10, L12 đến L16, L18 đến L21 | 31 lỗi định dạng, sửa được hết, gồm cả Quốc hiệu bị rớt dòng và vị trí các khối. Các lỗi trong lời văn được liệt kê để tự sửa |
 | [quyet-dinh-loi.docx](quyet-dinh-loi.docx) | L08, L11, L17, L22 | "UBND TỈNH MẪU" báo chưa rõ loại, vì hai dòng cùng đậm. Báo Điều 4 đứng sau Điều 2 |
 | [cong-van-dung-L24.docx](cong-van-dung-L24.docx) | Đúng nhưng khác giá trị mặc định | Không có lỗi định dạng, Chuẩn hóa không đổi gì |
-| [bao-cao-dang-loi.docx](bao-cao-dang-loi.docx) | Lề phải, giãn dòng, kết thúc `./.` | 2 lỗi định dạng, 2 việc cần xem |
-| [duong-ke-loi.docx](duong-ke-loi.docx) | L07: nét vẽ quá dài, viền quá ngắn, gạch chân cả dòng | 2 lỗi sửa được (tên cơ quan 212%, tiêu ngữ 35%), 1 việc cần xem ở trích yếu |
-| [ke-go-tay.docx](ke-go-tay.docx) | L04, L06: tiêu ngữ viết hoa hết, đường kẻ gõ bằng `----`, `____`, gạch chân | 0 lỗi định dạng, 4 việc cần xem: tiêu ngữ viết sai và 3 đường kẻ sai kiểu |
+| [bao-cao-dang-loi.docx](bao-cao-dang-loi.docx) | Lề phải, giãn dòng, kết thúc `./.` | 7 lỗi định dạng, 2 việc cần xem |
+| [duong-ke-loi.docx](duong-ke-loi.docx) | L07: nét vẽ quá dài, viền quá ngắn, gạch chân cả dòng | 9 lỗi sửa được, trong đó có đường kẻ tên cơ quan 212%, tiêu ngữ 35%; 1 việc cần xem ở trích yếu |
+| [ke-go-tay.docx](ke-go-tay.docx) | L04, L06: tiêu ngữ viết hoa hết, đường kẻ gõ bằng `----`, `____`, gạch chân | 5 lỗi định dạng về bố cục, 4 việc cần xem: tiêu ngữ viết sai và 3 đường kẻ sai kiểu |
 | [dau-cach-L23.docx](dau-cach-L23.docx) | L23, hai cột căn bằng dấu cách | 5 đoạn báo chưa rõ loại, không đoán bừa |
 | [chinh-ta-loi.docx](chinh-ta-loi.docx) | Lỗi chính tả, và một câu đúng dễ bị báo oan | Bấm Soát chính tả: 10 chữ nghi sai, 11 chỗ ("xử dụng" 2 chỗ). Câu cuối không bị báo |
 | [phong-cu.docx](phong-cu.docx) | Phông TCVN3, một đoạn VNI, hai đoạn đánh số tự động | Chuyển phông cũ: đọc được hết, đậm giữ nguyên. Đổi số tự động: 2 số thành chữ |

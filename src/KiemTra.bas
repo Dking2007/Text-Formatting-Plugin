@@ -127,7 +127,7 @@ Private Sub KiemDoan(doc As Document, ByVal he As String, kq As Collection)
             If Val(m(4)) >= 0 And p.Alignment <> Val(m(4)) Then
                 ThemLoi kq, "sai", "can", m(6) & ": căn lề", TenCan(p.Alignment), TenCan(Val(m(4))), Val(m(4)), m(7), r
             End If
-            If Right$(tenStyle, 8) = " NoiDung" Then KiemDangDoan kq, he, m, p, r
+            If InStr(1, ",NoiDung,CanCu,Dieu,KhoanTieuDe,MucLaMa,", "," & Mid$(tenStyle, 6) & ",", vbBinaryCompare) > 0 Then KiemDangDoan kq, he, m, p, r
         End If
     Next
 End Sub

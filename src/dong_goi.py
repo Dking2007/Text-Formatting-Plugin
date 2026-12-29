@@ -20,7 +20,7 @@ import tao_khung as tk  # noqa: E402
 import vba_bin  # noqa: E402
 
 MODULES = [("ThisDocument", "doc"), ("Chung", "bas"), ("DuLieu", "bas"), ("clsLoi", "cls"), ("clsNut", "cls"),
-           ("frmHop", "frm"), ("KiemTra", "bas"), ("DuongKe", "bas"), ("SuaChu", "bas"), ("ChuanHoa", "bas"), ("NhanDien", "bas"), ("DonDep", "bas"),
+           ("frmHop", "frm"), ("KiemTra", "bas"), ("DuongKe", "bas"), ("BoCuc", "bas"), ("SuaChu", "bas"), ("ChuanHoa", "bas"), ("NhanDien", "bas"), ("DonDep", "bas"),
            ("CongCu", "bas"),
            ("PhongCu", "bas"), ("ChinhTa", "bas"), ("TaoMoi", "bas"), ("GiaoDien", "bas"), ("TuKiem", "bas"), ("Ribbon", "bas")]
 HAY_DUNG = {"18-cong-van", "02a-quyet-dinh-truc-tiep", "16-to-trinh", "14-bao-cao", "10-ke-hoach", "07-thong-bao", "15-bien-ban"}

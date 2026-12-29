@@ -7,7 +7,7 @@ Private xNet As Double                                      ' điểm giữa c�
 Private soNet As Long                                       ' số nét vẽ đã biết là của thành phần nào
 
 ' Có kq thì ghi lỗi vào kq. kq là Nothing thì sửa các đường kẻ sai độ dài.
-Public Sub DuyetKe(doc As Document, ByVal he As String, kq As Collection)
+Public Sub DuyetKe(doc As Document, ByVal he As String, kq As Collection, Optional ByVal boCuc As Boolean)
     Dim cu As Range, ve As Boolean, so As Long, loi As String, l As clsLoi
     soNet = 0
     Set cu = doc.ActiveWindow.Selection.Range
@@ -17,6 +17,7 @@ Public Sub DuyetKe(doc As Document, ByVal he As String, kq As Collection)
     doc.Repaginate               ' vừa đổi chữ mà không dàn trang lại thì Word trả vị trí cũ
     If he = "ND30" Then QuocHieuMotDong doc, kq     ' nới cột trước, vì bề rộng cột quyết định chỗ đặt đường kẻ
     If Err.Number = 0 Then DuyetDoan doc, he, kq
+    If Err.Number = 0 And (boCuc Or Not kq Is Nothing) Then DuyetBoCuc doc, he, kq
     so = Err.Number
     loi = Err.Description
     cu.Select                    ' trả con trỏ về chỗ cũ dù đo có hỏng
@@ -33,9 +34,9 @@ Public Sub DuyetKe(doc As Document, ByVal he As String, kq As Collection)
 End Sub
 
 ' Phải hỏi qua vùng chọn: hỏi qua Range thì Word trả lẫn lộn, có chữ tính như đoạn căn trái
-Private Function ViTri(doc As Document, ByVal cho As Long, ByVal gi As Long) As Double
+Public Function ViTriChu(doc As Document, ByVal cho As Long, ByVal gi As Long) As Double
     doc.ActiveWindow.Selection.SetRange cho, cho
-    ViTri = doc.ActiveWindow.Selection.Information(gi)
+    ViTriChu = doc.ActiveWindow.Selection.Information(gi)
 End Function
 
 ' Quốc hiệu bị rớt xuống hai dòng vì ô bên phải hẹp. Có kq thì ghi lỗi, không thì chia lại hai cột.
@@ -48,7 +49,7 @@ Private Sub QuocHieuMotDong(doc As Document, kq As Collection)
         End If
     Next
     If p Is Nothing Then Exit Sub
-    If Abs(ViTri(doc, p.Range.End - 1, wdVerticalPositionRelativeToPage) - ViTri(doc, p.Range.Start, wdVerticalPositionRelativeToPage)) < 4 Then Exit Sub
+    If Abs(ViTriChu(doc, p.Range.End - 1, wdVerticalPositionRelativeToPage) - ViTriChu(doc, p.Range.Start, wdVerticalPositionRelativeToPage)) < 4 Then Exit Sub
     If p.Range.Information(wdWithInTable) And InStr(1, p.Range.Text, Chr$(11), vbBinaryCompare) = 0 Then
         Set c = p.Range.Cells(1)
         Set t = p.Range.Tables(1)
@@ -116,9 +117,9 @@ Private Function RongChu(doc As Document, r As Range) As Double
         Set t = w.Duplicate
         t.MoveEndWhile " " & ChrW(160) & vbCr & Chr$(7) & Chr$(11), wdBackward
         If t.End > t.Start Then
-            y = ViTri(doc, t.Start, wdVerticalPositionRelativeToPage)
-            a = ViTri(doc, t.Start, wdHorizontalPositionRelativeToPage)
-            b = ViTri(doc, t.End, wdHorizontalPositionRelativeToPage)
+            y = ViTriChu(doc, t.Start, wdVerticalPositionRelativeToPage)
+            a = ViTriChu(doc, t.Start, wdHorizontalPositionRelativeToPage)
+            b = ViTriChu(doc, t.End, wdHorizontalPositionRelativeToPage)
             If Abs(y - yTruoc) > 4 Then
                 dau = a
                 yTruoc = y
@@ -334,12 +335,12 @@ Private Function DungCho(doc As Document, sh As Shape, ByVal co As Double) As Bo
             If d.RowIndex = c.RowIndex And d.ColumnIndex < c.ColumnIndex Then xO = xO + d.Width
         Next
         rongO = c.Width
-        yO = ViTri(doc, c.Range.Start, wdVerticalPositionRelativeToPage)
+        yO = ViTriChu(doc, c.Range.Start, wdVerticalPositionRelativeToPage)
     End If
     Select Case sh.RelativeVerticalPosition
         Case 0: y = ps.TopMargin
         Case 1: y = 0
-        Case Else: y = ViTri(doc, r.Start, wdVerticalPositionRelativeToPage)
+        Case Else: y = ViTriChu(doc, r.Start, wdVerticalPositionRelativeToPage)
     End Select
     y = y + sh.Top
     yNet = y
@@ -354,7 +355,7 @@ Private Function DungCho(doc As Document, sh As Shape, ByVal co As Double) As Bo
         Select Case sh.RelativeHorizontalPosition
             Case 0: x = ps.LeftMargin
             Case 1: x = 0
-            Case 3: x = ViTri(doc, r.Start, wdHorizontalPositionRelativeToPage)
+            Case 3: x = ViTriChu(doc, r.Start, wdHorizontalPositionRelativeToPage)
             Case Else: x = xO
         End Select
         x = x + sh.Left + sh.Width / 2

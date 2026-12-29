@@ -124,7 +124,7 @@ Public Function SuaViec(doc As Document, ByVal he As String, ds As Collection) A
             Next
         End If
     Next
-    If ke Then DuyetKe doc, he, Nothing
+    If ke Then DuyetKe doc, he, Nothing, ds.Count > 1      ' vẽ thêm đường kẻ đẩy dòng dưới xuống, phải căn lại hai cột
     SuaViec = KetThucThay(doc, "", dai, ma)
     Exit Function
 Hong:

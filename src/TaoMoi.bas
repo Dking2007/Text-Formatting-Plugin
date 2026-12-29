@@ -115,6 +115,7 @@ Private Sub DienKinhGui(doc As Document, ByVal gui As String)
         Set r = dau.Duplicate
         r.MoveEnd wdCharacter, -1
         r.InsertAfter " " & noi(1)
+        dau.Paragraphs(1).SpaceAfter = 12
     Else
         s = ""
         For i = 1 To noi.Count
@@ -124,6 +125,9 @@ Private Sub DienKinhGui(doc As Document, ByVal gui As String)
         r.MoveEnd wdCharacter, -1
         r.Text = s
         r.Style = doc.Styles(wdStyleDefaultParagraphFont)
+        For i = 1 To r.Paragraphs.Count
+            r.Paragraphs(i).SpaceAfter = IIf(i < r.Paragraphs.Count, 6, 12)
+        Next
     End If
 End Sub
 

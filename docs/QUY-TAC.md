@@ -67,6 +67,28 @@ Cả ba hệ đều dùng khổ A4, Times New Roman, Unicode TCVN 6909:2001, mà
 | "Nơi nhận:" | In thường | 12 | Nghiêng, đậm | Sát lề trái, ngang hàng chức vụ người ký | 12 |
 | Danh sách nơi nhận | In thường | 11 | Đứng | Có `-`, cuối dòng `;`, dòng cuối `Lưu: VT, ...` và dấu `.` | 11 |
 
+### Vị trí và khoảng cách giữa các khối
+
+Đối chiếu ngày 29/12/2026 với [bản ký số của Chính phủ](https://datafiles.chinhphu.vn/cpp/files/vbpq/2020/03/30.signed.pdf), mẫu 1.2, 1.4, 1.5 Phụ lục III đo trên bản chữ [của VCCI](https://vanban.vcci.com.vn/hm_content/uploads/van-ban/ND_30-2020-ND-CP_Phu_luc.pdf).
+
+| Chỗ | Tool báo sai khi | Tool đặt | Căn cứ |
+|---|---|---|---|
+| Địa danh, ngày tháng | Lệch dòng với số, ký hiệu | Cùng dòng | **Quy định**, Phụ lục I |
+| Trích yếu công văn | Cách số dưới 4,5pt | 6pt | **Quy định**, Phụ lục I (6pt) |
+| "Nơi nhận:" | Lệch dòng với quyền hạn, chức vụ | Ngang hàng | **Quy định**, Phụ lục I |
+| Gạch đầu dòng dưới Kính gửi | Không thẳng nhau, hoặc xa dấu `:` quá 10 mm | Thẳng dưới dấu `:` | **Quy định**, Phụ lục I |
+| Thụt dòng, cách đoạn của điều, khoản, mục, căn cứ | Ngoài 1 đến 1,27 cm, dưới 6pt | 1,27 cm, 6pt | **Quy định**, Phụ lục I, mục nội dung |
+| Trên Kính gửi, trên tên loại | Dưới 10pt | 24pt | Tự chọn, gần với mẫu |
+| Dưới phần Kính gửi, dưới trích yếu | Dưới 5pt | 12pt | Tự chọn, mẫu rộng hơn |
+| Dưới thẩm quyền ban hành, dưới "QUYẾT ĐỊNH:" | Dưới 5pt | 6pt | Tự chọn, gần với mẫu |
+| Trên thẩm quyền ban hành | Dưới 5pt | 18pt | Tự chọn, gần với mẫu |
+| Trên "QUYẾT ĐỊNH:" | Dưới 8pt | 12pt | Tự chọn, gần với mẫu |
+| Trên khối ký | Dưới 8pt | 12pt | Tự chọn, gần với mẫu |
+| Chỗ ký, từ chức vụ đến họ tên | Dưới 40pt | 60pt | Tự chọn, gần với mẫu |
+| Bề rộng hai cột khối đầu | Quốc hiệu rớt dòng | 62 và 98 mm | Tự chọn, đủ cho Quốc hiệu một dòng |
+
+Nghị định không cho con số ở các dòng "Tự chọn", nên tool chỉ báo khi sát quá.
+
 **Cỡ chữ phải đi theo bộ.** Phụ lục I yêu cầu tăng giảm thống nhất, ví dụ:
 
 - Bộ lớn: Quốc hiệu 13, Tiêu ngữ 14, địa danh 14 (tool dùng bộ này)

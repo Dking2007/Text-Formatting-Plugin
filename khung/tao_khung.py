@@ -32,10 +32,10 @@ HANH_CHINH = dict(
         QuocHieu=st(G, 13, "b"), TieuNgu=st(G, 14, "b"),
         CoQuanChuQuan=st(G, 13, "c"), CoQuanBanHanh=st(G, 13, "bc"),
         SoKyHieu=st(G, 13, truoc=6), TrichYeuCongVan=st(G, 13, truoc=6), DiaDanh=st(G, 14, "i", truoc=6),
-        TenLoai=st(G, 14, "bc", truoc=18), TrichYeu=st(G, 14, "b"), KemTheo=st(G, 14, "i"),
-        ThamQuyen=st(G, 14, "bc", truoc=12, sau=6), LenhBanHanh=st(G, 14, "b", truoc=6, sau=6),
+        TenLoai=st(G, 14, "bc", truoc=24), TrichYeu=st(G, 14, "b"), KemTheo=st(G, 14, "i"),
+        ThamQuyen=st(G, 14, "bc", truoc=18, sau=6), LenhBanHanh=st(G, 14, "b", truoc=12, sau=6),
         CanCu=st(D, 14, "i", dau=12.7, sau=6),
-        KinhGui=st(T, 14, trai=40, truoc=18, sau=6), KinhGuiMuc=st(T, 14, trai=60.6, dau=-3, sau=6),
+        KinhGui=st(T, 14, trai=40, truoc=24, sau=6), KinhGuiMuc=st(T, 14, trai=60.6, dau=-3, sau=6),
         Chuong=st(G, 14, "b", truoc=6), TenChuong=st(G, 14, "bc", sau=6),
         MucLaMa=st(D, 14, "bc", dau=12.7, sau=6), Dieu=st(D, 14, "b", dau=12.7, sau=6),
         KhoanTieuDe=st(D, 14, "b", dau=12.7, sau=6),
@@ -52,8 +52,8 @@ DANG = dict(
         CoQuanChuQuan=st(G, 14, "c"), CoQuanBanHanh=st(G, 14, "bc"), DauSao=st(G, 14),
         SoKyHieu=st(G, 14), TrichYeuCongVan=st(G, 12, "i"), DiaDanh=st(G, 14, "i"),
         TenLoai=st(G, 16, "bc", truoc=18), TrichYeu=st(G, 14, "b"), NamGach=st(G, 14, sau=12),
-        CanCu=st(D, 14, dau=10, sau=6), LenhBanHanh=st(G, 14, "b", truoc=6, sau=6),
-        KinhGui=st(T, 14, "i", trai=40, truoc=12, sau=6), KinhTrinh=st(T, 14, "i", trai=37, truoc=12, sau=6), KinhGuiMuc=st(T, 14, trai=60.4, dau=-3, sau=6),
+        CanCu=st(D, 14, dau=10, sau=6), LenhBanHanh=st(G, 14, "b", truoc=12, sau=6),
+        KinhGui=st(T, 14, "i", trai=40, truoc=18, sau=6), KinhTrinh=st(T, 14, "i", trai=37, truoc=18, sau=6), KinhGuiMuc=st(T, 14, trai=60.4, dau=-3, sau=6),
         Chuong=st(G, 14, "b", truoc=6), TenChuong=st(G, 14, "bc", sau=6),
         MucLaMa=st(D, 14, "bc", dau=10, sau=6), Dieu=st(D, 14, "b", dau=10, sau=6),
         KhoanTieuDe=st(D, 14, "b", dau=10, sau=6),
@@ -109,9 +109,9 @@ QD_GIAN_TIEP = THAM_QUYEN + CAN_CU + DE_NGHI + [("LenhBanHanh", "QUYẾT ĐỊNH
 NGHI_QUYET = THAM_QUYEN + [
     CAN_CU[0], ("CanCu", "Căn cứ {can_cu_2|[Văn bản tiếp theo]}."),
     ("LenhBanHanh", "QUYẾT NGHỊ:")] + DOAN
-CONG_DIEN = [("NoiDung", "{co_quan_dien|[Cơ quan hoặc chức danh người đứng đầu]} điện:"),
-             ("NoiDung", "- {noi_nhan_dien_1|[Nơi nhận điện 1]};"),
-             ("NoiDung", "- {noi_nhan_dien_2|[Nơi nhận điện 2]}.")] + DOAN
+CONG_DIEN = [("KinhGui", "{co_quan_dien|[Cơ quan hoặc chức danh người đứng đầu]} điện:"),
+             ("KinhGuiMuc", "- {noi_nhan_dien_1|[Nơi nhận điện 1]};"),
+             ("KinhGuiMuc", "- {noi_nhan_dien_2|[Nơi nhận điện 2]}.")] + DOAN
 GIAY_MOI = [
     ("NoiDung", "{co_quan_moi|[Cơ quan, tổ chức]} trân trọng kính mời: {nguoi_duoc_moi|[Tên cơ quan hoặc họ tên, chức vụ, đơn vị]}"),
     ("NoiDung", "Tới dự {ten_cuoc_hop|[tên cuộc họp, hội nghị, hội thảo]}"),
@@ -183,7 +183,7 @@ LOAI_HC = [
     ("21-ban-thoa-thuan", "Bản thỏa thuận", "BTT", hai_ben("thỏa thuận"), None, "hai_ben tu_chon"),
     ("22-giay-uy-quyen", "Giấy ủy quyền", "GUQ", DOAN, None, ""),
     ("23-giay-moi", "Giấy mời", "GM", GIAY_MOI, None, ""),
-    ("24-giay-gioi-thieu", "Giấy giới thiệu", "GGT", GIAY_GIOI_THIEU, "Như trên", "khong_trich_yeu luu_vt"),
+    ("24-giay-gioi-thieu", "Giấy giới thiệu", "GGT", [("KinhGui", GIAY_GIOI_THIEU[0][1])] + GIAY_GIOI_THIEU[1:], "Như trên", "khong_trich_yeu luu_vt"),
     ("25-giay-nghi-phep", "Giấy nghỉ phép", "GNP", GIAY_NGHI_PHEP, "{nguoi_duoc_cap|[Người được cấp giấy]}", "khong_trich_yeu nghi_phep"),
     ("26-phieu-gui", "Phiếu gửi", "PG", DOAN, None, ""),
     ("27-phieu-chuyen", "Phiếu chuyển", "PC", DOAN, None, ""),
@@ -406,7 +406,9 @@ class Khung:
 
     def noi_nhan(self, o, dau, opt, moi=True):
         dang = self.he is DANG
-        self.doan(o, "NoiNhan", "Nơi nhận:", moi)
+        p = self.doan(o, "NoiNhan", "Nơi nhận:", moi)
+        if moi:
+            p.paragraph_format.space_before = Pt(12)  # nằm dưới khối ký hai bên
         if dau:
             self.doan(o, "NoiNhanMuc", f"- {dau};")
         if "luu_vt" not in opt:
@@ -483,8 +485,10 @@ def dung(he, file, ten, tat, than, dau, opt):
     k.dau_trang(tat, opt)
     if ten:
         k.ten_loai(ten, opt)
-    for kieu, chu in than:
-        k.doan(k.doc, kieu, chu)
+    for i, (kieu, chu) in enumerate(than):
+        p = k.doan(k.doc, kieu, chu)
+        if kieu == "KinhGuiMuc" and than[i + 1][0] != kieu:
+            p.paragraph_format.space_after = Pt(12)  # tách phần nơi gửi với nội dung, như Mẫu 1.5
     if "khong_ky" not in opt:
         k.cuoi_trang(dau, opt)
     k.so_trang()

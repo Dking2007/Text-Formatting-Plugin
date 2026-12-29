@@ -72,7 +72,8 @@ End Function
 
 ' Sửa các lỗi "sai" trong ds. Trả về "" nếu tốt, nếu không trả về lý do.
 Public Function SuaLoi(doc As Document, ds As Collection) As String
-    Dim l As clsLoi, loi As String, ke As Boolean, he As String
+    Dim l As clsLoi, loi As String, ke As Boolean, bo As Boolean, he As String
+    bo = ds.Count > 1
     ke = ds.Count > 1            ' đổi cỡ chữ làm dòng chữ dài ngắn khác đi, nên đường kẻ phải đo lại sau cùng
     MoDau doc, "Chuẩn hóa thể thức"
     On Error GoTo Hong
@@ -81,10 +82,11 @@ Public Function SuaLoi(doc As Document, ds As Collection) As String
             SuaMot l
             daDoi = True
             If l.Ma = "ke" Or l.Ma = "mot_dong" Then ke = True
+            If l.Ma = "bo_cuc" Then bo = True
         End If
     Next
     he = HeCua(doc)
-    If ke And he <> "" Then DuyetKe doc, he, Nothing
+    If (ke Or bo) And he <> "" Then DuyetKe doc, he, Nothing, bo
     SuaLoi = KetThuc(doc, "", False)
     Exit Function
 Hong:
@@ -105,7 +107,7 @@ Private Sub SuaMot(l As clsLoi)
             Case "cach"
                 r.ParagraphFormat.SpaceAfterAuto = False
                 r.ParagraphFormat.SpaceAfter = l.GiaTri
-            Case "ke", "mot_dong"    ' SuaLoi gọi DuyetKe sau cùng
+            Case "ke", "mot_dong", "bo_cuc"    ' SuaLoi gọi DuyetKe sau cùng
             Case "dong": r.ParagraphFormat.LineSpacingRule = wdLineSpaceSingle
             Case "dong_dang"
                 r.ParagraphFormat.LineSpacingRule = wdLineSpaceExactly

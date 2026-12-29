@@ -1,5 +1,15 @@
 # Lịch sử thay đổi
 
+## 0.6.3, thử nghiệm, 29/12/2026
+
+Đối chiếu lại bố cục với mẫu trình bày trong bản ký số của Nghị định 30/2020/NĐ-CP.
+
+- **Kiểm tra báo và Chuẩn hóa sửa vị trí các khối:** địa danh phải cùng dòng với số, "Nơi nhận" ngang hàng chức vụ, trích yếu công văn cách số 6pt, các gạch đầu dòng dưới Kính gửi thẳng nhau dưới dấu hai chấm.
+- **Điều, khoản có tiêu đề, mục La Mã, căn cứ** cũng được xét thụt đầu dòng, cách đoạn và giãn dòng như lời văn.
+- Báo khi Kính gửi, tên loại, khối ký sát dòng trên, hoặc chỗ ký quá hẹp. Nghị định không cho con số ở các chỗ này, tool lấy gần theo mẫu.
+- Khung hành chính nới khoảng cách trên tên loại, Kính gửi, thẩm quyền và "QUYẾT ĐỊNH:" cho gần với mẫu.
+- [Bộ quy tắc](docs/QUY-TAC.md) ghi rõ chỗ nào là quy định, chỗ nào là tool tự chọn.
+
 ## 0.6.2, thử nghiệm, 29/12/2026
 
 - **Kiểm tra báo Quốc hiệu bị rớt xuống hai dòng.** Chuẩn hóa tự nới ô bên phải để câu nằm trọn một dòng, rồi chỉnh lại đường kẻ. Cột trái không đủ chỗ thì chỉ nhắc.

@@ -7,6 +7,8 @@ Tra cứu ngày 28/12/2026. Trước khi phát hành mỗi phiên bản cần ki
 | Văn bản | Dùng cho | Mức kiểm tra | Hiệu lực |
 |---|---|---|---|
 | [Nghị định 30/2020/NĐ-CP](https://m.ctu.edu.vn/images/upload/vbdh/vbctu/Nghi_dinh_30_cua_Thu_tuong_Chinh_phu.pdf) | Hệ hành chính | Đọc Điều 7-9, 37 và Phụ lục I, II, III | Từ 05/3/2020, chưa thấy văn bản thay thế |
+| [Nghị định 30/2020/NĐ-CP, bản ký số của Chính phủ](https://datafiles.chinhphu.vn/cpp/files/vbpq/2020/03/30.signed.pdf) | Mẫu trình bày, sơ đồ vị trí | So mẫu 1.2, 1.4, 1.5 và bảng mẫu chữ bằng ảnh, ngày 29/12/2026 | Như trên |
+| [Phụ lục Nghị định 30, bản chữ của VCCI](https://vanban.vcci.com.vn/hm_content/uploads/van-ban/ND_30-2020-ND-CP_Phu_luc.pdf) | Đo khoảng cách trên mẫu | Đo mẫu 1.2, 1.4, 1.5 | Như trên |
 | [Phụ lục I Nghị định 30](https://hcmyu.hpu2.edu.vn/public/fileupload/source/TAI%20LIEU/Phuluc1.pdf) | Cỡ chữ, lề, vị trí | Đọc toàn bộ | Như trên |
 | [Các phụ lục Nghị định 30, bản Word](https://cdn.thuvienphapluat.vn/phap-luat/2022-2/THN/pl-nghi-dinh-30.doc) | Viết hoa, viết tắt, các mẫu | Đọc Phụ lục II, III | Như trên |
 | [Hướng dẫn 05-HD/VPTW](https://xdcs.cdnchinhphu.vn/446259493575335936/2026/6/1/hd-05-vptw-e1550-17802833655891406081912.pdf) | Hệ Đảng | Đọc bản có ký số | Từ 27/5/2026 |

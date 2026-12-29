@@ -27,10 +27,10 @@ def van_ban(kho, le):
     return d
 
 
-def doan(noi, chu, can=D, co=14, dam=False, ng=False, phong="Times New Roman", thut=0, sau=0, gian=1.0, moi=True):
+def doan(noi, chu, can=D, co=14, dam=False, ng=False, phong="Times New Roman", thut=0, truoc=0, sau=0, gian=1.0, moi=True):
     p = noi.add_paragraph() if moi else noi.paragraphs[0]
     f = p.paragraph_format
-    f.alignment, f.first_line_indent, f.space_before, f.space_after = can, Mm(thut), Pt(0), Pt(sau)
+    f.alignment, f.first_line_indent, f.space_before, f.space_after = can, Mm(thut), Pt(truoc), Pt(sau)
     if gian > 5:
         f.line_spacing_rule, f.line_spacing = WD_LINE_SPACING.EXACTLY, Pt(gian)
     else:
@@ -203,18 +203,18 @@ def cong_van_dung():
     """L24: đúng quy định nhưng khác giá trị mặc định của khung. Không được báo sai."""
     d = van_ban((210, 297), (25, 25, 35, 15))
     t = bang(d, [("UBND TỈNH MẪU", dict(co=12)), ("SỞ THÍ DỤ", dict(co=12, dam=True)), ("Số: 05/STD-TH", dict(co=13)),
-             ("V/v mời dự buổi giới thiệu phần mềm", dict(co=12))],
+             ("V/v mời dự buổi giới thiệu phần mềm", dict(co=12, truoc=6))],
          [("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", dict(co=12, dam=True)), ("Độc lập - Tự do - Hạnh phúc", dict(co=13, dam=True)),
           ("Hà Nội, ngày 05 tháng 01 năm 2026", dict(co=13, ng=True))])
     ke(t.rows[0].cells[0], 1, 63)
     ke(t.rows[0].cells[1], 1, 57)
-    doan(d, "Kính gửi: Trường Trung học Thí dụ", T, 13)
+    doan(d, "Kính gửi: Trường Trung học Thí dụ", T, 13, truoc=14, sau=8)
     k = dict(co=13, thut=10, sau=6, gian=1.5)
     doan(d, "Sở Thí dụ trân trọng mời Quý trường dự buổi giới thiệu phần mềm.", **k)
-    doan(d, "Thời gian: 08 giờ 00, ngày 20 tháng 01 năm 2026./.", **k)
+    doan(d, "Thời gian: 08 giờ 00, ngày 20 tháng 01 năm 2026./.", **{**k, "sau": 10})
     bang(d, [("Nơi nhận:", dict(can=T, co=12, dam=True, ng=True)), ("- Như trên;", dict(can=T, co=11)),
              ("- Lưu: VT, TH.", dict(can=T, co=11))],
-         [("GIÁM ĐỐC", dict(co=13, dam=True)), ("", {}), ("Nguyễn Văn Mẫu", dict(co=13, dam=True))])
+         [("GIÁM ĐỐC", dict(co=13, dam=True)), ("", {}), ("", {}), ("", {}), ("", {}), ("Nguyễn Văn Mẫu", dict(co=13, dam=True))])
     return d
 
 

@@ -187,6 +187,36 @@ Private Function CoLoi(ByVal ma As String) As Boolean
     Next
 End Function
 
+Private Function DoanCua(ByVal ten As String) As Paragraph
+    Dim p As Paragraph
+    For Each p In tam.Paragraphs
+        If CStr(p.Style) = "ND30 " & ten Then
+            Set DoanCua = p
+            Exit Function
+        End If
+    Next
+End Function
+
+Private Sub ThuBoCuc()
+    Dim p As Paragraph, s As String, i As Long
+    MoCongVan
+    Can Not CoLoi("bo_cuc"), "khung đúng mẫu mà báo sai bố cục"
+    For i = 1 To 5
+        Select Case i
+            Case 1: DoanCua("KinhGui").SpaceBefore = 0
+            Case 2: DoanCua("DiaDanh").SpaceBefore = 30
+            Case 3: DoanCua("TrichYeuCongVan").SpaceBefore = 0
+            Case 4: DoanCua("NoiNhan").SpaceBefore = 30
+            Case 5: DoanCua("KinhGuiMuc").LeftIndent = 0
+        End Select
+        Can CoLoi("bo_cuc"), "không thấy lỗi bố cục số " & i
+        s = SuaLoi(tam, KiemTraVanBan(tam))
+        Can s = "" And Not CoLoi("bo_cuc"), "chưa sửa được bố cục số " & i & ": " & s
+    Next
+    tam.Undo 1
+    Can CoLoi("bo_cuc"), "hoàn tác chưa trả lại bố cục"
+End Sub
+
 Private Sub ThuKe()
     Dim p As Paragraph, ten As Paragraph, sh As Shape, s As String, x As Double
     MoCongVan
@@ -232,6 +262,7 @@ Private Sub ThuKe()
     Can Abs(x) < 6, "đường kẻ lệch khỏi giữa ô " & Round(x, 1) & " pt"
     tam.Undo 1
     Can CoLoi("mot_dong"), "hoàn tác chưa trả lại cột cũ"
+    ThuBoCuc
 End Sub
 
 Private Sub ThuViec()
