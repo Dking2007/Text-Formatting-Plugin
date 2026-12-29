@@ -92,7 +92,7 @@ Dấu [x] là đã viết mã và chạy đúng trên văn bản giả. Từ b�
 - [x] Soát chính tả offline, có từ điển riêng trên máy (v0.4)
 - [x] Đoạn đánh số tự động: đổi thành số gõ tay rồi nhận diện (v0.5)
 - [x] Chuyển phông TCVN3, VNI sang Unicode (v0.5)
-- [ ] Kiểm độ dài đường kẻ ở file cũ (L07)
+- [x] Kiểm độ dài đường kẻ ở file cũ (L07)
 
 **Xong khi:** thử trên bản sao của file cũ, ngoài phần dọn dẹp thì không mất hay đổi chữ nào.
 

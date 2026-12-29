@@ -293,10 +293,10 @@ End Function
 
 Private Sub GanStyle(doc As Document, p As Paragraph, ByVal ten As String)
     Dim f As Font, can As Long, thut As Double, tr As Double, sa As Double, kieu As Long, dong As Double
-    Dim phong As String, co As Double, dam As Long, ng As Long
+    Dim phong As String, co As Double, dam As Long, ng As Long, gach As Long
     TaoStyle doc, ten
     Set f = p.Range.Font
-    phong = f.Name: co = f.Size: dam = f.Bold: ng = f.Italic
+    phong = f.Name: co = f.Size: dam = f.Bold: ng = f.Italic: gach = f.Underline
     can = p.Alignment: thut = p.FirstLineIndent: tr = p.SpaceBefore: sa = p.SpaceAfter
     kieu = p.LineSpacingRule: dong = p.LineSpacing
     p.Style = ten
@@ -310,6 +310,7 @@ Private Sub GanStyle(doc As Document, p As Paragraph, ByVal ten As String)
     If co <> TRON Then f.Size = co
     If dam <> TRON Then f.Bold = dam
     If ng <> TRON Then f.Italic = ng
+    If gach <> TRON Then f.Underline = gach
 End Sub
 
 ' Số liệu style sinh từ khung/tao_khung.py: cỡ|đậm|nghiêng|gạch|hoa|căn|thụt|trái|trước|sau|dòng chính xác|đi liền

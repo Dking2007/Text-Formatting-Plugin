@@ -26,7 +26,7 @@ jobs:
           thu=()
           {
             if [[ "$so" == 0.* ]]; then
-              printf '> **Bản thử nghiệm, chưa được mở bằng Word thật.** Hãy thử trên bản sao của văn bản.\n\n'
+              printf '> **Bản thử nghiệm, mới thử trong Word thật trên một máy.** Hãy thử trên bản sao của văn bản.\n\n'
             fi
             printf '## Có gì mới\n'
             cat muc.md

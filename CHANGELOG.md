@@ -1,5 +1,12 @@
 # Lịch sử thay đổi
 
+## 0.5.5, thử nghiệm, 29/12/2026
+
+- **Kiểm độ dài đường kẻ** dưới tên cơ quan và trích yếu (1/3 đến 1/2 dòng chữ), dưới tiêu ngữ và tiêu đề Đảng (bằng dòng chữ). Nhận ba kiểu: nét vẽ rời, viền của đoạn trống ngay dưới, gạch chân cả dòng. Hai kiểu đầu sửa được, kiểu cuối và trường hợp không thấy đường kẻ thì báo để tự xem.
+- **Sửa lỗi văn bản tạo mới có đường kẻ dưới tên cơ quan quá dài** (bản 0.5.4 kẻ "SỞ THÍ DỤ" dài khoảng 73% dòng chữ). Các bản trước đo sai bề rộng dòng chữ. Đường kẻ dưới trích yếu nay cũng dài theo chữ, không còn cố định 40 mm.
+- Nhận diện không còn làm mất gạch chân có sẵn trong đoạn.
+- Tự kiểm có thêm phần đường kẻ, so với bề rộng chữ tính từ file phông.
+
 ## 0.5.4, thử nghiệm, 29/12/2026
 
 Bản đầu tiên được thử đầy đủ trong Microsoft Word thật (16.0, Windows 11). Tự kiểm: 10 nhóm chức năng và 64 khung đều đạt.

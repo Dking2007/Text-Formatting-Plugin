@@ -7,13 +7,14 @@ from pathlib import Path
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH as CAN, WD_LINE_SPACING
-from docx.oxml import OxmlElement
+from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn
 from docx.shared import Mm, Pt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from phong_cu import ma_cu  # noqa: E402
 
+W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 G, D, T = CAN.CENTER, CAN.JUSTIFY, CAN.LEFT
 
 
@@ -46,6 +47,43 @@ def bang(d, trai, phai):
         for i, (chu, k) in enumerate(ds):
             doan(o, chu, moi=i > 0, **{"can": G, **k})
     return t
+
+
+def ke(o, sau, le):
+    """Đường kẻ là viền của đoạn trống chèn sau đoạn thứ `sau` trong ô, thụt mỗi bên `le` pt."""
+    p = o.add_paragraph()
+    o.paragraphs[sau]._p.addnext(p._p)
+    f = p.paragraph_format
+    f.left_indent = f.right_indent = Pt(le)
+    f.space_before = f.space_after = Pt(0)
+    p._p.get_or_add_pPr().insert_element_before(parse_xml(
+        f'<w:pBdr xmlns:w="{W}"><w:top w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr>'),
+        "w:shd", "w:tabs", "w:spacing", "w:ind", "w:jc", "w:rPr")
+
+
+def net(p, x, y, dai):
+    """Đường kẻ là nét vẽ rời, như người dùng hay vẽ bằng Insert Shapes."""
+    p.add_run()._r.append(parse_xml(
+        f'<w:pict xmlns:w="{W}" xmlns:v="urn:schemas-microsoft-com:vml"><v:line style="position:absolute;z-index:1" '
+        f'from="{x}pt,{y}pt" to="{x + dai}pt,{y}pt" strokeweight=".75pt"/></w:pict>'))
+
+
+def duong_ke_loi():
+    d = van_ban((210, 297), (20, 20, 30, 20))
+    t = bang(d, [("UBND TỈNH MẪU", dict(co=13)), ("SỞ THÍ DỤ", dict(co=13, dam=True)), ("Số: 12/TB-STD", dict(co=13))],
+             [("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", dict(co=12, dam=True)), ("Độc lập - Tự do - Hạnh phúc", dict(co=13, dam=True)),
+              ("Hà Nội, ngày 15 tháng 01 năm 2026", dict(co=13, ng=True))])
+    trai, phai = t.rows[0].cells
+    net(trai.paragraphs[1], 40, 17, 140)            # L07: dài gấp đôi tên cơ quan
+    ke(phai, 1, 80)                                 # tiêu ngữ: kẻ ngắn hơn dòng chữ
+    doan(d, "THÔNG BÁO", G, dam=True)
+    doan(d, "Về lịch thử nghiệm phần mềm", G, dam=True).runs[0].underline = True
+    k = dict(thut=12.7, sau=6)
+    doan(d, "Sở Thí dụ thông báo lịch thử nghiệm phần mềm.", **k)
+    doan(d, "Các đơn vị cử người tham dự đúng giờ./.", **k)
+    bang(d, [("Nơi nhận:", dict(can=T, co=12, dam=True, ng=True)), ("- Các đơn vị;", dict(can=T, co=11)), ("- Lưu: VT, TH.", dict(can=T, co=11))],
+         [("GIÁM ĐỐC", dict(dam=True)), ("", {}), ("Nguyễn Văn Mẫu", dict(dam=True))])
+    return d
 
 
 def so_trang(noi):
@@ -141,10 +179,12 @@ def quyet_dinh_loi():
 def cong_van_dung():
     """L24: đúng quy định nhưng khác giá trị mặc định của khung. Không được báo sai."""
     d = van_ban((210, 297), (25, 25, 35, 15))
-    bang(d, [("UBND TỈNH MẪU", dict(co=12)), ("SỞ THÍ DỤ", dict(co=12, dam=True)), ("Số: 05/STD-TH", dict(co=13)),
+    t = bang(d, [("UBND TỈNH MẪU", dict(co=12)), ("SỞ THÍ DỤ", dict(co=12, dam=True)), ("Số: 05/STD-TH", dict(co=13)),
              ("V/v mời dự buổi giới thiệu phần mềm", dict(co=12))],
          [("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", dict(co=12, dam=True)), ("Độc lập - Tự do - Hạnh phúc", dict(co=13, dam=True)),
           ("Hà Nội, ngày 05 tháng 01 năm 2026", dict(co=13, ng=True))])
+    ke(t.rows[0].cells[0], 1, 94)
+    ke(t.rows[0].cells[1], 1, 26)
     doan(d, "Kính gửi: Trường Trung học Thí dụ", T, 13)
     k = dict(co=13, thut=10, sau=6, gian=1.5)
     doan(d, "Sở Thí dụ trân trọng mời Quý trường dự buổi giới thiệu phần mềm.", **k)
@@ -186,7 +226,7 @@ def dau_cach():
 
 
 VAN_BAN = {"cong-van-loi": cong_van_loi, "quyet-dinh-loi": quyet_dinh_loi, "cong-van-dung-L24": cong_van_dung, "bao-cao-dang-loi": dang_loi,
-           "dau-cach-L23": dau_cach, "chinh-ta-loi": chinh_ta, "phong-cu": phong_cu}
+           "dau-cach-L23": dau_cach, "duong-ke-loi": duong_ke_loi, "chinh-ta-loi": chinh_ta, "phong-cu": phong_cu}
 
 if __name__ == "__main__":
     for ten, ham in VAN_BAN.items():

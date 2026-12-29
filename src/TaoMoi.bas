@@ -37,7 +37,9 @@ Public Function TaoVanBan(kh() As String, ByVal trich As String, ByVal gui As St
     DienNguoiKy doc, he, nguoiKy
     DienKinhGui doc, gui
     DienNoiNhan doc, nhan
-    If he = "ND30" Then KeDuoiCoQuan doc
+    On Error Resume Next         ' đo không được thì giữ đường kẻ sẵn có trong khung
+    DuyetKe doc, he, Nothing
+    On Error GoTo 0
     Set TaoVanBan = doc
 End Function
 
@@ -152,26 +154,3 @@ Public Function MoiKhung() As String
         f = Dir$()
     Loop
 End Function
-
-' Đường kẻ dài 40% dòng chữ tên cơ quan (quy định từ 1/3 đến 1/2)
-Private Sub KeDuoiCoQuan(doc As Document)
-    Dim o As Range, ten As Range, ke As Paragraph, a As Double, b As Double, rong As Double, le As Double
-    On Error GoTo Thoi   ' đo không được thì giữ đường kẻ sẵn có trong khung
-    Set o = doc.Tables(1).Cell(1, 1).Range
-    Set ke = o.Paragraphs(o.Paragraphs.Count)
-    If CStr(ke.Style) <> "ND30 Ke" Then Exit Sub
-    Set ten = o.Paragraphs(o.Paragraphs.Count - 1).Range
-    rong = doc.Tables(1).Cell(1, 1).Width
-    ten.MoveEnd wdCharacter, -1
-    a = doc.Range(ten.Start, ten.Start).Information(wdHorizontalPositionRelativeToPage)
-    b = doc.Range(ten.End, ten.End).Information(wdHorizontalPositionRelativeToPage)
-    If doc.Range(ten.Start, ten.Start).Information(wdVerticalPositionRelativeToPage) <> _
-       doc.Range(ten.End, ten.End).Information(wdVerticalPositionRelativeToPage) Then
-        b = a + rong   ' tên dài hơn một dòng
-    End If
-    If b - a < 20 Then Exit Sub
-    le = (rong - (b - a) * 0.4) / 2
-    ke.LeftIndent = le
-    ke.RightIndent = le
-Thoi:
-End Sub

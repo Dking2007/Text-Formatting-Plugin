@@ -22,12 +22,13 @@ Public Function KiemTraVanBan(doc As Document) As Collection
     KiemTrang doc, IIf(he = "", "ND30", he), kq
     If he <> "" Then
         KiemDoan doc, he, kq
+        DuyetKe doc, he, kq
         KiemNoiDung doc, he, kq
     End If
     Set KiemTraVanBan = kq
 End Function
 
-Private Sub ThemLoi(kq As Collection, ByVal loai As String, ByVal ma As String, ByVal ten As String, _
+Public Sub ThemLoi(kq As Collection, ByVal loai As String, ByVal ma As String, ByVal ten As String, _
         ByVal dang As String, ByVal dung As String, ByVal giaTri As Double, ByVal o As String, r As Range)
     Dim l As clsLoi, khoa As String
     khoa = ma & "|" & ten
@@ -397,7 +398,7 @@ Private Sub KiemBang(kq As Collection, doc As Document)
     Next
 End Sub
 
-Private Function ChuTrong(ByVal s As String) As String
+Public Function ChuTrong(ByVal s As String) As String
     ChuTrong = Trim$(Replace(Replace(Replace(s, vbCr, ""), Chr$(7), ""), ChrW(160), " "))
 End Function
 

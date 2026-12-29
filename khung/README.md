@@ -18,7 +18,7 @@
 - **Chưa thử trên Word.** Mới xem bằng LibreOffice. Gặp lỗi thì mở Issue.
 - **Khung tự chọn, chưa có mẫu chính thức:** hợp đồng, bản ghi nhớ, bản thỏa thuận, thư công (hành chính 17, 20, 21, 29) và giấy tờ hành chính của Đảng (26 đến 33). Nên so với mẫu của đơn vị trước khi dùng.
 - Cách chia mục `I.`, `1.`, `a)` trong phần thân chỉ là gợi ý, sửa theo nội dung thật.
-- Đường kẻ dưới tên cơ quan và trích yếu dài cố định (22 mm và 40 mm). Tên quá ngắn hoặc quá dài thì chỉnh lại thụt lề của đường kẻ.
+- Đường kẻ dưới tên cơ quan và trích yếu dài cố định (22 mm và 40 mm) khi mở khung trực tiếp. Tạo bằng add-in thì đường kẻ tự dài theo chữ.
 - Công văn chưa có dòng địa chỉ, điện thoại ở cuối trang đầu, vì quy định chỉ yêu cầu khi cần.
 
 ## Sửa khung

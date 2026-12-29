@@ -127,7 +127,8 @@ Văn bản không chia theo điều (báo cáo, kế hoạch...) dùng: `Phần 
 | Nhóm | Cách xử lý |
 |---|---|
 | Trang, lề, font, cỡ, kiểu, căn lề, giãn dòng, số trang | Tự sửa khi nằm ngoài khoảng cho phép |
-| Vị trí các ô, đường kẻ, bố cục hai cột | Có sẵn trong khung |
+| Vị trí các ô, bố cục hai cột | Có sẵn trong khung |
+| Độ dài đường kẻ | Đo theo dòng chữ, tự sửa khi sai. Gạch chân thì chỉ báo |
 | Số 0 phía trước, dấu `;` và `.` ở danh sách | Tự sửa trong ô của khung |
 | Dòng nghi là tiêu đề nhưng không chắc | Tô vàng, người dùng quyết định |
 | Viện dẫn sai kiểu hoa ("Khoản 2 điều 103") | Tô vàng |

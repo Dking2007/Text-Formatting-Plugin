@@ -9,8 +9,8 @@ Public Sub ChayTuKiem()
     Dim i As Long, kq As String, s As String, hong As Long, x As Variant, kh() As String, n As Long, bd As Double
     bd = Timer
     dangThu = True
-    For i = 1 To 10
-        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 11"
+    For i = 1 To 11
+        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 12"
         s = ThuBuoc(i)
         If s <> "" Then hong = hong + 1
         kq = kq & IIf(s = "", "Đạt: ", "LỖI: ") & TenBuoc(i) & IIf(s = "", "", ". " & s) & vbCr
@@ -18,7 +18,7 @@ Public Sub ChayTuKiem()
     For Each x In Split(MoiKhung(), vbLf)
         kh = Split(x, "|")
         n = n + 1
-        Application.StatusBar = "ND30 đang tự kiểm, bước 11 trên 11, khung thứ " & n
+        Application.StatusBar = "ND30 đang tự kiểm, bước 12 trên 12, khung thứ " & n
         s = ThuKhung(kh)
         If s <> "" Then
             hong = hong + 1
@@ -34,7 +34,7 @@ End Sub
 
 Private Function TenBuoc(ByVal i As Long) As String
     TenBuoc = Choose(i, "mã hóa chữ Việt", "đọc số ra chữ", "hộp Tạo văn bản và Thông tin đơn vị", "chuẩn hóa và hoàn tác", _
-        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả")
+        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ")
 End Function
 
 Private Sub Can(ByVal dung As Boolean, ByVal s As String)
@@ -86,6 +86,7 @@ Private Function ThuBuoc(ByVal i As Long) As String
         Case 10
             MoTam "Các nghành, các cấp trong nghành phối hợp thực hiện viêc này."
             MoChinhTa
+        Case 11: ThuKe
     End Select
     kq = thuGhi
 Xong:
@@ -141,8 +142,10 @@ Private Sub ThuNhanDien()
     MoTam "Căn cứ Luật Tổ chức chính quyền địa phương;" & vbCr & "Theo đề nghị của Chánh Văn phòng." & vbCr & "QUYẾT ĐỊNH:" & vbCr & _
         "Điều 1. Ban hành quy chế" & vbCr & "Giao Văn phòng  thực hiện." & vbCr & "Các đơn vị phối hợp thực hiện."
     tam.Paragraphs(4).Range.Font.Bold = True
+    tam.Paragraphs(5).Range.Font.Underline = wdUnderlineSingle
     s = NhanDienVanBan(tam, n)
     Can s = "", s
+    Can tam.Paragraphs(5).Range.Font.Underline = wdUnderlineSingle, "mất gạch chân"
     Can n = 6 And HeCua(tam) = "ND30", "chỉ nhận ra " & n & " trên 6 đoạn"
     n = 0
     s = DonVanBan(tam, n)
@@ -163,6 +166,45 @@ Private Sub ThuDoiSo()
     Can s = "", s
     Can n = 2 And tam.Content.Text Like "1* Mục đích" & vbCr & "2* Yêu cầu*", "số sau khi đổi: " & tam.Content.Text
     Can tam.Paragraphs(1).Range.Characters(1).Font.Name = "Arial", "số không cùng phông với chữ"
+End Sub
+
+Private Function LoiKe() As String
+    Dim l As clsLoi
+    For Each l In KiemTraVanBan(tam)
+        If l.Ma = "ke" Then LoiKe = LoiKe & l.Loai & " " & l.Ten & " " & l.Dang & ". "
+    Next
+End Function
+
+Private Sub ThuKe()
+    Dim p As Paragraph, ten As Paragraph, sh As Shape, s As String, x As Double
+    MoCongVan
+    ' "SỞ THÍ DỤ" đậm cỡ 13 rộng 66,5 pt, tính từ file phông, nên kẻ 40% phải dài 26,6 pt
+    tam.SelectContentControlsByTag("co_quan_ban_hanh")(1).Range.Text = "SỞ THÍ DỤ"
+    DuyetKe tam, "ND30", Nothing
+    Can LoiKe() = "", LoiKe()
+    For Each p In tam.Tables(1).Cell(1, 1).Range.Paragraphs
+        If CStr(p.Style) = "ND30 CoQuanBanHanh" Then Set ten = p
+    Next
+    Set p = ten.Next
+    p.LeftIndent = 0                              ' viền đoạn dài hết ô
+    p.RightIndent = 0
+    Can Left$(LoiKe(), 4) = "sai ", "không thấy viền đoạn dài quá"
+    s = SuaLoi(tam, KiemTraVanBan(tam))
+    Can s = "" And LoiKe() = "", "chưa sửa được viền đoạn: " & s & LoiKe()
+    x = tam.Tables(1).Cell(1, 1).Width - p.LeftIndent - p.RightIndent
+    Can x > 25.5 And x < 27.7, "viền đoạn dài " & Round(x, 1) & " pt, phải là 26,6"
+    p.Format.Borders(wdBorderTop).LineStyle = wdLineStyleNone
+    Can Left$(LoiKe(), 4) = "xem ", "không báo khi thiếu đường kẻ"
+    Set sh = tam.Shapes.AddLine(0, 0, 200, 0, ten.Range)     ' nét vẽ rời dài hết ô
+    sh.RelativeHorizontalPosition = 2
+    sh.RelativeVerticalPosition = 2
+    sh.Left = 5
+    sh.Top = 18
+    Can Left$(LoiKe(), 4) = "sai ", "không nhận ra nét vẽ: " & LoiKe()
+    s = SuaLoi(tam, KiemTraVanBan(tam))
+    Can s = "" And LoiKe() = "" And sh.Width > 25.5 And sh.Width < 27.7, "chưa sửa đúng nét vẽ: " & s & LoiKe() & Round(sh.Width, 1)
+    tam.Undo 1
+    Can sh.Width > 190, "hoàn tác chưa trả lại nét vẽ"
 End Sub
 
 Private Sub ThuPhong()
