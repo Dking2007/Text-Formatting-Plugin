@@ -1,5 +1,15 @@
 # Lịch sử thay đổi
 
+## 0.7.1, thử nghiệm, 29/12/2026
+
+- **Viết hoa.** Soát chính tả báo và sửa tên riêng viết thường (hà nội, chính phủ, ủy ban nhân dân, tên tỉnh), "nghị định số 30", chữ đầu câu, chữ đầu điểm a), b), c). Tên tỉnh dễ lẫn với lời thường như Hòa Bình chỉ nhận khi có chữ "tỉnh" đứng trước.
+- **Khối đầu và khối ký.** Kiểm tra báo và sửa: địa danh viết thường, KÍNH GỬI viết hoa, "Số:  7 / CV-STD", TL KT TM TUQ thiếu dấu chấm, nơi nhận thiếu dấu chấm phẩy. "Nơi nhận :" và "TL GIÁM ĐỐC" nay nhận diện được, trước đây cả khối bị bỏ qua.
+- **Bảng.** Kiểm tra báo bảng lẫn phông, nhiều cỡ chữ, căn lề lệch nhau trong cột; Chuẩn hóa đưa về một kiểu. Bảng tràn lề được kéo về vừa phần chữ.
+- **Cỡ chữ lời văn** lẫn 13 và 14 trong một văn bản thì báo, Chuẩn hóa đưa về cỡ có nhiều chữ hơn, theo yêu cầu thống nhất cỡ chữ của Phụ lục I.
+- Kiểm tra thêm: chữ màu và nền màu, ảnh quá lề hoặc bị che, số mục nhảy cóc, thiếu dấu cách sau số mục, câu bị ngắt thành nhiều đoạn.
+- **Biểu tượng** cho các nút trên tab Thể thức và 24 công cụ trong Hộp công cụ. Biểu tượng trong hộp cần Windows 10 trở lên.
+- **Nhanh hơn với file dài.** File 32 trang có bảng 300 hàng: Nhận diện từ 10,8 còn 4,4 giây, Kiểm tra từ 7,5 còn 3,8 giây. Màn hình đứng yên trong lúc kiểm và sửa, không còn nhảy trang.
+
 ## 0.7.0, thử nghiệm, 29/12/2026
 
 - **Mẫu của tôi.** Bấm Lưu thành mẫu, bôi đen chỗ hay thay đổi, đặt tên ô. Lần sau chọn mẫu, điền các ô là có văn bản mới, phần còn lại giữ nguyên định dạng của cơ quan bạn.

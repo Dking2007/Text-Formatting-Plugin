@@ -13,7 +13,7 @@ Public Sub Gan(f As frmHop, c As Object, ByVal loai As String)
     tenNut = c.Name
     ' Mặt nút và các mảnh của một hàng đều tính là chính nút đó, hàng đó
     If tenNut Like "[vw]_*" Then tenNut = Mid$(tenNut, 3)
-    If tenNut Like "h[btnk]_*" Then tenNut = "hang" & Mid$(tenNut, 4)
+    If tenNut Like "h[btnki]_*" Then tenNut = "hang" & Mid$(tenNut, 4)
     Select Case loai
         Case "CommandButton": Set nut = c
         Case "ListBox": Set hopDs = c

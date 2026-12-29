@@ -9,6 +9,8 @@ Private oNhan As String          ' phần đang bị nhấn
 Private oVao As String           ' phần đang nhận phím
 Private muc As New Collection    ' các hàng của danh sách: Array(tên, nhãn, màu)
 Private soHang As Long
+Private xDs As Double, rongDs As Double
+Private coIcon As Boolean        ' máy có phông biểu tượng Segoe MDL2 Assets (Windows 10 trở lên)
 Private mucDau As Long           ' số mục nằm trước hàng đầu tiên đang hiện
 Public MucChon As Long           ' mục đang chọn, 0 là chưa chọn
 
@@ -193,6 +195,8 @@ End Sub
 Public Function DungDs(ByVal x As Double, ByVal y As Double, ByVal w As Double, ByVal so As Long) As Double
     Dim i As Long, c As Object, t As Double
     soHang = so
+    xDs = x: rongDs = w
+    coIcon = CoPhongIcon()
     Them "CommandButton", "loi", -400, y, 60, 20
     For i = 1 To so
         t = y + (i - 1) * CAO_HANG
@@ -201,6 +205,10 @@ Public Function DungDs(ByVal x As Double, ByVal y As Double, ByVal w As Double, 
         Set c = Them("Label", "hk_" & i, x, t, 3, CAO_HANG - 1)
         c.BackStyle = 1
         Them "Label", "ht_" & i, x + 11, t, w - 73, 25
+        Set c = Them("Label", "hi_" & i, x + 10, t + 5.5, 18, 16)
+        If coIcon Then c.Font.Name = "Segoe MDL2 Assets"
+        c.Font.Size = 11.25
+        c.ForeColor = RGB(29, 75, 143)
         Set c = Them("Label", "hn_" & i, x + w - 58, t + 5.5, 52, 14)
         c.BackStyle = 1
         c.TextAlign = 2
@@ -221,8 +229,8 @@ Public Sub XoaMuc()
     mucDau = 0
 End Sub
 
-Public Sub ThemMuc(ByVal ten As String, ByVal nhan As String, ByVal mau As Long)
-    muc.Add Array(ten, nhan, mau)
+Public Sub ThemMuc(ByVal ten As String, ByVal nhan As String, ByVal mau As Long, Optional ByVal icon As String = "")
+    muc.Add Array(ten, nhan, mau, icon)
 End Sub
 
 Public Sub VeDs()
@@ -244,7 +252,7 @@ Private Sub VeHang(ByVal i As Long)
     Dim m As Variant, x As Variant, co1 As Boolean, dangChon As Boolean, nen As Long
     If i < 1 Or i > soHang Then Exit Sub
     co1 = mucDau + i <= muc.Count
-    For Each x In Array("hb_", "hk_", "ht_", "hn_")
+    For Each x In Array("hb_", "hk_", "ht_", "hn_", "hi_")
         Me.Controls(x & i).Visible = co1
     Next
     If Not co1 Then Exit Sub
@@ -256,7 +264,11 @@ Private Sub VeHang(ByVal i As Long)
     Me.Controls("hb_" & i).BackColor = nen
     Me.Controls("hb_" & i).BorderStyle = IIf(dangChon And oVao = "loi", 1, 0)
     Me.Controls("hk_" & i).BackColor = IIf(dangChon, RGB(29, 75, 143), nen)
+    Me.Controls("hi_" & i).Visible = coIcon And m(3) <> ""
+    If coIcon And m(3) <> "" Then Me.Controls("hi_" & i).Caption = ChrW(CLng("&H" & m(3)))
     With Me.Controls("ht_" & i)
+        .Left = xDs + IIf(coIcon And m(3) <> "", 33, 11)
+        .Width = rongDs - IIf(coIcon And m(3) <> "", 95, 73)
         .Caption = m(0)
         .Font.Size = IIf(Len(m(0)) > 34, 8.25, 9.75)      ' tên dài xuống hai dòng
         .Top = Me.Controls("hb_" & i).Top + IIf(Len(m(0)) > 34, 0.5, 5)

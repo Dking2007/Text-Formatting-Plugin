@@ -2,7 +2,20 @@ Option Explicit
 
 Private chuTruoc As String
 Private ur As UndoRecord
+Private tatVe1 As Long         ' số việc đang tắt vẽ màn hình, lồng nhau được
 Public daDoi As Boolean      ' đã sửa ít nhất một chỗ, nếu chưa thì không được Undo nhầm việc của người dùng
+
+Public Sub TatVe()
+    tatVe1 = tatVe1 + 1
+    Application.ScreenUpdating = False
+End Sub
+
+' het: có lỗi giữa chừng thì bật lại ngay, không đếm nữa
+Public Sub BatVe(Optional ByVal het As Boolean = False)
+    If tatVe1 > 0 Then tatVe1 = tatVe1 - 1
+    If het Then tatVe1 = 0
+    If tatVe1 = 0 Then Application.ScreenUpdating = True
+End Sub
 
 ' Mọi lệnh sửa văn bản đều nằm giữa MoDau và KetThuc: gộp thành một bước Ctrl+Z,
 ' so chữ trước và sau, lệch thì tự hoàn tác.
@@ -11,14 +24,14 @@ Public Sub MoDau(doc As Document, ByVal ten As String)
     daDoi = False
     Set ur = Application.UndoRecord
     ur.StartCustomRecord ten
-    Application.ScreenUpdating = False
+    TatVe
 End Sub
 
 ' loi: lỗi Word báo giữa chừng. gopTrang: lệnh có dọn khoảng trắng nên chỉ so thứ tự các từ.
 Public Function KetThuc(doc As Document, ByVal loi As String, ByVal gopTrang As Boolean) As String
     Dim sau As String
     ur.EndCustomRecord
-    Application.ScreenUpdating = True
+    BatVe
     sau = TatCaChu(doc)
     If loi = "" Then
         If gopTrang Then
@@ -41,7 +54,7 @@ End Function
 Public Function KetThucThay(doc As Document, ByVal loi As String, ByVal daiMong As Long, Optional ByVal maMong As Double = -1) As String
     Dim sau As String
     ur.EndCustomRecord
-    Application.ScreenUpdating = True
+    BatVe
     sau = TatCaChu(doc)
     If loi = "" And Len(sau) = daiMong Then
         If maMong < 0 Then Exit Function
@@ -72,7 +85,7 @@ End Function
 
 ' Sửa các lỗi "sai" trong ds. Trả về "" nếu tốt, nếu không trả về lý do.
 Public Function SuaLoi(doc As Document, ds As Collection) As String
-    Dim l As clsLoi, loi As String, ke As Boolean, bo As Boolean, he As String
+    Dim l As clsLoi, loi As String, ke As Boolean, bo As Boolean, he As String, rong As Boolean, t As Table
     bo = ds.Count > 1
     ke = ds.Count > 1            ' đổi cỡ chữ làm dòng chữ dài ngắn khác đi, nên đường kẻ phải đo lại sau cùng
     MoDau doc, "Chuẩn hóa thể thức"
@@ -83,8 +96,16 @@ Public Function SuaLoi(doc As Document, ds As Collection) As String
             daDoi = True
             If l.Ma = "ke" Or l.Ma = "mot_dong" Then ke = True
             If l.Ma = "bo_cuc" Then bo = True
+            If l.Ma = "bang_rong" Or l.Ma = "kho" Or l.Ma Like "le_*" Then rong = True      ' đổi lề xong bảng đang vừa có thể thành tràn
         End If
     Next
+    If rong Then
+        For Each t In doc.Tables
+            If LaBangSoLieu(t) Then
+                If TranLe(t) Then VuaLe t
+            End If
+        Next
+    End If
     he = HeCua(doc)
     If (ke Or bo) And he <> "" Then DuyetKe doc, he, Nothing, bo
     SuaLoi = KetThuc(doc, "", False)
@@ -107,7 +128,13 @@ Private Sub SuaMot(l As clsLoi)
             Case "cach"
                 r.ParagraphFormat.SpaceAfterAuto = False
                 r.ParagraphFormat.SpaceAfter = l.GiaTri
-            Case "ke", "mot_dong", "bo_cuc"    ' SuaLoi gọi DuyetKe sau cùng
+            Case "mau"
+                r.Font.Color = wdColorAutomatic
+                r.Font.Shading.Texture = wdTextureNone
+                r.Font.Shading.BackgroundPatternColor = wdColorAutomatic
+            Case "bang_chu": XetBang r.Tables(1), True
+            Case "anh": XetAnh r.InlineShapes(1), True
+            Case "ke", "mot_dong", "bo_cuc", "bang_rong"    ' SuaLoi làm sau cùng
             Case "dong": r.ParagraphFormat.LineSpacingRule = wdLineSpaceSingle
             Case "dong_dang"
                 r.ParagraphFormat.LineSpacingRule = wdLineSpaceExactly

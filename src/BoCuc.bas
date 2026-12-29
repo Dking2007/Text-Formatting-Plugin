@@ -27,7 +27,7 @@ Public Sub DuyetBoCuc(doc As Document, ByVal he As String, kq As Collection)
     Dim p As Paragraph, truoc As Paragraph, s As String, sTruoc As String, k As String
     Dim soVb As Paragraph, ngay As Paragraph, nhan As Paragraph, ky As Paragraph, gui As Paragraph, muc As New Collection
     Dim cuoi As Paragraph, ten As Paragraph
-    For Each p In doc.Paragraphs
+    For Each p In DoanVan(doc)
         If ChuTrong(p.Range.Text) <> "" Then
             s = CStr(p.Style)
             If Left$(s, 5) = he & " " Then s = Mid$(s, 6) Else s = ""

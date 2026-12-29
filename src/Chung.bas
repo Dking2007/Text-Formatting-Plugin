@@ -27,18 +27,25 @@ Public Function MaHoa(ByVal s As String) As String
 End Function
 
 Public Function KhongDau(ByVal s As String) As String
-    Dim i As Long, j As Long, c As String, kq As String, co As String, goc As String
-    co = "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ"
+    Static co As String, goc As String        ' gọi cho từng đoạn, dựng lại bảng mỗi lần thì chậm
+    Dim i As Long, j As Long, n As Long, a As Long, c As String, kq As String
+    If co = "" Then co = "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ"
     goc = "aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd"
     s = LCase$(s)
+    kq = s
     For i = 1 To Len(s)
         c = Mid$(s, i, 1)
-        If AscW(c) < &H300 Or AscW(c) > &H36F Then
-            j = InStr(1, co, c, vbBinaryCompare)
-            If j > 0 Then kq = kq & Mid$(goc, j, 1) Else kq = kq & c
+        a = AscW(c)
+        If a < &H300 Or a > &H36F Then
+            If a < 0 Or a > 127 Then
+                j = InStr(1, co, c, vbBinaryCompare)
+                If j > 0 Then c = Mid$(goc, j, 1)
+            End If
+            n = n + 1
+            Mid$(kq, n, 1) = c
         End If
     Next
-    KhongDau = kq
+    KhongDau = Left$(kq, n)
 End Function
 
 ' Thông tin đơn vị: he là "ND30" hoặc "DANG". Registry của VBA chỉ giữ được ANSI nên phải mã hóa.
@@ -49,6 +56,10 @@ End Function
 Public Sub GhiDonVi(ByVal he As String, ByVal ten As String, ByVal s As String)
     SaveSetting "ND30-AddIn", he, ten, MaHoa(s)
 End Sub
+
+Public Function CoPhongIcon() As Boolean
+    CoPhongIcon = CreateObject("Scripting.FileSystemObject").FileExists(Environ$("WINDIR") & "\Fonts\segmdl2.ttf")
+End Function
 
 Public Function CoMuc(ds As Collection, ByVal khoa As String) As Boolean
     Dim x As Boolean

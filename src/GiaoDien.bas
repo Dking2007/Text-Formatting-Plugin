@@ -90,6 +90,7 @@ Public Sub SuKien(f As frmHop, ByVal ten As String, ByVal viec As String)
     Exit Sub
 Hong:
     loiWord = Err.Description
+    BatVe True
     ban = False
     gomBao = False
     If f.Tag = "kiem" Or f.Tag = "chinhta" Or f.Tag = "congcu" Then f.DatNut "het", "Thử lại", True
@@ -547,7 +548,9 @@ End Function
 
 ' Kiểm lại từ đầu rồi vẽ lại kết quả
 Private Sub LamMoi()
+    TatVe
     Set loi = KiemTraVanBan(vb)
+    BatVe
     VeKetQua
 End Sub
 
@@ -652,6 +655,7 @@ Private Sub SuaTu(chonSua As Collection, ByVal loai As String)
     Next
     If sua.Count = 0 Then Exit Sub
     DangChay hopKt, "Đang sửa..."
+    TatVe
     soHoan = IIf(loai = "sai", 1, 0)
     If loai = "sai" Then
         lyDo = SuaLoi(vb, sua)
@@ -664,6 +668,7 @@ Private Sub SuaTu(chonSua As Collection, ByVal loai As String)
         If lyDo = "" Then doiChu = True
     End If
     Set loi = KiemTraVanBan(vb)
+    BatVe
     If lyDo <> "" Then
         VeKetQua
         Bao lyDo
@@ -915,7 +920,9 @@ Public Sub MoChinhTa(ByVal suaLuon As Boolean)
 End Sub
 
 Private Sub SoatLai()
+    TatVe
     Set loiCt = SoatVanBan(vbCt, "|" & DocTuDien() & boQuaCt)
+    BatVe
     LietKeCt 1
     hopCt.Repaint
 End Sub
@@ -1181,7 +1188,7 @@ Private Sub LietKeCc()
         m = Split(x, "|")
         If m(1) = nhomCc Then
             dsCc.Add x
-            hopCc.ThemMuc m(2), IIf(m(3) = "1", "Bôi đen", ""), MauXem
+            hopCc.ThemMuc m(2), IIf(m(3) = "1", "Bôi đen", ""), MauXem, m(5)
         End If
     Next
     hopCc.VeDs

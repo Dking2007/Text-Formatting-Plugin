@@ -7,6 +7,7 @@ Private nham As String
 Private lap As String
 Private rieng As String
 Private sauDung As String
+Private tenHoa() As String, tenThuong() As String, loaiSo() As String      ' tên phải viết hoa, và bản chữ thường của nó
 Private bo(5) As String          ' nguyên âm mang từng thanh
 Private nguyenAm As String
 
@@ -18,6 +19,9 @@ Private Sub NapBang()
     For Each x In Split("0 b c ch d dd g gh gi h k kh l m n ng ngh nh p ph qu r s t th tr v x", " ")
         bang.Add " " & VanCho(CStr(x)) & " ", CStr(x)
     Next
+    tenHoa = Split(TenVietHoa(), "|")
+    tenThuong = Split(LCase$(TenVietHoa()), "|")
+    loaiSo = Split(LoaiCoSo(), "|")
     nham = CumNham()
     lap = TuLap()
     rieng = TenRieng()
@@ -260,6 +264,8 @@ Public Function SoatDoan(ByVal s As String, ByVal tuDien As String) As Collectio
         If (AscW(c) And &HFFFF&) <= 32 Or c = ChrW(160) Then
             If i > dauCum Then
                 cum = Mid$(s, dauCum, i - dauCum)
+                If Len(cum) > 3 And Right$(cum, 3) = "./." Then cum = Left$(cum, Len(cum) - 3)      ' dấu hết văn bản dính vào chữ cuối
+                If (cum = "." Or cum = "./.") And truoc <> "" And viTriTruoc > 0 Then Ghi kq, viTriTruoc, Mid$(s, viTriTruoc, dauCum - viTriTruoc + 1), truoc & "."
                 If cum Like "*[0-9@/\_]*" Then
                     truoc = ""
                     dauCau = False
@@ -275,6 +281,106 @@ Public Function SoatDoan(ByVal s As String, ByVal tuDien As String) As Collectio
         End If
     Next
     Set SoatDoan = kq
+End Function
+
+' Chữ thường, đúng luật âm tiết. Loại tr., tp., và chữ nước ngoài.
+Private Function TiengThuong(ByVal tu As String) As Boolean
+    If tu = "" Then Exit Function
+    If LCase$(tu) = tu And UCase$(tu) <> tu Then TiengThuong = TiengDung(tu)
+End Function
+
+' Chữ liền nhau bắt đầu ở vị trí i
+Private Function TuTai(ByVal s As String, ByVal i As Long) As String
+    Dim j As Long
+    j = i
+    Do While j <= Len(s)
+        If Not LaChu(Mid$(s, j, 1)) Then Exit Do
+        j = j + 1
+    Loop
+    TuTai = Mid$(s, i, j - i)
+End Function
+
+Private Function LaRanh(ByVal s As String, ByVal i As Long) As Boolean
+    If i < 1 Or i > Len(s) Then LaRanh = True Else LaRanh = Not LaChu(Mid$(s, i, 1))
+End Function
+
+Private Function HoaDau(ByVal s As String) As String
+    HoaDau = UCase$(Left$(s, 1)) & Mid$(s, 2)
+End Function
+
+' Chỗ phải viết hoa theo Phụ lục II Nghị định 30: tên riêng, đầu câu, đầu đoạn. Bản Python là viet_hoa() trong chinh_ta.py.
+' tren: đoạn đứng trên, "" thì không xét đầu đoạn.
+Public Function SoatHoa(ByVal s As String, ByVal tren As String) As Collection
+    Dim kq As New Collection, t As String, goc As String, dung As String, a As String, b As String, c As String
+    Dim i As Long, j As Long, k As Long, n As Long, danh As Boolean
+    NapBang
+    t = LCase$(s)
+    For k = 0 To UBound(tenHoa)
+        n = Len(tenThuong(k))
+        i = InStr(1, t, tenThuong(k), vbBinaryCompare)
+        Do While i > 0
+            If LaRanh(t, i - 1) And LaRanh(t, i + n) Then
+                j = IIf(Left$(tenThuong(k), 5) = "tỉnh ", 5, 0)
+                goc = Mid$(s, i + j, n - j)
+                dung = Mid$(tenHoa(k), j + 1)
+                Mid$(t, i, n) = String$(n, "#")
+                danh = False
+                If dung = "Chính phủ" And i > 4 Then danh = (Mid$(t, i - 4, 4) = "phi ")
+                If goc <> dung And UCase$(goc) <> goc And Not danh Then Ghi kq, i + j, goc, dung
+            End If
+            i = InStr(i + n, t, tenThuong(k), vbBinaryCompare)
+        Loop
+    Next
+    If s Like "* số #*" Then
+        For k = 0 To UBound(loaiSo)
+            a = loaiSo(k) & " số "
+            i = InStr(1, s, a, vbBinaryCompare)
+            Do While i > 0
+                If LaRanh(s, i - 1) And Mid$(s, i + Len(a), 1) Like "#" Then Ghi kq, i, RTrim$(a), HoaDau(RTrim$(a))
+                i = InStr(i + 1, s, a, vbBinaryCompare)
+            Loop
+        Next
+    End If
+    For i = 3 To Len(s) - 3                       ' "báo cáo. văn phòng"
+        c = Mid$(s, i, 1)
+        If (c = "." Or c = "?" Or c = "!") And Mid$(s, i + 1, 1) = " " Then
+            j = i
+            Do While j > 1
+                If Not LaChu(Mid$(s, j - 1, 1)) Then Exit Do
+                j = j - 1
+            Loop
+            a = Mid$(s, j, i - j)
+            b = TuTai(s, i + 2)
+            danh = False
+            If j > 1 Then danh = (Mid$(s, j - 1, 1) Like "[.0-9_]")      ' v.v., 5a.
+            If Len(a) > 1 And Not danh And InStr(1, " ,", Mid$(s & vbCr, i + 2 + Len(b), 1), vbBinaryCompare) > 0 Then
+                If TiengThuong(a) And TiengThuong(b) Then Ghi kq, j, a & c & " " & b, a & c & " " & HoaDau(b)
+            End If
+        End If
+    Next
+    i = 1
+    Do While i < Len(s) And InStr(1, " " & vbTab & ChrW(160), Mid$(s, i, 1), vbBinaryCompare) > 0
+        i = i + 1
+    Loop
+    a = Mid$(s, i, 5)
+    danh = True
+    If a Like "[a-z]) *" Or a Like "đ) *" Or a Like "#[.)] *" Then
+        i = i + 3
+    ElseIf a Like "##[.)] *" Then
+        i = i + 4
+    ElseIf a Like "[-+] *" Then
+        i = i + 2
+    Else
+        danh = False
+        If tren <> "" Then danh = InStr(1, ".;:!?/", Right$(tren, 1), vbBinaryCompare) > 0
+    End If
+    If danh Then
+        a = TuTai(s, i)
+        If a <> "" And Mid$(s, i + Len(a), 1) = " " Then
+            If TiengThuong(a) Then Ghi kq, i, a, HoaDau(a)
+        End If
+    End If
+    Set SoatHoa = kq
 End Function
 
 ' "giám sát nhập khẩu", "lịch sử lý luận": tiếng đứng sau cho biết cụm này đúng
@@ -367,13 +473,22 @@ End Function
 ' ---------- Trên văn bản ----------
 Public Function SoatVanBan(doc As Document, ByVal tuDien As String) As Collection
     Dim kq As New Collection, p As Paragraph, x As Variant, m() As String, l As clsLoi, k As String, s As String, tu As Long
+    Dim cho As Collection, tren As String, hoa As Collection, trongBang As Boolean
     For Each p In doc.Paragraphs
         s = p.Range.Text
         tu = p.Range.Start
         If Len(s) > 1 Then
-            For Each x In SoatDoan(s, tuDien)
+            Set cho = SoatDoan(s, tuDien)
+            Set hoa = SoatHoa(s, tren)
+            If hoa.Count > 0 Then trongBang = p.Range.Information(wdWithInTable)
+            For Each x In hoa
+                ' ô bảng, khối đầu, khối ký hay viết ngắn không đủ câu, nên chỉ xét tên riêng
+                If Not trongBang Or InStr(1, x, " ", vbBinaryCompare) > 0 Then cho.Add x
+            Next
+            tren = RTrim$(Replace(Replace(s, vbCr, ""), Chr$(7), ""))
+            For Each x In cho
                 m = Split(x, "|")
-                k = Khoa(m(1))
+                k = Khoa(m(1) & ">" & m(2))
                 If InStr(1, tuDien, "|" & LCase$(m(1)) & "|", vbBinaryCompare) > 0 Then
                     ' cụm đã bấm Bỏ qua
                     Set l = New clsLoi

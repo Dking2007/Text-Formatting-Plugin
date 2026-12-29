@@ -372,9 +372,87 @@ def truoc_khi_gui():
     return d
 
 
+def tua_lua():
+    """Dồn mọi loại lỗi vào một công văn, để thử add-in ở mức nặng nhất."""
+    from docx.shared import RGBColor
+    from PIL import Image
+    d = van_ban((215.9, 279.4), (10, 35, 15, 30))                                            # khổ Letter, lề sai cả bốn phía
+    ten = lambda chu, **k: doan(d, chu, T, **k)
+    # Khối đầu: không có bảng, căn bằng tab lẫn dấu cách, mỗi dòng một phông
+    ten("   UBND TỈNH MẪU\t\t   CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM", co=12, phong="Arial")
+    ten("      SỞ THÍ DỤ\t\t\t        ĐỘC LẬP – TỰ DO – HẠNH PHÚC", co=15, dam=True)
+    ten("   -------------\t\t\t        -----------------------", co=12)
+    ten("Số:  7 / CV-STD\t\t\t     hà nội ngày 6 tháng 1 năm 2026", co=11, phong="Calibri")
+    ten("V/v tăng cường quản lý hồ sơ , tài liệu", co=14, dam=True)
+    for _ in range(3):
+        doan(d, "")
+    ten("KÍNH GỬI:  Các phòng , đơn vị thuộc sở", co=16, dam=True, ng=True)
+    doan(d, "")
+    # Lời văn: chính tả, dấu câu, khoảng trắng, giãn dòng, phông và màu lẫn lộn
+    ten("       Thời gian qua ,công tác quản lý hồ sơ của các nghành còn chậm chễ,một số đơn vị xử dụng biễu mẫu củ .", co=12, phong="Arial", gian=1.0)
+    ten("\tCăn cứ khoản 2 điều 5 của Quy chế , Sở đề nghị  các đơn vị  thực hiện nghiêm túc các nội dung sau đây :", co=14, gian=2.0)
+    p = doan(d, "Đoạn này dán từ trang web nên có màu xanh và nền vàng.", CAN.RIGHT, 11, phong="Verdana", sau=20)
+    p.runs[0].font.color.rgb = RGBColor(0x1F, 0x4E, 0xC8)
+    p.runs[0]._r.rPr.append(parse_xml(f'<w:shd xmlns:w="{W}" w:val="clear" w:color="auto" w:fill="FFF2A8"/>'))
+    ten("1.Rà soát hồ sơ", co=13, ng=True, truoc=18)
+    ten("a) Kiểm tra toàn bộ hồ sơ đang lưu giữ;", co=13)
+    ten("b) Bổ xung tài liệu còn thiếu;", co=14, thut=25)
+    ten("d) Sắp sếp hồ sơ theo từng năm;", co=12)
+    ten("e) Lập danh mục và và gửi về Văn phòng Sở.", co=14, gian=1.7)
+    ten("3. Báo cáo kết quả", co=14, dam=True)
+    for i, chu in enumerate(("Đoạn này chép từ file PDF nên mỗi dòng", "bị ngắt thành một đoạn riêng, phải ghép", "lại thì chữ mới chạy đều hai bên lề.")):
+        ten(chu, co=13)
+    for phong, bang_ma, chu in ((".VnTime", "tcvn", "Đoạn này gõ bằng phông TCVN3 nên mở ra bị vỡ chữ."),
+                                ("VNI-Times", "vni", "Đoạn này gõ bằng phông VNI, mã chữ khác hẳn.")):
+        p = ten(ma_cu(chu, bang_ma), phong=phong)
+        p.runs[0]._r.rPr.rFonts.set(qn("w:hAnsi"), phong)
+    for chu in ("Cử một người làm đầu mối.", "Nộp báo cáo đúng hẹn.", "Lưu hồ sơ tại đơn vị."):
+        p = ten(chu, co=12)
+        p.style = "List Number"
+    ten("Các đơn vị gửi báo cáo về Văn phòng Sở trứơc ngày 25/1/2026, kinh phí không quá 1.250.000 đồng.", co=14)
+    # Bảng tràn lề, sang trang không lặp tiêu đề
+    t = d.add_table(1, 5)
+    t.style = "Table Grid"
+    t.autofit = False
+    for i in range(32):
+        hang = ("STT", "Tên đơn vị", "Người phụ trách", "Số hồ sơ", "Ghi chú") if i == 0 else (str(i), f"Phòng thí dụ số {i}", "Nguyễn Văn Mẫu", str(i * 37), "")
+        for o, chu, rong in zip((t.rows[0] if i == 0 else t.add_row()).cells, hang, (20, 60, 60, 40, 50)):
+            o.width = Mm(rong)
+            doan(o, chu, CAN.RIGHT if i % 2 else G, 11 + i % 4, thut=8, phong=("Arial", "Times New Roman")[i % 2], moi=False)
+    f = io.BytesIO()
+    Image.new("RGB", (1200, 300), (29, 75, 143)).save(f, "PNG")
+    f.seek(0)
+    ten("", gian=18).runs[0].add_picture(f, width=Mm(240))                                    # ảnh quá lề, bị cắt vì giãn dòng cố định
+    # Sửa đổi đang theo dõi, ghi chú, chữ ẩn, chỗ tô sáng
+    p = ten("Các đơn vị dự họp vào ", co=14)
+    rpr = '<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="28"/></w:rPr>'
+    ai = 'w:author="Người sửa thử" w:date="2026-01-05T08:00:00Z"'
+    for x in (f'<w:del xmlns:w="{W}" w:id="901" {ai}><w:r>{rpr}<w:delText>chiều thứ Hai</w:delText></w:r></w:del>',
+              f'<w:ins xmlns:w="{W}" w:id="902" {ai}><w:r>{rpr}<w:t>sáng thứ Ba</w:t></w:r></w:ins>', f'<w:r xmlns:w="{W}">{rpr}<w:t>.</w:t></w:r>'):
+        p._p.append(parse_xml(x))
+    chi(d, p, "Chỗ này còn chờ sếp duyệt, đừng gửi đi.")
+    ten("Địa điểm: phòng họp tầng 2, chờ xác nhận lại.", co=14).runs[0].font.highlight_color = WD_COLOR_INDEX.YELLOW
+    ten("Dòng này là chữ ẩn, bấm Ctrl+Shift+8 mới thấy.", co=14).runs[0].font.hidden = True
+    ten("Trong quá trình thực hiện nếu có vướng mắc đề nghị phản ánh về Văn phòng Sở để được hướng dẩn", co=14, gian=1.0)
+    for _ in range(2):
+        doan(d, "")
+    # Khối ký: gõ bằng tab
+    ten("Nơi nhận :\t\t\t\t\t\tTL GIÁM ĐỐC", co=14, dam=True)
+    ten("- Như trên\t\t\t\t\t      CHÁNH VĂN PHÒNG", co=13)
+    ten("- Lưu VT", co=13)
+    for _ in range(4):
+        doan(d, "")
+    ten("\t\t\t\t\t\t\tThS. NGUYỄN VĂN MẪU", co=14, dam=True)
+    doan(d, "").add_run().add_break(WD_BREAK.PAGE)                                            # trang trắng ở cuối
+    for _ in range(3):
+        doan(d, "")
+    so_trang(d.sections[0].footer)
+    return d
+
+
 VAN_BAN = {"cong-van-loi": cong_van_loi, "quyet-dinh-loi": quyet_dinh_loi, "cong-van-dung-L24": cong_van_dung, "bao-cao-dang-loi": dang_loi,
            "dau-cach-L23": dau_cach, "duong-ke-loi": duong_ke_loi, "ke-go-tay": ke_go_tay, "chinh-ta-loi": chinh_ta, "phong-cu": phong_cu,
-           "hop-cong-cu": cong_cu, "truoc-khi-gui": truoc_khi_gui}
+           "hop-cong-cu": cong_cu, "truoc-khi-gui": truoc_khi_gui, "tua-lua": tua_lua}
 
 if __name__ == "__main__":
     for ten, ham in VAN_BAN.items():

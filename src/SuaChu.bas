@@ -4,7 +4,7 @@ Option Explicit
 Public Function CoTheSua(ByVal he As String, l As clsLoi) As Boolean
     If l.Loai = "sai" Then
         CoTheSua = True
-    ElseIf l.Ma = "ke" Or l.Ma = "so_trang" Or l.Ma = "bang" Or l.Ma = "phong_cu" Or l.Ma = "tu_dong" Then
+    ElseIf l.Ma = "ke" Or l.Ma = "so_trang" Or l.Ma = "bang" Or l.Ma = "phong_cu" Or l.Ma = "tu_dong" Or l.Ma = "ngat_dong" Then
         CoTheSua = (l.GiaTri > 0)
     Else
         CoTheSua = (ChuDung(he, l.Ma, Loi1(l.Vung(1))) <> "")
@@ -26,14 +26,16 @@ Public Function ChuDung(ByVal he As String, ByVal ma As String, ByVal s As Strin
             If k Like "cong hoa*viet nam" Then kq = "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM"
         Case "tieu_ngu"
             If k Like "doc lap*tu do*hanh phuc*" Then kq = "Độc lập - Tự do - Hạnh phúc"
+        Case "so_cach": kq = GonSo(s)
         Case "so_0"
-            For i = 1 To Len(s)
-                If Mid$(s, i, 1) Like "#" Then
-                    kq = Left$(s, i - 1) & "0" & Mid$(s, i)
+            kq = GonSo(s)
+            For i = 1 To Len(kq)
+                If Mid$(kq, i, 1) Like "#" Then
+                    kq = Left$(kq, i - 1) & "0" & Mid$(kq, i)
                     Exit For
                 End If
             Next
-        Case "so_cv": kq = Replace(s, "/CV-", "/", 1, 1, vbBinaryCompare)
+        Case "so_cv": kq = Replace(GonSo(s), "/CV-", "/", 1, 1, vbBinaryCompare)
         Case "ngay": kq = Them0(Them0(s, "ngày ", 9), "tháng ", 2)
         Case "thang_0": kq = Replace(s, "tháng 0", "tháng ", 1, 1, vbBinaryCompare)
         Case "phay"
@@ -42,13 +44,22 @@ Public Function ChuDung(ByVal he As String, ByVal ma As String, ByVal s As Strin
                 k = BoDuoi(Left$(s, i - 1), " ,.;")
                 If k <> "" Then kq = k & ", " & Mid$(s, i)
             End If
+        Case "dia_danh": kq = DiaDanhHoa(s)
+        Case "kinh_gui": kq = KinhGuiDung(s)
+        Case "ky_cham"
+            i = InStr(Len(s) - Len(LTrim$(s)) + 1, s, " ")
+            If i > 1 Then kq = Left$(s, i - 1) & "." & Mid$(s, i)
+        Case "nhan_phay": kq = BoDuoi(s, " ,") & ";"
+        Case "cach_muc"
+            i = InStr(1, s, ".", vbBinaryCompare)
+            If i > 1 And Mid$(s, i + 1, 1) <> " " Then kq = Left$(s, i) & " " & Mid$(s, i + 1)
         Case "vv": kq = "V/v" & Mid$(s, 4)
         Case "can_cu": kq = BoDuoi(s, " ,:") & ";"
         Case "can_cu_cuoi": kq = BoDuoi(s, " ;") & "."
         Case "ten_hoa"
             m = Split(s, " ")
             For i = 0 To UBound(m)
-                m(i) = UCase$(Left$(m(i), 1)) & LCase$(Mid$(m(i), 2))
+                If Right$(m(i), 1) <> "." Then m(i) = UCase$(Left$(m(i), 1)) & LCase$(Mid$(m(i), 2))      ' giữ ThS., TS.
             Next
             kq = Join(m, " ")
         Case "luu"
@@ -66,6 +77,64 @@ Public Function ChuDung(ByVal he As String, ByVal ma As String, ByVal s As Strin
         Case "chu_d": kq = Replace(s, ChrW(208), ChrW(272))
     End Select
     If kq <> s Then ChuDung = kq
+End Function
+
+' "Số:  7 / CV-STD" thành "Số: 7/CV-STD". Chưa có số thì khoảng trống là chỗ chờ điền, để nguyên.
+Public Function GonSo(ByVal s As String) As String
+    Dim t As String, x As Variant
+    GonSo = s
+    t = Trim$(Replace(s, ChrW(160), " "))
+    Do While InStr(1, t, "  ", vbBinaryCompare) > 0
+        t = Replace(t, "  ", " ")
+    Loop
+    For Each x In Array("/", "-")
+        t = Replace(Replace(t, " " & x, x), x & " ", x)
+    Next
+    t = Replace(t, " :", ":")
+    If KhongDau(t) Like "so[: ]*#*/*" And Not t Like "*..*" Then GonSo = t
+End Function
+
+' "hà nội, ngày..." thành "Hà Nội, ngày..."
+Public Function DiaDanhHoa(ByVal s As String) As String
+    Dim i As Long, j As Long, m() As String, c As String, truoc As String
+    DiaDanhHoa = s
+    i = InStr(1, LCase$(s), "ngày ", vbBinaryCompare)
+    If i < 2 Or InStr(1, s, "[", vbBinaryCompare) > 0 Then Exit Function
+    m = Split(Left$(s, i - 1), " ")
+    For j = 0 To UBound(m)
+        c = LCase$(m(j))
+        If c <> "" And Not (truoc = "thành" And c = "phố") And Not (truoc = "thị" And (c = "xã" Or c = "trấn")) Then
+            m(j) = UCase$(Left$(m(j), 1)) & Mid$(m(j), 2)
+        End If
+        If c <> "" Then truoc = c
+    Next
+    DiaDanhHoa = Join(m, " ") & Mid$(s, i)
+End Function
+
+' "KÍNH GỬI:  Các phòng" thành "Kính gửi: Các phòng"
+Public Function KinhGuiDung(ByVal s As String) As String
+    Dim i As Long, k As String, sau As String
+    KinhGuiDung = s
+    i = InStr(1, s, ":", vbBinaryCompare)
+    If i = 0 Then Exit Function
+    k = LCase$(Trim$(Left$(s, i - 1)))
+    If k <> "kính gửi" And k <> "kính trình" Then Exit Function
+    sau = Mid$(s, i + 1)
+    If Trim$(sau) <> "" And Left$(sau, 1) <> vbTab And Left$(sau, 1) <> Chr$(11) Then sau = " " & LTrim$(sau)
+    KinhGuiDung = IIf(k = "kính gửi", "Kính gửi:", "Kính trình:") & sau
+End Function
+
+' "ThS. NGUYỄN VĂN A" thành "NGUYỄN VĂN A"
+Public Function BoHocVi(ByVal s As String) As String
+    Dim i As Long
+    s = Trim$(s)
+    i = InStr(1, s, " ", vbBinaryCompare)
+    Do While i > 2
+        If Mid$(s, i - 1, 1) <> "." Then Exit Do
+        s = LTrim$(Mid$(s, i))
+        i = InStr(1, s, " ", vbBinaryCompare)
+    Loop
+    BoHocVi = s
 End Function
 
 Private Function BoDuoi(ByVal s As String, ByVal cac As String) As String
@@ -124,6 +193,19 @@ Public Function SuaViec(doc As Document, ByVal he As String, ds As Collection) A
                     ma = ma - TongMa(cu)
                 End If
                 ke = True
+            Next
+        End If
+    Next
+    For Each l In ds
+        If l.Ma = "ngat_dong" And l.GiaTri > 0 And Not doc.TrackRevisions Then
+            For i = l.Vung.Count To 1 Step -1
+                If l.Vung(i).Start > 0 Then
+                    If doc.Range(l.Vung(i).Start - 1, l.Vung(i).Start).Text = vbCr Then
+                        doc.Range(l.Vung(i).Start - 1, l.Vung(i).Start).Text = " "
+                        ma = ma + 32 - 13
+                        daDoi = True
+                    End If
+                End If
             Next
         End If
     Next

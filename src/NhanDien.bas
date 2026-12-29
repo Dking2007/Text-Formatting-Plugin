@@ -17,6 +17,19 @@ Private Function Gon(ByVal s As String) As String
     Gon = s
 End Function
 
+' Khóa so mẫu: "Nơi nhận :" cũng là Nơi nhận:, "TL GIÁM ĐỐC" cũng là TL. GIÁM ĐỐC
+Private Function KhoaDong(ByVal t As String) As String
+    Dim k As String, x As Variant
+    k = Replace(Replace(KhongDau(t), " /", "/"), "/ ", "/")
+    For Each x In Array(":", ";", ",", ".")
+        k = Replace(k, " " & x, x)
+    Next
+    For Each x In Array("tl", "tm", "kt", "tuq")
+        If Left$(k, Len(x) + 1) = x & " " And LaHoa(t) Then k = x & "." & Mid$(k, Len(x) + 1)
+    Next
+    KhoaDong = k
+End Function
+
 Private Function LaHoa(ByVal t As String) As Boolean
     LaHoa = (UCase$(t) = t) And (LCase$(t) <> t)
 End Function
@@ -54,7 +67,7 @@ End Sub
 Public Function DoanLoai(ByVal chu As String, ByVal he As String, ByVal cot As Long, ByVal giua As Boolean, ByVal dam As Boolean) As String
     Dim t As String, k As String
     t = Gon(chu)
-    k = KhongDau(t)
+    k = KhoaDong(t)
     If k = "" Then
         DoanLoai = "-"
         trongKy = True
@@ -184,12 +197,12 @@ End Function
 
 ' ---------- Áp vào văn bản ----------
 Public Function HeTheoChu(doc As Document) As String
-    Dim p As Paragraph, k As String
+    Dim x As Variant, k As String
     HeTheoChu = HeCua(doc)
     If HeTheoChu <> "" Then Exit Function
     HeTheoChu = "ND30"
-    For Each p In doc.Paragraphs
-        k = KhongDau(Gon(p.Range.Text))
+    For Each x In Split(Replace(doc.Content.Text, Chr$(7), ""), vbCr)
+        k = KhongDau(Gon(x))
         If InStr(k, "cong hoa xa hoi chu nghia viet nam") > 0 Then Exit Function
         If k = "dang cong san viet nam" Then
             HeTheoChu = "DANG"
@@ -199,10 +212,10 @@ Public Function HeTheoChu(doc As Document) As String
 End Function
 
 Private Function CoLenhBanHanh(doc As Document) As Boolean
-    Dim p As Paragraph, k As String
-    For Each p In doc.Paragraphs
-        If Len(p.Range.Text) < 20 Then
-            k = KhongDau(Gon(p.Range.Text))
+    Dim x As Variant, k As String
+    For Each x In Split(Replace(doc.Content.Text, Chr$(7), ""), vbCr)
+        If Len(x) < 20 Then
+            k = KhoaDong(Gon(x))
             If k = "quyet dinh:" Or k = "quyet nghi:" Then CoLenhBanHanh = True
         End If
     Next
@@ -232,7 +245,7 @@ Public Function NhanDienVanBan(doc As Document, n As Long) As String
     ma = TongMa(s)
     he = HeTheoChu(doc)
     BatDauDoan CoLenhBanHanh(doc)
-    For Each p In doc.Paragraphs
+    For Each p In DoanVan(doc)
         cot = 0
         If p.Range.Information(wdWithInTable) Then cot = p.Range.Information(wdStartOfRangeColumnNumber)
         s = CStr(p.Style)

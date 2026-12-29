@@ -152,6 +152,10 @@ def du_lieu():
         dong += [f'    s = s & "{s[i:i + 80]}"' for i in range(0, len(s), 80)] + [f"    {ten_ham} = s", "End Function"]
     for ten_ham, ds_tu in (("TuLap", chinh_ta.LAP), ("TenRieng", chinh_ta.TEN_RIENG), ("TiengSau", chinh_ta.SAU_DUNG)):
         dong += ["", f"Public Function {ten_ham}() As String", f'    {ten_ham} = " {" ".join(ds_tu)} "', "End Function"]
+    dong += ["", "Public Function TenVietHoa() As String", "    Dim s As String"]
+    dong += [f'    s = s & "|{"|".join(chinh_ta.TEN_HOA[i:i + 8])}"' for i in range(0, len(chinh_ta.TEN_HOA), 8)]
+    dong += ["    TenVietHoa = Mid$(s, 2)", "End Function", "", "Public Function LoaiCoSo() As String",
+             f'    LoaiCoSo = "{"|".join(chinh_ta.LOAI_CO_SO)}"', "End Function"]
     return "\n".join(dong)
 
 

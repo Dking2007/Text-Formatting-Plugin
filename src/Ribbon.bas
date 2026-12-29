@@ -27,6 +27,7 @@ Public Sub Lenh(control As Object)
     End Select
     Exit Sub
 Hong:
+    BatVe True
     Bao "Có lỗi ở lệnh " & t & ", chưa làm xong. Word báo: " & Err.Description & " (ND30 " & PhienBan() & ")"
 End Sub
 

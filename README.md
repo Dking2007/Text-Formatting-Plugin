@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/github/license/Dking2007/Text-Formatting-Plugin?label=gi%E1%BA%A5y%20ph%C3%A9p"></a>
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Phiên bản 0.7.0 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.7.0%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
+  <a href="CHANGELOG.md"><img alt="Phiên bản 0.7.1 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.7.1%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
   <img alt="Word trên Windows" src="https://img.shields.io/badge/Word-Windows-1D4B8F">
 </p>
 
@@ -90,7 +90,7 @@ Hình động dưới đây mô phỏng cách duyệt từng chữ, giao diện 
 | | Nối dòng bị ngắt | Ghép các dòng chép từ PDF thành một đoạn |
 | **2. Soát văn bản** | Kiểm tra | Khổ giấy, lề, phông, cỡ, căn lề, giãn dòng và lỗi trong lời văn. Mục nào chỉ có một đáp án đúng thì sửa được bằng một lần bấm |
 | | Chuẩn hóa | Sửa lỗi định dạng, giữ nguyên chữ. Một lần Ctrl+Z là hoàn tác |
-| | Soát chính tả | Chữ sai luật tiếng Việt, cụm hay nhầm, chữ lặp, dấu cách quanh dấu câu. Sửa hết một lượt hoặc duyệt từng chữ |
+| | Soát chính tả | Chữ sai luật tiếng Việt, cụm hay nhầm, chữ lặp, dấu cách quanh dấu câu, tên riêng và đầu câu chưa viết hoa. Sửa hết một lượt hoặc duyệt từng chữ |
 | **3. Công cụ** | Chữ | Đổi chữ hoa, chữ thường, ngoặc kép cong, giữ số không rớt xuống dòng |
 | | Bảng, ảnh | Bảng vừa khổ giấy, lặp dòng tiêu đề, căn chữ trong bảng, ảnh vừa lề |
 | | Trang | Quay ngang phần đang chọn, đánh số trang, mục lục, giữ khối chữ ký, xóa trang trắng cuối |
@@ -192,7 +192,7 @@ python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 | Bộ cài: 5 tình huống trong môi trường giả | Đạt |
 | Tab hiện trong Word thật | Đạt, bản 0.5.1 |
 | Hộp thoại trong Word thật | Đạt, bản 0.5.4 |
-| Tạo, sửa văn bản và Ctrl+Z trong Word thật | Đạt. Bản 0.7.0: tự kiểm 14 nhóm và 64 khung, 27 văn bản lưu thành mẫu rồi tạo lại đúng từng chữ, tạo loạt từ Excel. Bản 0.6.5: 15 kiểu trình bày của file cũ. Bản 0.6.4: chín kiểu trình bày của file cũ, có văn bản dài 454 đoạn. Bản 0.6.3: 13 nhóm chức năng, 64 khung, sửa lỗi trên 7 file mẫu, so ảnh với mẫu của Nghị định 30. Bản 0.6.1: 24 công cụ trên hai file mẫu của Hộp công cụ. Bản 0.5.8: sửa chính tả trên file mẫu. Bản 0.5.7: chuẩn hóa các file mẫu |
+| Tạo, sửa văn bản và Ctrl+Z trong Word thật | Đạt. Bản 0.7.1: tự kiểm 14 nhóm và 64 khung, 15 kiểu trình bày của file cũ, file dồn đủ lỗi, văn bản 32 trang. Bản 0.7.0: tự kiểm 14 nhóm và 64 khung, 27 văn bản lưu thành mẫu rồi tạo lại đúng từng chữ, tạo loạt từ Excel. Bản 0.6.5: 15 kiểu trình bày của file cũ. Bản 0.6.4: chín kiểu trình bày của file cũ, có văn bản dài 454 đoạn. Bản 0.6.3: 13 nhóm chức năng, 64 khung, sửa lỗi trên 7 file mẫu, so ảnh với mẫu của Nghị định 30. Bản 0.6.1: 24 công cụ trên hai file mẫu của Hộp công cụ. Bản 0.5.8: sửa chính tả trên file mẫu. Bản 0.5.7: chuẩn hóa các file mẫu |
 
 ## Giới hạn
 

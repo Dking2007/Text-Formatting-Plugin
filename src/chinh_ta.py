@@ -3,6 +3,7 @@
 dong_goi.py đưa các bảng này vào add-in. Hàm kiem() là bản Python của ChinhTa.bas, dùng để thử và đo báo nhầm.
 """
 import itertools
+import re
 import unicodedata
 
 VAN = """a ac ach ai am an ang anh ao ap at au ay ăc ăm ăn ăng ăp ăt âc âm ân âng âp ât âu ây
@@ -48,6 +49,7 @@ cỗ phần>cổ phần|cỗ vũ>cổ vũ|hổ trợ>hỗ trợ|cãi cách>cải
 rõ dàng>rõ ràng|rễ dàng>dễ dàng|thời hạng>thời hạn|thực hiên>thực hiện|nhiệm vũ>nhiệm vụ|nghĩa vũ>nghĩa vụ
 trách nhiêm>trách nhiệm|quyết đinh>quyết định|đề nghi>đề nghị|kiến nghi>kiến nghị|hội nghi>hội nghị|nghi định>nghị định|nghi quyết>nghị quyết
 cũa>của|nhửng>những|củ thể>cụ thể|cụ thễ>cụ thể|có thễ>có thể|tập thễ>tập thể|đã giử>đã giữ|giử gìn>giữ gìn|gìn giử>gìn giữ|lưu giử>lưu giữ
+biễu mẫu>biểu mẫu|biễu đồ>biểu đồ|biễu quyết>biểu quyết|đại biễu>đại biểu|tiêu biễu>tiêu biểu|phát biễu>phát biểu|mẫu củ>mẫu cũ
 rủi do>rủi ro|lý gio>lý do|bao gồn>bao gồm|đồng trí>đồng chí|tiết kiệp>tiết kiệm""".replace("\n", "|").split("|"))
 # Quên dấu thanh, mà tiếng đó chỉ có một cách điền
 NHAM |= dict(x.split(">") for x in """viêc>việc|đươc>được|quyêt>quyết|thưc>thực|hoăc>hoặc|trươc>trước|nươc>nước|chưc>chức|tôt>tốt|môt>một
@@ -57,6 +59,17 @@ thuôc>thuộc|buôc>buộc""".replace("\n", "|").split("|"))
 SAU_DUNG = "khẩu cảnh kho liệu học hàng luận thuyết chức bảo sinh".split()
 TEN_RIENG = "đắk lắk kạn krông kơ".split()      # địa danh không theo luật âm tiết
 LAP = "của các và là cho được trong những với để theo tại đã về có khi này".split()
+
+# Tên phải viết hoa đúng như thế này, cụm dài đứng trước. Không đưa vào tên nằm lọt trong lời văn thường khi bỏ hoa:
+# "công nghệ an toàn", "tương lai châu Á", "tham gia lai tạo", "chiều cao bằng", "nông lâm đồng bộ", "an ninh bình thường"
+TEN_HOA = """Mặt trận Tổ quốc Việt Nam|Cộng hòa xã hội chủ nghĩa Việt Nam|Đảng Cộng sản Việt Nam|Ủy ban nhân dân|Uỷ ban nhân dân|Hội đồng nhân dân|Tòa án nhân dân
+Thủ tướng Chính phủ|Chính phủ|Quốc hội|Bộ Chính trị|Liên hợp quốc|Việt Nam|Hồ Chí Minh|Hà Nội|Đà Nẵng|Hải Phòng|Cần Thơ
+An Giang|Bắc Giang|Bắc Kạn|Bắc Ninh|Bạc Liêu|Bến Tre|Bình Định|Bình Phước|Bình Thuận|Cà Mau|Đắk Lắk|Đắk Nông|Đồng Nai|Đồng Tháp|Hà Giang|Hà Tĩnh
+Hậu Giang|Hưng Yên|Khánh Hòa|Kiên Giang|Kon Tum|Lạng Sơn|Lào Cai|Ninh Thuận|Phú Thọ|Phú Yên|Quảng Bình|Quảng Nam|Quảng Ngãi|Quảng Ninh|Quảng Trị
+Sóc Trăng|Tây Ninh|Thái Nguyên|Tiền Giang|Trà Vinh|Tuyên Quang|Vĩnh Long|Vĩnh Phúc|Yên Bái
+tỉnh Nghệ An|tỉnh Lâm Đồng|tỉnh Gia Lai|tỉnh Hòa Bình|tỉnh Cao Bằng|tỉnh Nam Định|tỉnh Thanh Hóa|tỉnh Ninh Bình|tỉnh Bình Dương
+tỉnh Thái Bình|tỉnh Hải Dương|tỉnh Lai Châu|tỉnh Điện Biên""".replace("\n", "|").split("|")
+LOAI_CO_SO = "nghị định|thông tư|quyết định|nghị quyết|chỉ thị|công văn|công điện|tờ trình|thông báo|pháp lệnh".split("|")   # "nghị định số 30"
 
 _THANH = {"\u0300": 1, "\u0301": 2, "\u0309": 3, "\u0303": 4, "\u0323": 5}
 
@@ -130,7 +143,11 @@ def kiem(chu):
     ra, truoc, dau_cau = [], "", True
     cac_cum = unicodedata.normalize("NFC", chu).split()
     for k, cum in enumerate(cac_cum):
+        if len(cum) > 3 and cum.endswith("./."):      # dấu hết văn bản dính vào chữ cuối
+            cum = cum[:-3]
         ke = "".join(itertools.takewhile(str.isalpha, "".join(cac_cum[k + 1:k + 2]).lower()))
+        if cum in (".", "./.") and truoc:
+            ra.append((f"{truoc} .", truoc + "."))
         if any(c.isdigit() or c in "@/\\_" for c in cum):
             truoc, dau_cau = "", False
             continue
@@ -160,6 +177,32 @@ def kiem(chu):
                 truoc = ""
         if cum[-1] in ".:!?":
             dau_cau = True
+    return ra
+
+
+def viet_hoa(chu, truoc=""):
+    """Chỗ phải viết hoa theo Phụ lục II Nghị định 30: tên riêng, đầu câu, đầu đoạn. truoc là đoạn đứng trên, "" thì không xét đầu đoạn."""
+    chu = unicodedata.normalize("NFC", chu)
+    ra, thuong = [], chu.lower()
+    for ten in TEN_HOA:
+        for m in re.finditer(rf"(?<!\w){ten.lower()}(?!\w)", thuong):
+            goc = chu[m.start():m.end()]
+            thuong = thuong[:m.start()] + "#" * len(goc) + thuong[m.end():]
+            if ten[:5] == "tỉnh ":
+                goc, dung = goc[5:], ten[5:]
+            else:
+                dung = ten
+            if goc != dung and not goc.isupper() and not (dung == "Chính phủ" and chu[:m.start()].lower().endswith("phi ")):
+                ra.append((goc, dung))
+    for loai in LOAI_CO_SO:
+        ra += [(f"{loai} số", f"{loai[0].upper()}{loai[1:]} số") for _ in re.finditer(rf"(?<!\w){loai} số \d", chu)]
+    for m in re.finditer(r"(?<![\w.])(\w{2,})([.?!]) (\w+)(?=[ ,])", chu):
+        a, dau, b = m.groups()
+        if a.islower() and b.islower() and hop_le(a) and hop_le(b):
+            ra.append((m[0], f"{a}{dau} {b[0].upper()}{b[1:]}"))
+    m = re.match(r"[ \t\xa0]*((?:[a-zđ]\)|\d+[.)]|[-+]) )?(\w+)(?= )", chu)
+    if m and (m[1] or truoc.rstrip()[-1:] in tuple(".;:!?/")) and m[2].islower() and hop_le(m[2]):
+        ra.append((m[2], m[2][0].upper() + m[2][1:]))
     return ra
 
 

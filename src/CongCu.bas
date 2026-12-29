@@ -3,33 +3,33 @@ Option Explicit
 ' Chạy xong so lại chữ theo điều kiện riêng của từng lệnh, lệch thì tự hoàn tác.
 Private Const NHAC As Long = 1000        ' lỗi do tool báo cho người dùng, không phải Word báo
 
-' Mỗi dòng: mã|nhóm|tên|1 nếu phải bôi đen trước|ghi chú
+' Mỗi dòng: mã|nhóm|tên|1 nếu phải bôi đen trước|ghi chú|mã biểu tượng
 Public Function DsCongCu() As String
     Dim s As String
-    s = "hoa|chu|VIẾT HOA TOÀN BỘ|1|Đổi phần đang bôi đen thành chữ in hoa."
-    s = s & vbLf & "thuong|chu|viết thường toàn bộ|1|Đổi phần đang bôi đen thành chữ thường. Tên riêng cũng thành chữ thường."
-    s = s & vbLf & "cau|chu|Viết hoa đầu câu|1|Chỉ viết hoa chữ đầu mỗi câu trong phần đang bôi đen. Tên riêng thì bạn viết hoa lại."
-    s = s & vbLf & "tu|chu|Viết Hoa Đầu Mỗi Chữ|1|Dùng cho họ tên, ví dụ NGUYỄN VĂN AN thành Nguyễn Văn An."
-    s = s & vbLf & "ngoac|chu|Ngoặc kép thẳng thành “cong”|0|Đổi từng cặp ngoặc kép thẳng thành ngoặc cong. Ngoặc lẻ không có cặp thì để nguyên."
-    s = s & vbLf & "dinh|chu|Giữ số không rớt xuống dòng|0|Giữ liền ""khoản 2"", ""ngày 06"", ""500 triệu"" trên một dòng bằng dấu cách cứng. Chỉ xét đoạn dài."
-    s = s & vbLf & "so|chu|Đọc số ra chữ|1|Bôi đen một số, tool ghi thêm phần bằng chữ ở phía sau."
-    s = s & vbLf & "bang_vua|bang|Bảng vừa khổ giấy|0|Kéo bảng về đúng bề rộng phần chữ, hết tràn lề."
-    s = s & vbLf & "bang_tieude|bang|Lặp dòng tiêu đề khi sang trang|0|Hàng đầu của bảng hiện lại ở mỗi trang và không hàng nào bị cắt đôi."
-    s = s & vbLf & "bang_dep|bang|Căn chỉnh chữ trong bảng|0|Hàng đầu đậm và căn giữa, cột đầu là số thứ tự thì căn giữa, ô chỉ có số thì căn phải. Bỏ thụt đầu dòng."
-    s = s & vbLf & "anh|bang|Ảnh vừa lề, căn giữa|0|Thu ảnh rộng quá lề, căn giữa ảnh đứng riêng một dòng, sửa ảnh bị che mất do giãn dòng cố định."
-    s = s & vbLf & "ngang|trang|Quay ngang phần đang chọn|1|Bôi đen bảng hoặc các đoạn cần trang ngang. Phần trước và sau vẫn là trang dọc."
-    s = s & vbLf & "so_trang|trang|Đánh số trang đúng quy định|0|Số ở giữa đầu trang, cỡ 14, trang đầu không ghi số. Số trang cũ ở cuối trang được gỡ đi."
-    s = s & vbLf & "muc_luc|trang|Chèn mục lục|0|Đặt con trỏ ở chỗ cần mục lục. Lấy từ Chương, Mục, Điều đã nhận diện. Có mục lục rồi thì cập nhật."
-    s = s & vbLf & "chu_ky|trang|Giữ khối chữ ký liền một trang|0|Chức vụ, chữ ký, họ tên không bị tách trang và luôn đi cùng đoạn cuối."
-    s = s & vbLf & "trang_trang|trang|Xóa trang trắng ở cuối|0|Bỏ dòng trống và ngắt trang thừa ở cuối văn bản."
-    s = s & vbLf & "phong|cu|Chuyển phông cũ sang Unicode|0|Dùng cho file gõ bằng .VnTime hay VNI-Times bị vỡ chữ."
-    s = s & vbLf & "sotd|cu|Đổi số tự động thành chữ|0|Số thứ tự do Word tự đánh thành số gõ tay, để Nhận diện đọc được."
-    s = s & vbLf & "noi|cu|Nối dòng bị ngắt|1|Bôi đen các dòng của một đoạn chép từ PDF để ghép lại thành một đoạn."
-    s = s & vbLf & "don|cu|Dọn khoảng trắng|0|Xóa dấu cách thụt dòng, dấu cách đôi, dòng trống thừa. Cần bấm Nhận diện trước."
-    s = s & vbLf & "web|cu|Bỏ màu và liên kết dán từ web|0|Mọi chữ về màu đen, bỏ nền màu, tô sáng và liên kết. Không đổi phông, cỡ, đậm, nghiêng."
-    s = s & vbLf & "soat_gui|xong|Kiểm trước khi gửi|0|Chỉ xem, không sửa: sửa đổi chưa chấp nhận, ghi chú, chữ ẩn, chỗ tô sáng, ô chưa điền, tên người soạn."
-    s = s & vbLf & "don_gui|xong|Chấp nhận sửa đổi, xóa ghi chú|0|Chấp nhận mọi sửa đổi đang theo dõi, xóa hết ghi chú bên lề, tắt theo dõi. Xem lại các sửa đổi trước khi bấm."
-    s = s & vbLf & "pdf|xong|Xuất PDF|0|Lưu bản PDF cạnh file Word. Trùng tên thì thêm số, không ghi đè."
+    s = "hoa|chu|VIẾT HOA TOÀN BỘ|1|Đổi phần đang bôi đen thành chữ in hoa.|E8E8"
+    s = s & vbLf & "thuong|chu|viết thường toàn bộ|1|Đổi phần đang bôi đen thành chữ thường. Tên riêng cũng thành chữ thường.|E8E7"
+    s = s & vbLf & "cau|chu|Viết hoa đầu câu|1|Chỉ viết hoa chữ đầu mỗi câu trong phần đang bôi đen. Tên riêng thì bạn viết hoa lại.|E8D2"
+    s = s & vbLf & "tu|chu|Viết Hoa Đầu Mỗi Chữ|1|Dùng cho họ tên, ví dụ NGUYỄN VĂN AN thành Nguyễn Văn An.|E8D3"
+    s = s & vbLf & "ngoac|chu|Ngoặc kép thẳng thành “cong”|0|Đổi từng cặp ngoặc kép thẳng thành ngoặc cong. Ngoặc lẻ không có cặp thì để nguyên.|E9B2"
+    s = s & vbLf & "dinh|chu|Giữ số không rớt xuống dòng|0|Giữ liền ""khoản 2"", ""ngày 06"", ""500 triệu"" trên một dòng bằng dấu cách cứng. Chỉ xét đoạn dài.|E71B"
+    s = s & vbLf & "so|chu|Đọc số ra chữ|1|Bôi đen một số, tool ghi thêm phần bằng chữ ở phía sau.|E8EF"
+    s = s & vbLf & "bang_vua|bang|Bảng vừa khổ giấy|0|Kéo bảng về đúng bề rộng phần chữ, hết tràn lề.|E9A6"
+    s = s & vbLf & "bang_tieude|bang|Lặp dòng tiêu đề khi sang trang|0|Hàng đầu của bảng hiện lại ở mỗi trang và không hàng nào bị cắt đôi.|E8EE"
+    s = s & vbLf & "bang_dep|bang|Căn chỉnh chữ trong bảng|0|Cả bảng về Times New Roman, một cỡ chữ. Hàng đầu đậm, căn giữa. Cột số thứ tự căn giữa, cột số căn phải, cột chữ căn trái.|E8A9"
+    s = s & vbLf & "anh|bang|Ảnh vừa lề, căn giữa|0|Thu ảnh rộng quá lề, căn giữa ảnh đứng riêng một dòng, sửa ảnh bị che mất do giãn dòng cố định.|E8B9"
+    s = s & vbLf & "ngang|trang|Quay ngang phần đang chọn|1|Bôi đen bảng hoặc các đoạn cần trang ngang. Phần trước và sau vẫn là trang dọc.|E8B4"
+    s = s & vbLf & "so_trang|trang|Đánh số trang đúng quy định|0|Số ở giữa đầu trang, cỡ 14, trang đầu không ghi số. Số trang cũ ở cuối trang được gỡ đi.|E8A5"
+    s = s & vbLf & "muc_luc|trang|Chèn mục lục|0|Đặt con trỏ ở chỗ cần mục lục. Lấy từ Chương, Mục, Điều đã nhận diện. Có mục lục rồi thì cập nhật.|E8FD"
+    s = s & vbLf & "chu_ky|trang|Giữ khối chữ ký liền một trang|0|Chức vụ, chữ ký, họ tên không bị tách trang và luôn đi cùng đoạn cuối.|E70F"
+    s = s & vbLf & "trang_trang|trang|Xóa trang trắng ở cuối|0|Bỏ dòng trống và ngắt trang thừa ở cuối văn bản.|E74D"
+    s = s & vbLf & "phong|cu|Chuyển phông cũ sang Unicode|0|Dùng cho file gõ bằng .VnTime hay VNI-Times bị vỡ chữ.|E8AB"
+    s = s & vbLf & "sotd|cu|Đổi số tự động thành chữ|0|Số thứ tự do Word tự đánh thành số gõ tay, để Nhận diện đọc được.|E9D5"
+    s = s & vbLf & "noi|cu|Nối dòng bị ngắt|1|Bôi đen các dòng của một đoạn chép từ PDF để ghép lại thành một đoạn.|E8E4"
+    s = s & vbLf & "don|cu|Dọn khoảng trắng|0|Xóa dấu cách thụt dòng, dấu cách đôi, dòng trống thừa. Cần bấm Nhận diện trước.|EA99"
+    s = s & vbLf & "web|cu|Bỏ màu và liên kết dán từ web|0|Mọi chữ về màu đen, bỏ nền màu, tô sáng và liên kết. Không đổi phông, cỡ, đậm, nghiêng.|E75C"
+    s = s & vbLf & "soat_gui|xong|Kiểm trước khi gửi|0|Chỉ xem, không sửa: sửa đổi chưa chấp nhận, ghi chú, chữ ẩn, chỗ tô sáng, ô chưa điền, tên người soạn.|E721"
+    s = s & vbLf & "don_gui|xong|Chấp nhận sửa đổi, xóa ghi chú|0|Chấp nhận mọi sửa đổi đang theo dõi, xóa hết ghi chú bên lề, tắt theo dõi. Xem lại các sửa đổi trước khi bấm.|E8FB"
+    s = s & vbLf & "pdf|xong|Xuất PDF|0|Lưu bản PDF cạnh file Word. Trùng tên thì thêm số, không ghi đè.|E74E"
     DsCongCu = s
 End Function
 
@@ -212,19 +212,23 @@ Private Function CacBang(doc As Document) As Collection
     Set CacBang = kq
 End Function
 
+Public Sub VuaLe(t As Table)
+    t.Rows.LeftIndent = 0
+    t.Rows.Alignment = wdAlignRowCenter
+    t.AutoFitBehavior wdAutoFitWindow      ' chỉ đặt 100% thì bảng có cột cố định vẫn tràn
+End Sub
+
 Private Function SuaBang(doc As Document, ByVal ma As String) As String
     Dim t As Table, n As Long, bo As Long
     For Each t In CacBang(doc)
         Select Case ma
             Case "bang_vua"
-                t.Rows.LeftIndent = 0
-                t.Rows.Alignment = wdAlignRowCenter
-                t.AutoFitBehavior wdAutoFitWindow      ' chỉ đặt 100% thì bảng có cột cố định vẫn tràn
+                VuaLe t
                 n = n + 1
             Case "bang_tieude"
                 If LapTieuDe(t) Then n = n + 1 Else bo = bo + 1
             Case "bang_dep"
-                CanBang t
+                XetBang t, True, True
                 n = n + 1
         End Select
         daDoi = True
@@ -240,29 +244,109 @@ Public Function LapTieuDe(t As Table) As Boolean
     Err.Clear
 End Function
 
-Private Sub CanBang(t As Table)
-    Dim c As Cell, s As String, stt As Boolean
-    t.Range.ParagraphFormat.FirstLineIndent = 0
-    stt = True
+' Bảng số liệu dùng một phông, một cỡ chữ, mỗi cột một kiểu căn lề. Trả về chỗ lệch, "" là đều.
+' sua: đưa về đều. hetMuc: thêm phần chỉ làm khi người dùng bấm công cụ: hàng đầu đậm, số căn phải, chữ giữa ô.
+Public Function XetBang(t As Table, ByVal sua As Boolean, Optional ByVal hetMuc As Boolean = False) As String
+    Dim c As Cell, r As Range, f As Font, n As Long, i As Long, j As Long, k As Long, s As String, x As Double
+    Dim hang() As Long, cot() As Long, loai() As Long, canLe() As Long, thut() As Boolean
+    Dim soO(63) As Long, soSo(63) As Long, stt(63) As Boolean, le(63) As Long, dem(400) As Long
+    Dim lechPhong As Boolean, phongCu As Boolean, lechCo As Boolean, lechCot As Long, coThut As Boolean, co1 As Double, coDung As Double, dauLech As Boolean, soCot As Long
+    n = t.Range.Cells.Count
+    ReDim hang(1 To n): ReDim cot(1 To n): ReDim loai(1 To n): ReDim canLe(1 To n): ReDim thut(1 To n)
+    For j = 0 To 63
+        stt(j) = True
+        le(j) = -1
+    Next
+    If t.Uniform Then soCot = t.Columns.Count           ' bảng đều ô thì tự tính hàng, cột: hỏi Word từng ô rất chậm
     For Each c In t.Range.Cells
-        If c.RowIndex > 1 And c.ColumnIndex = 1 Then
-            s = ChuTrong(c.Range.Text)
-            If s <> "" And (Not LaSo(s) Or Len(s) > 4) Then stt = False
+        i = i + 1
+        Set r = c.Range
+        s = ChuTrong(r.Text)
+        If s <> "" Then
+            If soCot > 0 Then
+                hang(i) = (i - 1) \ soCot + 1
+                cot(i) = (i - 1) Mod soCot + 1
+            Else
+                hang(i) = c.RowIndex
+                cot(i) = c.ColumnIndex
+            End If
+            If cot(i) > 63 Then cot(i) = 63
+            loai(i) = IIf(LaSo(s), 2, 1)
+            canLe(i) = r.ParagraphFormat.Alignment
+            x = r.ParagraphFormat.FirstLineIndent
+            thut(i) = (x > 0 And x < 1000)
+            If thut(i) Then coThut = True
+            r.MoveEnd wdCharacter, -1            ' dấu hết ô có phông riêng, không phải chữ người dùng gõ
+            Set f = r.Font
+            If f.Name <> "Times New Roman" Then
+                If CoPhongRieng(r) Then phongCu = True Else lechPhong = True
+            End If
+            x = f.Size
+            If co1 = 0 Then co1 = x
+            If x <> co1 Or x > 1000 Then lechCo = True
+            If x < 200 Then dem(CLng(x * 2)) = dem(CLng(x * 2)) + 1
+            j = cot(i)
+            If hang(i) = 1 Then
+                If le(0) = -1 Then le(0) = canLe(i)
+                If canLe(i) <> le(0) Then dauLech = True
+            Else
+                soO(j) = soO(j) + 1
+                If loai(i) = 2 Then soSo(j) = soSo(j) + 1
+                If loai(i) = 1 Or Len(s) > 4 Or j > 1 Then stt(j) = False
+                If le(j) = -1 Then le(j) = canLe(i)
+                If canLe(i) <> le(j) Then le(j) = -2      ' trong một cột có nhiều kiểu
+            End If
         End If
     Next
+    For j = 1 To 63
+        If le(j) = -2 Then lechCot = lechCot + 1
+    Next
+    If lechPhong Then XetBang = "Lẫn phông chữ. "
+    If lechCo Then XetBang = XetBang & "Nhiều cỡ chữ. "
+    If lechCot > 0 Or dauLech Then XetBang = XetBang & "Căn lề lệch nhau trong cột. "
+    If coThut Then XetBang = XetBang & "Chữ trong ô bị thụt đầu dòng. "
+    XetBang = Trim$(XetBang)
+    If Not sua Or (XetBang = "" And Not hetMuc) Then Exit Function
+
+    If lechCo Then                               ' cỡ dùng nhiều nhất, trong khoảng 11 đến 14, bằng nhau thì lấy gần 13
+        coDung = 13
+        k = -1
+        For j = 22 To 28
+            If dem(j) * 100 - Abs(j - 26) > k And dem(j) > 0 Then
+                k = dem(j) * 100 - Abs(j - 26)
+                coDung = j / 2
+            End If
+        Next
+        t.Range.Font.Size = coDung
+    End If
+    If lechPhong And Not phongCu Then t.Range.Font.Name = "Times New Roman"
+    i = 0
     For Each c In t.Range.Cells
-        c.VerticalAlignment = wdCellAlignVerticalCenter
-        s = ChuTrong(c.Range.Text)
-        If c.RowIndex = 1 Then
-            c.Range.Font.Bold = True
-            c.Range.ParagraphFormat.Alignment = wdAlignParagraphCenter
-        ElseIf c.ColumnIndex = 1 And stt Then
-            c.Range.ParagraphFormat.Alignment = wdAlignParagraphCenter
-        ElseIf LaSo(s) Then
-            c.Range.ParagraphFormat.Alignment = wdAlignParagraphRight
+        i = i + 1
+        If hetMuc Then c.VerticalAlignment = wdCellAlignVerticalCenter
+        If loai(i) > 0 Then
+            j = cot(i)
+            If lechPhong And phongCu Then
+                If Not CoPhongRieng(c.Range) Then c.Range.Font.Name = "Times New Roman"
+            End If
+            If thut(i) Then c.Range.ParagraphFormat.FirstLineIndent = 0
+            k = canLe(i)
+            If hang(i) = 1 Then
+                If hetMuc Or dauLech Then k = wdAlignParagraphCenter
+                If hetMuc Then c.Range.Font.Bold = True
+            ElseIf hetMuc Or le(j) = -2 Then
+                If stt(j) Then
+                    k = wdAlignParagraphCenter
+                ElseIf loai(i) = 2 And soSo(j) * 2 >= soO(j) Then
+                    k = wdAlignParagraphRight
+                ElseIf le(j) = -2 Or le(j) = wdAlignParagraphRight Or le(j) = wdAlignParagraphJustify Then
+                    k = wdAlignParagraphLeft
+                End If
+            End If
+            If k <> canLe(i) Then c.Range.ParagraphFormat.Alignment = k
         End If
     Next
-End Sub
+End Function
 
 Private Function LaSo(ByVal s As String) As Boolean
     Dim i As Long
@@ -273,32 +357,41 @@ Private Function LaSo(ByVal s As String) As Boolean
     LaSo = True
 End Function
 
+' Ảnh rộng quá lề, hoặc bị che vì đoạn giãn dòng cố định. sua: thu ảnh vừa lề và mở giãn dòng.
+Public Function XetAnh(h As InlineShape, ByVal sua As Boolean) As Boolean
+    Dim p As Paragraph, ps As PageSetup, rong As Double, cao As Double, k As Double
+    Set p = h.Range.Paragraphs(1)
+    If p.Range.Information(wdWithInTable) Then Exit Function
+    Set ps = h.Range.Sections(1).PageSetup
+    rong = ps.PageWidth - ps.LeftMargin - ps.RightMargin - ps.Gutter
+    If ps.TextColumns.Count > 1 Then rong = ps.TextColumns(1).Width
+    cao = ps.PageHeight - ps.TopMargin - ps.BottomMargin - 24
+    k = 1
+    If h.Width > rong + 0.5 Then k = rong / h.Width
+    If h.Height * k > cao + 0.5 Then k = cao / h.Height
+    If k < 1 Then
+        XetAnh = True
+        If sua Then
+            rong = h.Width * k
+            cao = h.Height * k
+            h.LockAspectRatio = msoFalse
+            h.Width = rong
+            h.Height = cao
+            h.LockAspectRatio = msoTrue
+        End If
+    End If
+    If p.LineSpacingRule = wdLineSpaceExactly And p.LineSpacing < h.Height And (sua Or Len(p.Range.Text) = 2) Then
+        XetAnh = True
+        If sua Then p.LineSpacingRule = wdLineSpaceSingle
+    End If
+End Function
+
 Private Function AnhVua(doc As Document) As String
-    Dim h As InlineShape, p As Paragraph, ps As PageSetup, rong As Double, cao As Double, k As Double, n As Long, doiNay As Boolean
+    Dim h As InlineShape, p As Paragraph, n As Long, doiNay As Boolean
     For Each h In doc.InlineShapes
         Set p = h.Range.Paragraphs(1)
         If Not p.Range.Information(wdWithInTable) Then
-            doiNay = False
-            Set ps = h.Range.Sections(1).PageSetup
-            rong = ps.PageWidth - ps.LeftMargin - ps.RightMargin - ps.Gutter
-            If ps.TextColumns.Count > 1 Then rong = ps.TextColumns(1).Width
-            cao = ps.PageHeight - ps.TopMargin - ps.BottomMargin - 24
-            k = 1
-            If h.Width > rong + 0.5 Then k = rong / h.Width
-            If h.Height * k > cao + 0.5 Then k = cao / h.Height
-            If k < 1 Then
-                rong = h.Width * k
-                cao = h.Height * k
-                h.LockAspectRatio = msoFalse
-                h.Width = rong
-                h.Height = cao
-                h.LockAspectRatio = msoTrue
-                doiNay = True
-            End If
-            If p.LineSpacingRule = wdLineSpaceExactly Then
-                p.LineSpacingRule = wdLineSpaceSingle
-                doiNay = True
-            End If
+            doiNay = XetAnh(h, True)
             If Len(p.Range.Text) = 2 And (p.Alignment <> wdAlignParagraphCenter Or p.FirstLineIndent <> 0) Then
                 p.FirstLineIndent = 0
                 p.LeftIndent = 0

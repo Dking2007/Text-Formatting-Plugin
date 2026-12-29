@@ -78,6 +78,18 @@ for a, b in sai.items():
 for x in ("hòa hoà thủy thuỷ khuỷu giếng gìn quốc uỷ ngoằn ngoèo khuya xoong gì yêu huỳnh", "khả năng xuất khẩu, hồ sơ xuất cảnh, giám sát nhập khẩu",
           "lịch sử lý luận", "Bắc Kạn, Đắk Lắk", "điểm đ) khoản 1; UBND, HĐND", "số 05/BC-SVH, a@b.vn, 1.250,5", "tiếp xúc tích cực", "Mát-xcơ-va", "BCHTƯ"):
     assert not ct.kiem(x), (x, ct.kiem(x))
+assert ct.kiem("được hướng dẩn./.") == [("hướng dẩn", "hướng dẫn")] and ct.kiem("biểu mẫu củ .") == [("mẫu củ", "mẫu cũ"), ("củ .", "củ.")]
+# Hộp của Word vẽ các mã E766 đến E864 thành dấu chấm
+bieu_tuong = [m[1] for m in re.finditer(r'\|([0-9A-F]{4})"\n', (d.GOC / "src/CongCu.bas").read_text(encoding="utf-8"))]
+assert len(bieu_tuong) == 24 and not [x for x in bieu_tuong if 0xE766 <= int(x, 16) <= 0xE864], bieu_tuong
+# Viết hoa
+hoa = {"tại hà nội và tỉnh nghệ an": ["Hà Nội", "Nghệ An"], "theo nghị định số 30/2020/NĐ-CP của chính phủ": ["Chính phủ", "Nghị định số"],
+       "Đã nộp báo cáo. văn phòng tổng hợp.": ["cáo. Văn"], "a) rà soát hồ sơ;": ["Rà"], "Ủy Ban Nhân Dân tỉnh": ["Ủy ban nhân dân"]}
+for a, b in hoa.items():
+    assert [x[1] for x in ct.viet_hoa(a)] == b, (a, ct.viet_hoa(a))
+assert ct.viet_hoa("các đơn vị thực hiện", "Yêu cầu:") and not ct.viet_hoa("bị ngắt thành đoạn riêng", "chép từ PDF nên mỗi dòng")
+for x in ("công nghệ an toàn, tương lai châu Á, an ninh bình thường, chiều cao bằng 2 m", "tổ chức phi chính phủ", "TP. hồ sơ, v.v. và tr. 5", "UBND TỈNH HÀ NỘI"):
+    assert not ct.viet_hoa(x), (x, ct.viet_hoa(x))
 for b in ct.NHAM.values():
     assert all(map(ct.hop_le, b.split())), b
 for f in (d.GOC / "docs").glob("*.md"):      # văn bản đã soát tay thì không được báo

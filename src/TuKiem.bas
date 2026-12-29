@@ -396,6 +396,17 @@ Private Sub ThuViec()
     Can ChuDung("ND30", "luu", "- Lưu VT, VP") = "- Lưu: VT, VP", "sửa dòng Lưu sai"
     Can ChuDung("ND30", "ten_hoa", "NGUYỄN VĂN ĐỨC") = "Nguyễn Văn Đức", "viết lại họ tên sai"
     Can ChuDung("ND30", "ket", "Đề nghị thực hiện.") = "Đề nghị thực hiện./.", "dấu kết thúc sai"
+    Can ChuDung("ND30", "so_cv", "Số:  7 / CV-STD") = "Số: 7/STD" And GonSo("Số:       /QĐ-STD") = "Số:       /QĐ-STD", "gọn số ký hiệu sai"
+    Can DiaDanhHoa("thành phố hồ chí minh, ngày 6") = "Thành phố Hồ Chí Minh, ngày 6" And DiaDanhHoa("Hà Nội, ngày 6") = "Hà Nội, ngày 6", "viết hoa địa danh sai"
+    Can KinhGuiDung("KÍNH GỬI:  Các phòng") = "Kính gửi: Các phòng" And KinhGuiDung("Kính gửi:") = "Kính gửi:", "sửa Kính gửi sai"
+    Can ChuDung("ND30", "ky_cham", "TL GIÁM ĐỐC") = "TL. GIÁM ĐỐC" And ChuDung("ND30", "ten_hoa", "ThS. NGUYỄN VĂN A") = "ThS. Nguyễn Văn A", "sửa khối ký sai"
+    MoTam "Theo nghị định số 30/2020/NĐ-CP, văn phòng tại hà nội đã nộp báo cáo. các phòng xem lại:" & vbCr & "a) rà soát hồ sơ tại Hà Nội;"
+    Set ds = SoatVanBan(tam, "|")
+    s = ""
+    truoc = SuaHetChu(tam, ds, "|", s)
+    Can truoc = "", truoc
+    Can tam.Content.Text = "Theo Nghị định số 30/2020/NĐ-CP, văn phòng tại Hà Nội đã nộp báo cáo. Các phòng xem lại:" & vbCr & "a) Rà soát hồ sơ tại Hà Nội;" & vbCr, "viết hoa: " & tam.Content.Text
+    DongTam
     MoTam "ĐỘC LẬP - TỰ DO - HẠNH PHÚC" & vbCr & "Hà Nội ngày 6 tháng 1 năm 2026" & vbCr & "Hết."
     s = GanTay(tam, tam.Range(0, 5).Paragraphs, "TieuNgu") & GanTay(tam, tam.Paragraphs(2).Range.Paragraphs, "DiaDanh")
     Can s = "", s
@@ -463,6 +474,18 @@ Private Sub ThuCongCu()
         t.Columns(i).Width = 220
     Next
     tam.Range(0, 0).Select
+    t.Cell(2, 2).Range.Font.Name = "Arial"
+    t.Cell(3, 2).Range.Font.Size = 17
+    t.Cell(3, 2).Range.ParagraphFormat.Alignment = 2
+    s = XetBang(t, False)
+    Can InStr(1, s, "Lẫn phông", vbBinaryCompare) > 0 And InStr(1, s, "Nhiều cỡ", vbBinaryCompare) > 0 And InStr(1, s, "Căn lề", vbBinaryCompare) > 0, "không thấy bảng lệch: " & s
+    s = XetBang(t, True)
+    Can XetBang(t, False) = "", "sửa bảng xong vẫn còn: " & XetBang(t, False)
+    t.AllowAutoFit = False
+    t.Columns(1).Width = 600
+    Can TranLe(t), "không thấy bảng tràn lề"
+    VuaLe t
+    Can Not TranLe(t), "sửa xong bảng vẫn tràn lề"
     Chay "bang_vua"
     tam.Repaginate
     With tam.Sections(1).PageSetup
