@@ -79,7 +79,7 @@ Public Function DoanLoai(ByVal chu As String, ByVal he As String, ByVal cot As L
         DoanLoai = "-"
         If he = "DANG" And pha = 0 Then
             If k = "*" Then DoanLoai = "DauSao"
-            If truoc = "TrichYeu" Then DoanLoai = "NamGach"
+            If truoc = "TrichYeu" Or truoc = "TenLoai" Then DoanLoai = "NamGach"
         End If
     ElseIf pha = 0 Then
         DoanLoai = PhanDau(t, k, he, cot, giua, dam)
@@ -106,7 +106,8 @@ Private Function PhanDau(ByVal t As String, ByVal k As String, ByVal he As Strin
         kq = "SoKyHieu"
     ElseIf k Like "v/v*" And Len(k) < 300 Then
         kq = "TrichYeuCongVan"
-    ElseIf k Like "*ngay*thang*nam*" And Len(k) < 60 And Not (k Like "can cu*") And Not (k Like "so[: ]*") Then
+    ElseIf k Like "*ngay*thang*nam*" And Len(k) < 60 And Not (k Like "can cu*") And Not (k Like "so[: ]*") And Not (k Like "*:*") _
+            And truoc <> "TenLoai" And truoc <> "TrichYeu" And truoc <> "NamGach" Then       ' "Hôm nay, ngày ..." của biên bản là lời văn
         kq = "DiaDanh"
     ElseIf k Like "kinh gui*" Then
         kq = "KinhGui"
@@ -114,6 +115,8 @@ Private Function PhanDau(ByVal t As String, ByVal k As String, ByVal he As Strin
         kq = "KinhTrinh"
     ElseIf cot > 0 Then
         If truoc = "TrichYeuCongVan" And cot = 1 Then
+            kq = "TrichYeuCongVan"
+        ElseIf truoc = "SoKyHieu" And cot = 1 And k Like "ve viec *" Then       ' công văn của Đảng
             kq = "TrichYeuCongVan"
         ElseIf cot = 1 And LaHoa(t) Then
             kq = "CoQuanBanHanh"
@@ -124,6 +127,8 @@ Private Function PhanDau(ByVal t As String, ByVal k As String, ByVal he As Strin
         kq = "LenhBanHanh"
     ElseIf LaHoa(t) And InStr(1, TenCacLoai(), "," & k & ",", vbBinaryCompare) > 0 Then
         kq = "TenLoai"
+    ElseIf k Like "chuong *" And Len(k) < 13 Then       ' căn giữa ngay dưới trích yếu
+        kq = "Chuong"
     ElseIf k Like "(kem theo*" Then
         kq = "KemTheo"
     ElseIf coLenh And (k Like "can cu *" Or k Like "theo de nghi *" Or k Like "xet de nghi *") Then
@@ -148,7 +153,8 @@ Private Function PhanThan(ByVal t As String, ByVal k As String, ByVal he As Stri
         pha = 3       ' Nơi nhận và chức vụ chung một dòng: hai cột căn bằng dấu cách, không đoán tiếp
     ElseIf cot > 0 Then
         kq = "-"
-        If LaHoa(t) And (k Like "tm.*" Or k Like "kt.*" Or k Like "tl.*" Or k Like "tuq.*" Or k Like "t/m*" Or k Like "k/t*" Or k Like "t/l*" Or k = "thu ky" Or k = "chu toa" Or k = "chu tri") Then
+        If LaHoa(t) And (k Like "tm.*" Or k Like "kt.*" Or k Like "tl.*" Or k Like "tuq.*" Or k Like "t/m*" Or k Like "k/t*" Or k Like "t/l*" Or k = "thu ky" Or k = "chu toa" Or k = "chu tri" _
+                Or k Like "nguoi ghi bien ban*" Or k Like "chu tri hoi *" Or k Like "chu tri cuoc hop*" Or k Like "dai dien ben *") Then
             pha = 2
             kq = PhanCuoi(t, k, he, cot)
         End If
@@ -161,7 +167,7 @@ Private Function PhanThan(ByVal t As String, ByVal k As String, ByVal he As Stri
     ElseIf truoc = "Chuong" Then
         kq = IIf(LaHoa(t), "TenChuong", "")
     ElseIf k Like "dieu #*" And Not (k Like "*[.;:]") And Len(k) < 200 Then
-        kq = IIf(dam, "Dieu", "")          ' tên điều phải đậm, không đậm thì có thể là lời văn
+        kq = IIf(dam, "Dieu", "NoiDung")   ' chưa đậm thì TimTieuDe xét tiếp theo dòng bên dưới
     ElseIf giua Then
         kq = ""
     ElseIf ChiGom(m, "IVXL") And m <> "" Then
@@ -251,6 +257,10 @@ Public Function NhanDienVanBan(doc As Document, n As Long) As String
         s = CStr(p.Style)
         If Left$(s, 5) = he & " " Then
             GhiNhan Mid$(s, 6), cot
+            If cot = 0 And Mid$(s, 6) = "NoiDung" Then      ' lần trước chưa nhận ra tiêu đề khoản thì lần này xét lại
+                dsDoan.Add p
+                dsLoai.Add "NoiDung"
+            End If
         ElseIf p.Range.ListFormat.ListType = 0 And Not (UCase$(s) Like "TOC*") Then
             ' Đoạn đánh số tự động: đổi style làm mất số, nên để người dùng tự gắn
             loai = DoanLoai(p.Range.Text, he, cot, p.Alignment = wdAlignParagraphCenter, p.Range.Font.Bold = True)
@@ -264,6 +274,7 @@ Public Function NhanDienVanBan(doc As Document, n As Long) As String
         End If
     Next
     XepCoQuan coQuan, dsDoan, dsLoai
+    TimTieuDe he, dsDoan, dsLoai
     n = dsDoan.Count
     GanDanhSach doc, he, dsDoan, dsLoai
     NhanDienVanBan = KetThucThay(doc, "", dai, ma)
@@ -273,6 +284,40 @@ Hong:
     If theo Then doc.TrackRevisions = True
     NhanDienVanBan = KetThucThay(doc, loi, -1)
 End Function
+
+' "1. Rà soát hồ sơ" không đậm vẫn là tiêu đề khoản: đứng riêng một dòng, không có dấu cuối câu, dưới nó là điểm hoặc lời văn
+' Xong thì bỏ khỏi danh sách những đoạn đã mang đúng loại.
+Private Sub TimTieuDe(ByVal he As String, dsDoan As Collection, dsLoai As Collection)
+    Dim p As Paragraph, x As Variant, loai() As String, s As String, i As Long, cho As Boolean, dieu As Boolean, coChuong As Boolean, kqDoan As New Collection, kqLoai As New Collection
+    If dsDoan.Count = 0 Then Exit Sub
+    ReDim loai(1 To dsDoan.Count)
+    For Each x In dsLoai
+        i = i + 1
+        loai(i) = x
+    Next
+    i = 0
+    For Each p In dsDoan
+        i = i + 1
+        s = ChuTrong(p.Range.Text)
+        If loai(i) = "Chuong" Then coChuong = True
+        If dieu And i > 1 Then
+            If Not KhongDau(Left$(s, 9)) Like "dieu #*" And loai(i) <> "NoiNhan" Then loai(i - 1) = "Dieu"
+        End If
+        dieu = loai(i) = "NoiDung" And (coChuong Or Not coLenh) And KhongDau(Left$(s, 9)) Like "dieu #*" And Len(s) < 200 And Not s Like "*[.;:,/]"
+        If cho And loai(i) = "NoiDung" And Not s Like "#*" Then loai(i - 1) = "KhoanTieuDe"
+        cho = he = "ND30" And loai(i) = "NoiDung" And (s Like "#.[!0-9]*" Or s Like "##.[!0-9]*") And Len(s) < 120 And Not s Like "*[.;:,/]"
+    Next
+    i = 0
+    For Each p In dsDoan
+        i = i + 1
+        If CStr(p.Style) <> he & " " & loai(i) Then
+            kqDoan.Add p
+            kqLoai.Add loai(i)
+        End If
+    Next
+    Set dsDoan = kqDoan
+    Set dsLoai = kqLoai
+End Sub
 
 Private Function ChiChu(ByVal s As String) As String
     ChiChu = Replace(Replace(Replace(Replace(Replace(Replace(s, " ", ""), vbTab, ""), ChrW(160), ""), vbCr, ""), Chr$(11), ""), Chr$(7), "")

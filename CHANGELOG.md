@@ -1,5 +1,15 @@
 # Lịch sử thay đổi
 
+## 0.8.0, thử nghiệm, 29/12/2026
+
+- **Xử lý văn bản, một nút làm hết.** Chuyển phông, nhận diện, dọn, sửa chính tả, sửa thể thức rồi kiểm lại trong một lần bấm. Xong thì liệt kê đã sửa gì, còn gì cần bạn quyết. Hoàn tác đưa về đúng như trước.
+- **Những mục trước đây chỉ báo nay sửa được:** điểm nhảy cóc (a, b, d), mục nhảy số (1, 3), học vị trước tên người ký, "Như trên" trong quyết định, chỗ tô sáng, số Điều nhảy cóc. Điểm, mục chỉ đánh lại khi không có chỗ nào viện dẫn tới số cũ. Số Điều và chỗ tô sáng thì hỏi trước.
+- **Phông chữ.** Thêm bảng mã VPS, VISCII và dấu rời. Nhận ra chữ vỡ theo nội dung, kể cả khi file đã bị đổi sang Arial. Mọi chữ về Times New Roman, kể cả phông ẩn của chữ có dấu.
+- **Học vị** nhận đủ ThS, TS, PGS.TS, GS.TS, BS.CKII, Tiến sĩ, Thạc sĩ. Trường học, bệnh viện, viện, công an, quân đội được ghi học vị, quân hàm nên không báo.
+- **Liên kết văn bản:** nhân bản để soạn số mới, soạn công văn trả lời, tạo văn bản có sẵn căn cứ, chèn câu viện dẫn đọc từ file khác.
+- **Kiểm thêm:** thành phần bắt buộc còn thiếu, chữ "Điều ..." chưa đậm, khoảng trước sau quá rộng.
+- Ribbon xếp lại theo ba bước Tạo, Xử lý, Hoàn tất. Nút Tự kiểm chuyển vào Trợ giúp, tên mới là Kiểm tra bộ cài khi tool lỗi.
+
 ## 0.7.2, thử nghiệm, 29/12/2026
 
 - Kiểm tra báo trang trắng ở cuối văn bản và bỏ được dòng trống, ngắt trang thừa gây ra nó.

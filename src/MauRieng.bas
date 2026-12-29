@@ -193,6 +193,11 @@ Public Function DocBien(d As Document, ByVal ten As String) As String
     Next
 End Function
 
+Public Function BanSao(doc As Document) As Document
+    Set BanSao = MoXml(doc.WordOpenXML)
+    If BanSao Is Nothing Then Err.Raise 1000, , "Word không mở được bản sao của văn bản."
+End Function
+
 ' Bản sao đủ mọi phần, kể cả chữ chưa lưu, mà không đổi tên hay trạng thái của văn bản gốc
 Private Function MoXml(ByVal s As String) As Document
     Dim b() As Byte, n As Integer
@@ -206,7 +211,7 @@ Private Function MoXml(ByVal s As String) As Document
 End Function
 
 ' File từ nơi khác có thể trỏ tới một file mẫu chứa macro ở xa, nên tắt macro trong lúc mở
-Private Function MoKin(ByVal duong As String, ByVal chiDoc As Boolean) As Document
+Public Function MoKin(ByVal duong As String, ByVal chiDoc As Boolean) As Document
     Dim muc As Long
     muc = Application.AutomationSecurity
     Application.AutomationSecurity = 3

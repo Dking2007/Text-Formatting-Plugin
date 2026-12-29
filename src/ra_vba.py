@@ -1,5 +1,16 @@
-"""Rà các lỗi Word từ chối biên dịch mà LibreOffice bỏ qua: dòng quá dài, sai số tham số, biến ByRef khác kiểu, tên bị che."""
+"""Rà các lỗi Word từ chối biên dịch mà LibreOffice bỏ qua: dòng quá dài, sai số tham số, biến ByRef khác kiểu, tên bị che, tên chưa khai báo."""
 import re
+
+# Từ khóa của VBA và tên có sẵn trong Word mà mã đang dùng. Dùng thêm tên nào thì ghi thêm vào đây.
+CO_SAN = set("""
+abs access activedocument activewindow and application array as ascw binary boolean byte case cell choose chr chrw clng close
+collection contentcontrol contentcontrols createobject cstr date deletesetting dim dir do document documents double each else
+elseif end environ erase err error exit false field font for format freefile function getallsettings getsetting goto headerfooter
+hex hong if iif in inlineshape instr instrrev int integer is isempty isobject join kill lbound lcase left len like long loop ltrim
+me mid millimeterstopoints mod name new next not nothing now object on open options or pagesetup paragraph paragraphformat put
+range redim replace resume rgb right round rtrim savesetting section select selection set shape split static step string style sub
+table tableofcontents then timer to trim true typename ubound ucase unload val variable variant while with write year
+""".split())
 
 
 def gop(m):
@@ -51,11 +62,18 @@ def ra(modules):
         ma[t] = "\n".join(map(bo_chu, gop(m).splitlines()))
         for k in re.finditer(r"^(Private |Public )?(Function|Sub) (\w+)\((.*?)\)(?: As \w+)?\s*$(.*?)^End \2", ma[t], re.M | re.S):
             ham.append((t, k[3], k[1] != "Private ", tham_so(k[4]), k[5]))
+    chung = {t.lower() for t, _, _ in modules} | {x[1].lower() for x in ham}
+    for m in ma.values():
+        chung |= {k.lower() for k in re.findall(r"(?m)^Public (?:Const |WithEvents )?(\w+)(?:\(\))?(?: As | =)", m)}
     for t, n, _, pa, than in ham:
         dau = re.split(r"^(?:Private |Public )?(?:Function|Sub) ", ma[t], maxsplit=1, flags=re.M)[0]
         cuc = {**bien(than), **{a: k for _, a, k, _ in pa}}
         v = {**bien(dau), **cuc}
         loi += [f"{t}.{n}: {a} khai báo hai lần" for _, a, _, _ in pa if a in bien(than)]
+        rieng = {a.lower() for a in re.findall(r"(\w+)(?:\([^)]*\))? (?:As|=) ", dau)} | set(cuc)
+        for a in sorted(set(re.findall(r"(?<![\w.&])([A-Za-z_]\w*)(?!\s*:=)\b", re.sub(r"(?m)^\w+:", "", than)))):
+            if a.lower() not in rieng | chung | CO_SAN and not a.lower().startswith(("wd", "vb", "mso")):
+                loi.append(f"{t}.{n}: {a} chưa khai báo")
         for dong in than.splitlines():
             for k in re.finditer(r"(?<![.\w])(\w+)(\(| )", dong):
                 ten = k[1].lower()

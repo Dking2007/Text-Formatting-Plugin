@@ -22,7 +22,7 @@ import vba_bin  # noqa: E402
 MODULES = [("ThisDocument", "doc"), ("Chung", "bas"), ("DuLieu", "bas"), ("clsLoi", "cls"), ("clsNut", "cls"),
            ("frmHop", "frm"), ("KiemTra", "bas"), ("DuongKe", "bas"), ("BoCuc", "bas"), ("SuaChu", "bas"), ("ChuanHoa", "bas"), ("NhanDien", "bas"), ("DonDep", "bas"),
            ("CongCu", "bas"),
-           ("PhongCu", "bas"), ("ChinhTa", "bas"), ("TaoMoi", "bas"), ("MauRieng", "bas"), ("GiaoDien", "bas"), ("HopMau", "bas"), ("TuKiem", "bas"), ("Ribbon", "bas")]
+           ("PhongCu", "bas"), ("ChinhTa", "bas"), ("TaoMoi", "bas"), ("MauRieng", "bas"), ("LienKet", "bas"), ("XuLy", "bas"), ("GiaoDien", "bas"), ("HopMau", "bas"), ("TuKiem", "bas"), ("Ribbon", "bas")]
 HAY_DUNG = {"18-cong-van", "02a-quyet-dinh-truc-tiep", "16-to-trinh", "14-bao-cao", "10-ke-hoach", "07-thong-bao", "15-bien-ban"}
 CAN = {"both": 3, "center": 1, "left": 0}
 # style -> (tên hiện ra, ô trên tờ giấy)
@@ -97,6 +97,11 @@ def danh_muc():
                             "1" if file in HAY_DUNG and not dang else "0"))
 
 
+def ma_chu(s):
+    """Viết sẵn bằng V("...") để NFC lúc đóng gói không ghép mất dấu rời."""
+    return 'V("' + re.sub(r"[^\x00-\x7f]", lambda m: f"~{ord(m[0]):04X}", s) + '")'
+
+
 def du_lieu():
     ds = list(danh_muc())
     dong = ["Option Explicit", "' Sinh bởi dong_goi.py từ khung/, không sửa tay", "Public Function DanhMuc() As String",
@@ -147,9 +152,15 @@ def du_lieu():
     dong += [f'    s = s & "{"|".join(nham[i:i + 8])}|"' for i in range(0, len(nham), 8)]
     dong += ["    CumNham = s", "End Function"]
     for ten_ham, s in (("TcvnTu", phong_cu.TCVN_TU), ("TcvnRa", phong_cu.TCVN_RA), ("VniTu", phong_cu.VNI_TU), ("VniRa", phong_cu.VNI_RA),
-                       ("VniDoi", "".join(f"|{a}{b}" for a, b in phong_cu.VNI_DOI.items()))):
+                       ("VniDoi", "".join(f"|{a}{b}" for a, b in phong_cu.VNI_DOI.items())),
+                       ("VpsTu", phong_cu.VPS_TU), ("VpsRa", phong_cu.VPS_RA), ("VisciiTu", phong_cu.VISCII_TU), ("VisciiRa", phong_cu.VISCII_RA),
+                       ("ToHop", "".join(f"|{a}{b}" for a, b in phong_cu.TO_HOP.items()))):
         dong += ["", f"Public Function {ten_ham}() As String", "    Dim s As String"]
         dong += [f'    s = s & "{s[i:i + 80]}"' for i in range(0, len(s), 80)] + [f"    {ten_ham} = s", "End Function"]
+    dong += ["", "Public Function MaCuCua(ByVal kieu As String) As String", "    Select Case kieu"]
+    mau = "Cộng hòa xã hội chủ nghĩa Việt Nam, nghị quyết số 5"
+    dong += [f'        Case "{k}": MaCuCua = {ma_chu(phong_cu.ma_cu(mau, k))}' for k in ("tcvn", "vni", "vps", "viscii", "tohop")]
+    dong += ["    End Select", "End Function"]
     for ten_ham, ds_tu in (("TuLap", chinh_ta.LAP), ("TenRieng", chinh_ta.TEN_RIENG), ("TiengSau", chinh_ta.SAU_DUNG)):
         dong += ["", f"Public Function {ten_ham}() As String", f'    {ten_ham} = " {" ".join(ds_tu)} "', "End Function"]
     dong += ["", "Public Function TenVietHoa() As String", "    Dim s As String"]

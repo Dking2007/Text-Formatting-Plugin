@@ -16,7 +16,7 @@ Private dsD As Collection
 
 ' ---------- Hỏi ----------
 ' Trả về "n1", "n2" hoặc "n3"; đóng hộp tính là n3
-Private Function Hoi(ByVal s As String, ByVal n1 As String, ByVal n2 As String, ByVal n3 As String) As String
+Public Function Hoi(ByVal s As String, ByVal n1 As String, ByVal n2 As String, ByVal n3 As String) As String
     Dim f As New frmHop
     f.Tag = "hoi"
     f.DatKho 360, 138

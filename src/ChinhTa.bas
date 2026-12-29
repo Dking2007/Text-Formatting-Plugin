@@ -224,6 +224,30 @@ Private Function LaAscii(ByVal s As String) As Boolean
     LaAscii = True
 End Function
 
+' Trong các tiếng có ký tự ngoài ASCII: tong tiếng, dung tiếng đúng luật âm tiết. Để biết chữ có bị vỡ không.
+Public Sub DemTieng(ByVal s As String, dung As Long, tong As Long)
+    Dim x As Variant
+    dung = 0: tong = 0
+    For Each x In Array(".", ",", ";", ":", "!", "?", "(", ")", "[", "]", "/", "-", """", "'", vbTab, vbCr, Chr$(7), Chr$(11), ChrW(160), _
+            ChrW(8220), ChrW(8221), ChrW(8216), ChrW(8217), ChrW(8211), ChrW(8212), ChrW(8230))
+        s = Replace(s, x, " ")
+    Next
+    For Each x In Split(s, " ")
+        If x <> "" Then
+            If Not LaAscii(x) Then
+                tong = tong + 1
+                If DungHoa(x) Then dung = dung - (HopLe(LCase$(x)) Or (x = UCase$(x) And LaAscii(Replace(x, "Đ", ""))))
+                If tong = 60 Then Exit Sub
+            End If
+        End If
+    Next
+End Sub
+
+' Không lẫn hoa thường giữa chữ: đọc sai bảng mã hay ra kiểu NƯi, nhỈn
+Private Function DungHoa(ByVal s As String) As Boolean
+    DungHoa = (s = UCase$(s)) Or (Mid$(s, 2) = LCase$(Mid$(s, 2)))
+End Function
+
 ' Chữ nước ngoài, viết tắt, tên riêng: luật âm tiết không kết luận được
 Private Function BoQua(ByVal tu As String, ByVal dauCau As Boolean) As Boolean
     Dim a As Long, b As Long, g As String

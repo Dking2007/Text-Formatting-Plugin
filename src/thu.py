@@ -1,6 +1,7 @@
 """Tự kiểm bộ đóng gói: python src/thu.py"""
 import re
 import struct
+import unicodedata
 
 import chinh_ta as ct
 import dong_goi as d
@@ -58,7 +59,7 @@ Private Sub B1()
     s = "%s"
 End Sub
 """ % ("z" * 1100)
-assert len(ra_vba.ra([("X", "bas", xau)])) == 3
+assert len(loi := ra_vba.ra([("X", "bas", xau)])) == 4 and any("s chưa khai báo" in x for x in loi), loi
 assert not (hong := ra_vba.ra(list(d.ma_nguon()))), hong
 # Hàm nào tách chuỗi rồi lấy ngay phần tử đầu thì phải chịu được chuỗi rỗng: Split("") trong Word không có phần tử nào
 assert re.search(r'If s = "" Then Exit Function.*\n    m = Split', (d.GOC / "src/Chung.bas").read_text(encoding="utf-8"))
@@ -67,6 +68,13 @@ assert re.search(r'If s = "" Then Exit Function.*\n    m = Split', (d.GOC / "src
 nguyen_am = "àảãáạăằẳẵắặâầẩẫấậđèẻẽéẹêềểễếệìỉĩíịòỏõóọôồổỗốộơờởỡớợùủũúụưừửữứựỳỷỹýỵ"
 assert len(set(pc.TCVN_TU)) == len(pc.TCVN_TU) == len(pc.TCVN_RA) and set(nguyen_am) <= set(pc.TCVN_RA)
 assert set(nguyen_am) <= set(pc.VNI_DOI.values()) | set(pc.VNI_RA)
+for k in (pc.VPS_RA, pc.VISCII_RA):      # chỉ thiếu các chữ hoa nằm ở mã điều khiển
+    assert len(set(k)) == len(k) and set(nguyen_am) <= set(k)
+for c in nguyen_am + nguyen_am.upper():
+    x = ""
+    for h in unicodedata.normalize("NFD", c):
+        x = pc.TO_HOP.get(h + x, x + h)
+    assert x == c, c
 assert pc.ma_cu("Cộng hòa xã hội chủ nghĩa Việt Nam", "tcvn") == "Céng hßa x· héi chñ nghÜa ViÖt Nam"
 assert pc.ma_cu("Cộng hòa xã hội chủ nghĩa Việt Nam", "vni") == "Coäng hoøa xaõ hoäi chuû nghóa Vieät Nam"
 

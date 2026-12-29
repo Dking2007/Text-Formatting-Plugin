@@ -2,20 +2,41 @@
   <ribbon>
     <tabs>
       <tab id="nd30Tab" label="Thể thức" insertAfterMso="TabReviewWord">
-        <group id="nd30Tao" label="1. Tạo mới" image="tao">
+        <group id="nd30Tao" label="1. Tạo" image="tao">
           <button id="nd30BtnTao" size="large" label="Tạo văn bản" image="tao" tag="tao" onAction="Lenh" screentip="Tạo văn bản" supertip="Chọn trong 64 khung hành chính và văn bản Đảng, điền thông tin rồi tạo."/>
-          <button id="nd30Cv" label="Công văn" imageMso="FileNew" tag="18-cong-van" onAction="Lenh"/>
-          <button id="nd30Qd" label="Quyết định" imageMso="FileMarkAsFinal" tag="02a-quyet-dinh-truc-tiep" onAction="Lenh"/>
-          <button id="nd30Ttr" label="Tờ trình" imageMso="FileCheckIn" tag="16-to-trinh" onAction="Lenh"/>
-          <button id="nd30Bc" label="Báo cáo" imageMso="CreateReport" tag="14-bao-cao" onAction="Lenh"/>
-          <button id="nd30Kh" label="Kế hoạch" imageMso="CalendarInsert" tag="10-ke-hoach" onAction="Lenh"/>
-          <button id="nd30Tb" label="Thông báo" imageMso="NewMailMessage" tag="07-thong-bao" onAction="Lenh"/>
-          <button id="nd30Mau" label="Mẫu của tôi" imageMso="FileOpen" tag="mau" onAction="Lenh" screentip="Mẫu của tôi" supertip="Chọn một mẫu bạn đã lưu, điền các ô thay đổi rồi tạo văn bản mới. Tạo hàng loạt từ Excel, xuất và nhập mẫu bằng file cũng ở đây."/>
-          <button id="nd30LuuMau" label="Lưu thành mẫu" imageMso="FileSaveAs" tag="luumau" onAction="Lenh" screentip="Lưu văn bản đang mở thành mẫu" supertip="Bôi đen những chỗ hay thay đổi để làm ô điền. Văn bản đang mở không bị đổi."/>
-          <button id="nd30Doan" label="Đoạn hay dùng" imageMso="QuickPartsInsertGallery" tag="doan" onAction="Lenh" screentip="Đoạn hay dùng" supertip="Lưu căn cứ, câu kết, danh sách nơi nhận rồi chèn lại vào chỗ con trỏ bằng một lần bấm."/>
+          <menu id="nd30Nhanh" label="Tạo nhanh" imageMso="FileNew" screentip="Tạo nhanh" supertip="Sáu loại hay dùng, mở thẳng hộp điền.">
+            <button id="nd30Cv" label="Công văn" imageMso="FileNew" tag="18-cong-van" onAction="Lenh"/>
+            <button id="nd30Qd" label="Quyết định" imageMso="FileMarkAsFinal" tag="02a-quyet-dinh-truc-tiep" onAction="Lenh"/>
+            <button id="nd30Ttr" label="Tờ trình" imageMso="FileCheckIn" tag="16-to-trinh" onAction="Lenh"/>
+            <button id="nd30Bc" label="Báo cáo" imageMso="CreateReport" tag="14-bao-cao" onAction="Lenh"/>
+            <button id="nd30Kh" label="Kế hoạch" imageMso="CalendarInsert" tag="10-ke-hoach" onAction="Lenh"/>
+            <button id="nd30Tb" label="Thông báo" imageMso="NewMailMessage" tag="07-thong-bao" onAction="Lenh"/>
+          </menu>
+          <menu id="nd30Lk" label="Từ văn bản này" imageMso="Copy" screentip="Từ văn bản này" supertip="Nhân bản, trả lời, soạn tiếp hoặc viện dẫn. Số, ngày, cơ quan, trích yếu được lấy tự động.">
+            <button id="nd30LkNhan" label="Nhân bản thành văn bản mới" imageMso="Copy" tag="lk:nhan" onAction="Lenh" screentip="Nhân bản thành văn bản mới" supertip="Bản mới giống hệt, để trống số và ngày ban hành. Bản gốc giữ nguyên."/>
+            <button id="nd30LkTl" label="Soạn công văn trả lời" imageMso="Reply" tag="lk:traloi" onAction="Lenh" screentip="Soạn công văn trả lời" supertip="Điền sẵn nơi nhận và câu “trả lời Công văn số... ngày... của...”."/>
+            <button id="nd30LkTheo" label="Soạn văn bản khác theo bản này" imageMso="FileNew" tag="lk:theo" onAction="Lenh" screentip="Soạn văn bản khác theo bản này" supertip="Mang trích yếu, nơi nhận sang và đưa văn bản này vào dòng căn cứ."/>
+            <button id="nd30LkVien" label="Chèn viện dẫn từ file khác" imageMso="HyperlinkInsert" tag="lk:vien" onAction="Lenh" screentip="Chèn viện dẫn từ file khác" supertip="Chọn một hay nhiều file. Tool đọc số, ngày, cơ quan, trích yếu rồi viết câu viện dẫn vào chỗ con trỏ."/>
+          </menu>
+          <menu id="nd30Mm" label="Mẫu của tôi" imageMso="FileOpen" screentip="Mẫu của tôi" supertip="Mẫu bạn đã lưu và các đoạn hay dùng.">
+            <button id="nd30Mau" label="Mở Mẫu của tôi" imageMso="FileOpen" tag="mau" onAction="Lenh" screentip="Mẫu của tôi" supertip="Chọn một mẫu bạn đã lưu, điền các ô thay đổi rồi tạo văn bản mới. Tạo hàng loạt từ Excel, xuất và nhập mẫu bằng file cũng ở đây."/>
+            <button id="nd30LuuMau" label="Lưu thành mẫu" imageMso="FileSaveAs" tag="luumau" onAction="Lenh" screentip="Lưu văn bản đang mở thành mẫu" supertip="Bôi đen những chỗ hay thay đổi để làm ô điền. Văn bản đang mở không bị đổi."/>
+            <button id="nd30Doan" label="Đoạn hay dùng" imageMso="QuickPartsInsertGallery" tag="doan" onAction="Lenh" screentip="Đoạn hay dùng" supertip="Lưu căn cứ, câu kết, danh sách nơi nhận rồi chèn lại vào chỗ con trỏ bằng một lần bấm."/>
+          </menu>
         </group>
-        <group id="nd30Cu" label="1. File cũ" image="nhan">
-          <button id="nd30BtnNhan" size="large" label="Nhận diện" image="nhan" tag="nhan" onAction="Lenh" screentip="Nhận diện file cũ" supertip="Tìm Quốc hiệu, số ký hiệu, Điều, nơi nhận... để kiểm tra được đủ. Không đổi chữ."/>
+        <group id="nd30Cu" label="2. Xử lý" image="chuan">
+          <button id="nd30Xl" size="large" label="Xử lý văn bản" image="chuan" tag="xuly" onAction="Lenh" screentip="Xử lý văn bản trong một lần bấm" supertip="Tự chuyển phông cũ, nhận diện thành phần, đưa về một phông, sửa chính tả, viết hoa, bảng, ảnh và thể thức rồi kiểm lại. Có danh sách việc đã làm và nút Hoàn tác."/>
+          <button id="nd30BtnKiem" label="Chỉ kiểm tra" image="kiem" tag="kiem" onAction="Lenh" screentip="Kiểm tra thể thức" supertip="Chỉ liệt kê chỗ sai và chỗ cần xem lại, không sửa gì trong văn bản."/>
+          <button id="nd30Ct" label="Soát chính tả" image="chinhta" tag="chinhta" onAction="Lenh" screentip="Soát chính tả offline" supertip="Liệt kê chữ viết sai luật, cụm từ hay nhầm, chữ lặp và lỗi dấu câu, kèm gợi ý. Bấm một lần để sửa hết, hoặc duyệt từng chữ."/>
+          <menu id="nd30Tung" label="Làm từng bước" imageMso="NumberingGallery" screentip="Làm từng bước" supertip="Dành cho lúc bạn chỉ muốn chạy riêng một bước.">
+            <button id="nd30Phong" label="Chuyển phông cũ" imageMso="FontDialog" tag="phong" onAction="Lenh" screentip="Chuyển phông cũ" supertip="Đổi chữ gõ bằng TCVN3, VNI, VPS, VISCII hoặc chữ bị vỡ sang Times New Roman, giữ đậm, nghiêng và cỡ chữ. Làm trước Nhận diện."/>
+            <button id="nd30SoTd" label="Đổi số tự động" imageMso="NumberingGallery" tag="sotd" onAction="Lenh" screentip="Đổi số tự động thành chữ" supertip="Biến số thứ tự do Word tự đánh thành số gõ tay, để Nhận diện đọc được. Gạch đầu dòng giữ nguyên."/>
+            <button id="nd30BtnNhan" label="Nhận diện" imageMso="FindDialog" tag="nhan" onAction="Lenh" screentip="Nhận diện file cũ" supertip="Tìm Quốc hiệu, số ký hiệu, Điều, nơi nhận... để kiểm tra được đủ. Không đổi chữ."/>
+            <button id="nd30Don" label="Dọn khoảng trắng" imageMso="ClearFormatting" tag="don" onAction="Lenh" screentip="Dọn khoảng trắng" supertip="Xóa dấu cách thụt dòng, dấu cách đôi và dòng trống thừa. Các từ giữ nguyên."/>
+            <button id="nd30Noi" label="Nối dòng bị ngắt" imageMso="ParagraphMarks" tag="noi" onAction="Lenh" screentip="Nối dòng bị ngắt" supertip="Bôi đen các dòng của một đoạn chép từ PDF rồi bấm để nối lại."/>
+            <button id="nd30BtnChuan" label="Chỉ sửa định dạng" imageMso="FormatPainter" tag="chuan" onAction="Lenh" screentip="Chuẩn hóa định dạng" supertip="Sửa định dạng nằm ngoài quy định, giữ nguyên chữ. Bấm Ctrl+Z một lần là hoàn tác."/>
+            <button id="nd30Sct" label="Tự sửa chính tả" imageMso="AutoCorrect" tag="suact" onAction="Lenh" screentip="Tự sửa chính tả" supertip="Sửa ngay mọi chữ có gợi ý chắc rồi liệt kê những chữ đã sửa. Chữ không chắc thì để bạn quyết. Ctrl+Z một lần để hoàn tác."/>
+          </menu>
           <menu id="nd30Gan" label="Gắn loại" imageMso="StylesPane" screentip="Gắn loại cho đoạn đang chọn" supertip="Dùng cho đoạn mà Nhận diện không chắc.">
             <menuSeparator id="nd30Gs0" title="Đầu văn bản"/>
             <button id="nd30GQuocHieu" label="Quốc hiệu" tag="gan:QuocHieu" onAction="Lenh"/>
@@ -44,18 +65,13 @@
             <button id="nd30GNoiNhan" label="Chữ “Nơi nhận:”" tag="gan:NoiNhan" onAction="Lenh"/>
             <button id="nd30GNoiNhanMuc" label="Danh sách nơi nhận" tag="gan:NoiNhanMuc" onAction="Lenh"/>
           </menu>
-          <button id="nd30Phong" label="Chuyển phông cũ" imageMso="FontDialog" tag="phong" onAction="Lenh" screentip="Chuyển phông TCVN3, VNI" supertip="Đổi chữ gõ bằng .VnTime, VNI-Times sang Times New Roman, giữ đậm, nghiêng và cỡ chữ. Làm trước Nhận diện."/>
-          <button id="nd30SoTd" label="Đổi số tự động" imageMso="NumberingGallery" tag="sotd" onAction="Lenh" screentip="Đổi số tự động thành chữ" supertip="Biến số thứ tự do Word tự đánh thành số gõ tay, để Nhận diện đọc được. Gạch đầu dòng giữ nguyên."/>
-          <button id="nd30Don" label="Dọn khoảng trắng" imageMso="ClearFormatting" tag="don" onAction="Lenh" screentip="Dọn khoảng trắng" supertip="Xóa dấu cách thụt dòng, dấu cách đôi và dòng trống thừa. Các từ giữ nguyên."/>
-          <button id="nd30Noi" label="Nối dòng bị ngắt" imageMso="ParagraphMarks" tag="noi" onAction="Lenh" screentip="Nối dòng bị ngắt" supertip="Bôi đen các dòng của một đoạn chép từ PDF rồi bấm để nối lại."/>
         </group>
-        <group id="nd30Soat" label="2. Soát văn bản" image="kiem">
-          <button id="nd30BtnKiem" size="large" label="Kiểm tra" image="kiem" tag="kiem" onAction="Lenh" screentip="Kiểm tra thể thức" supertip="Chỉ liệt kê chỗ sai và chỗ cần xem lại, không sửa gì trong văn bản."/>
-          <button id="nd30BtnChuan" size="large" label="Chuẩn hóa" image="chuan" tag="chuan" onAction="Lenh" screentip="Chuẩn hóa định dạng" supertip="Sửa định dạng nằm ngoài quy định, giữ nguyên chữ. Bấm Ctrl+Z một lần là hoàn tác."/>
-          <button id="nd30Ct" size="large" label="Soát chính tả" image="chinhta" tag="chinhta" onAction="Lenh" screentip="Soát chính tả offline" supertip="Liệt kê chữ viết sai luật, cụm từ hay nhầm, chữ lặp và lỗi dấu câu, kèm gợi ý. Bấm một lần để sửa hết, hoặc duyệt từng chữ."/>
-          <button id="nd30Sct" label="Tự sửa chính tả" imageMso="AutoCorrect" tag="suact" onAction="Lenh" screentip="Tự sửa chính tả" supertip="Sửa ngay mọi chữ có gợi ý chắc rồi liệt kê những chữ đã sửa. Chữ không chắc thì để bạn quyết. Ctrl+Z một lần để hoàn tác."/>
+        <group id="nd30Xong" label="3. Hoàn tất" imageMso="FileDocumentInspect">
+          <button id="nd30Cc_soat_guib" label="Kiểm trước khi gửi" imageMso="FileDocumentInspect" tag="cc:soat_gui" onAction="Lenh"/>
+          <button id="nd30DonGui" label="Chấp nhận sửa đổi, xóa ghi chú" imageMso="ReviewAcceptChange" tag="cc:don_gui" onAction="Lenh" screentip="Chấp nhận sửa đổi, xóa ghi chú" supertip="Chấp nhận mọi sửa đổi đang theo dõi và xóa ghi chú bên lề. Xem lại các sửa đổi trước khi bấm."/>
+          <button id="nd30Cc_pdfb" label="Xuất PDF" imageMso="FileSaveAsPdfOrXps" tag="cc:pdf" onAction="Lenh"/>
         </group>
-        <group id="nd30Cc" label="3. Công cụ" image="congcu">
+        <group id="nd30Cc" label="Công cụ" image="congcu">
           <button id="nd30BtnCc" size="large" label="Hộp công cụ" image="congcu" tag="congcu" onAction="Lenh" screentip="Hộp công cụ" supertip="24 công cụ cho chữ, bảng, ảnh, trang và file cũ. Chọn một công cụ, đọc ghi chú rồi bấm Làm ngay."/>
           <menu id="nd30CcHoa" label="Đổi chữ hoa" imageMso="ChangeCaseGallery" screentip="Đổi chữ hoa, chữ thường" supertip="Bôi đen chữ cần đổi trước.">
             <button id="nd30Cc_hoa" label="VIẾT HOA TOÀN BỘ" imageMso="FontSizeIncrease" tag="cc:hoa" onAction="Lenh"/>
@@ -79,12 +95,14 @@
             <button id="nd30Cc_soat_gui" label="Kiểm trước khi gửi" imageMso="FileDocumentInspect" tag="cc:soat_gui" onAction="Lenh"/>
             <button id="nd30Cc_pdf" label="Xuất PDF" imageMso="FileSaveAsPdfOrXps" tag="cc:pdf" onAction="Lenh"/>
           </menu>
-        </group>
-        <group id="nd30ThietLap" label="Tiện ích" imageMso="Calculator">
           <button id="nd30So" label="Đọc số ra chữ" imageMso="Calculator" tag="so" onAction="Lenh" screentip="Đọc số ra chữ" supertip="Bôi đen một số, tool ghi thêm phần bằng chữ ở phía sau."/>
+        </group>
+        <group id="nd30ThietLap" label="Thiết lập" imageMso="AddressBook">
           <button id="nd30Dv" label="Thông tin đơn vị" imageMso="AddressBook" tag="donvi" onAction="Lenh"/>
-          <button id="nd30Tk" label="Tự kiểm" imageMso="SpellingAndGrammar" tag="tukiem" onAction="Lenh" screentip="Tự kiểm add-in" supertip="Chạy thử mọi chức năng trên văn bản tạm, khoảng một hai phút, rồi ghi kết quả ra văn bản mới. Gửi kết quả này khi báo lỗi."/>
-          <button id="nd30Hd" label="Hướng dẫn" imageMso="Help" tag="huongdan" onAction="Lenh"/>
+          <menu id="nd30TroGiup" label="Trợ giúp" imageMso="Help" screentip="Trợ giúp" supertip="Hướng dẫn và kiểm tra bộ cài.">
+            <button id="nd30Hd" label="Hướng dẫn" imageMso="Help" tag="huongdan" onAction="Lenh"/>
+            <button id="nd30Tk" label="Kiểm tra bộ cài khi tool lỗi" imageMso="SpellingAndGrammar" tag="tukiem" onAction="Lenh" screentip="Kiểm tra bộ cài" supertip="Không liên quan tới văn bản của bạn. Chạy thử mọi chức năng trên văn bản tạm, khoảng một hai phút, rồi ghi kết quả ra văn bản mới. Gửi kết quả này khi báo lỗi."/>
+          </menu>
         </group>
       </tab>
     </tabs>

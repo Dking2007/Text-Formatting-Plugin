@@ -17,6 +17,7 @@ Private daSua As Collection
 Private chuSauSua As String
 Private doiChu As Boolean      ' trong các mục đã sửa có mục đổi chữ
 Private soHoan As Long          ' số bước Ctrl+Z của lần sửa gần nhất
+Private nghi As Long            ' số chữ nghi sai chính tả còn lại, -1 là chưa soát
 Private thu As Long
 ' Hộp Soát chính tả (mở cạnh văn bản)
 Private hopCt As frmHop
@@ -202,7 +203,9 @@ Private Sub ToO(f As frmHop, ByVal ten As String, ByVal mau As Long)
 End Sub
 
 ' ---------- Tạo văn bản ----------
-Public Sub MoTao(Optional ByVal chonSan As String = "18-cong-van")
+' trichSan, guiSan: điền sẵn khi soạn theo một văn bản khác. canCu: câu viện dẫn văn bản đó, đưa vào dòng căn cứ của khung nếu có.
+Public Function MoTao(Optional ByVal chonSan As String = "18-cong-van", Optional ByVal trichSan As String = "", Optional ByVal guiSan As String = "", _
+        Optional ByVal canCu As String = "") As Document
     Dim f As New frmHop, c As Object, i As Long, doc As Document
     Dim trich As String, gui As String, soan As String, ky As String, nhan As String
     If DocDonVi("ND30", "ban_hanh") = "" And DocDonVi("DANG", "ban_hanh") = "" Then
@@ -247,6 +250,8 @@ Public Sub MoTao(Optional ByVal chonSan As String = "18-cong-van")
     Next
     LietKe f, ""
     HienLoai f
+    If trichSan <> "" Then f.Controls("trich").Text = trichSan
+    If guiSan <> "" Then f.Controls("gui").Text = guiSan
     dongY = False
     f.Mo
     If dongY Then
@@ -260,9 +265,11 @@ Public Sub MoTao(Optional ByVal chonSan As String = "18-cong-van")
     Unload f
     If dongY Then
         Set doc = TaoVanBan(kh, trich, gui, soan, ky, nhan)
+        If canCu <> "" Then Dien doc, "can_cu_2", canCu
+        Set MoTao = doc
         Application.StatusBar = "Đã tạo văn bản. Chữ xám trong ngoặc vuông là chỗ cần điền."
     End If
-End Sub
+End Function
 
 Private Sub LietKe(f As frmHop, ByVal tim As String)
     Dim c As Object, i As Long, n As Long, m() As String, tieuDe As Boolean, q As String, hien As Boolean
@@ -470,7 +477,7 @@ Private Sub SuKienDonVi(f As frmHop, ByVal ten As String, ByVal viec As String)
 End Sub
 
 ' ---------- Kiểm tra ----------
-Public Sub MoKiem(ByVal suaLuon As Boolean)
+Public Sub MoKiem(ByVal suaLuon As Boolean, Optional ByVal xuLy As Boolean = False)
     Dim c As Object, ten As String, hinh As String, i As Long, m() As String, y As Double, so As Long
     If Not hopKt Is Nothing Then
         hopKt.Thao
@@ -510,9 +517,18 @@ Public Sub MoKiem(ByVal suaLuon As Boolean)
         DatBen hopKt
     End With
     NutEsc hopKt
-    LamMoi
-    If suaLuon Then SuaTu loi, "sai"
-    hopKt.Mo vbModeless
+    nghi = -1
+    If xuLy Then
+        Set loi = New Collection
+        hopKt.Controls("tong").Caption = "Đang xử lý"
+        hopKt.Controls("phu").Caption = "Mỗi bước tự so lại chữ, lệch thì tự hoàn tác."
+        hopKt.Mo vbModeless
+        ChayXuLy
+    Else
+        LamMoi
+        If suaLuon Then SuaTu loi, "sai"
+        hopKt.Mo vbModeless
+    End If
 End Sub
 
 Private Function KhungCua(doc As Document) As String
@@ -529,12 +545,12 @@ Public Function ConMo(doc As Document) As Boolean
     ConMo = (Err.Number = 0 And s <> "")
 End Function
 
-' Số mục "Xem lại" tool sửa được khi người dùng đồng ý
+' Số mục "Xem lại" nút Xử lý sửa được
 Private Function DemViec() As Long
     Dim l As clsLoi
     For Each l In loi
         If l.Loai = "xem" Then
-            If CoTheSua(HeCua(vb), l) Then DemViec = DemViec + 1
+            If CoTheSua(HeCua(vb), l) And Not CanHoi(l.Ma) Then DemViec = DemViec + 1
         End If
     Next
 End Function
@@ -571,7 +587,7 @@ Private Sub VeKetQua()
         If l.Loai = "sai" Then ToO hopKt, l.O, MauSai
     Next
     For Each x In daSua
-        hopKt.ThemMuc x, "Đã sửa", MauDat
+        If Left$(x, 1) = "!" Then hopKt.ThemMuc Mid$(x, 2), "Chưa được", MauSai Else hopKt.ThemMuc x, "Đã sửa", MauDat
     Next
     hopKt.VeDs
     With hopKt
@@ -580,21 +596,20 @@ Private Sub VeKetQua()
         ElseIf loi.Count > 0 Then
             .Controls("tong").Caption = loi.Count & " việc cần xem lại"
         Else
-            .Controls("tong").Caption = "Không thấy chỗ sai"
+            .Controls("tong").Caption = IIf(HeCua(vb) = "", "Chưa nhận diện", "Đúng thể thức")
         End If
         .Controls("tong").ForeColor = IIf(sai > 0, MauSai, IIf(loi.Count > 0, MauXem, MauDat))
         If HeCua(vb) = "" Then
-            .Controls("phu").Caption = "File cũ, mới kiểm khổ giấy và lề. Bấm Nhận diện để kiểm đủ."
+            .Controls("phu").Caption = "File cũ. Bấm Xử lý hết để tool nhận diện và sửa trọn một lượt."
         ElseIf daSua.Count > 0 Then
-            .Controls("phu").Caption = "Đã sửa " & daSua.Count & " lỗi" & IIf(doiChu, ", có đổi chữ.", ", chữ không đổi.")
+            .Controls("phu").Caption = "Đã làm " & daSua.Count & " việc" & IIf(doiChu, ", có đổi chữ nên đọc lại một lượt.", ", chữ không đổi.")
         ElseIf sai > 0 Then
             .Controls("phu").Caption = (loi.Count - sai) & " việc cần bạn xem lại"
         Else
             .Controls("phu").Caption = "Không có lỗi định dạng"
         End If
-        .DatNut "het", IIf(HeCua(vb) = "", "Nhận diện", IIf(sai > 0, "Sửa cả " & sai & " lỗi", _
-            IIf(viec > 0, "Sửa nốt " & viec & " việc", "Soát chính tả"))), True
-        .DatNut "hoan", "", daSua.Count > 0
+        .DatNut "het", IIf(HeCua(vb) = "" Or sai + viec > 0, "Xử lý hết", IIf(nghi > 0, "Xem " & nghi & " chữ nghi sai chính tả", IIf(nghi = 0, "Kiểm trước khi gửi", "Soát chính tả"))), True
+        .DatNut "hoan", "", soHoan > 0
     End With
     ban = False
     ChiTiet
@@ -683,6 +698,38 @@ Private Sub SuaTu(chonSua As Collection, ByVal loai As String)
     Application.StatusBar = IIf(loai = "sai", "Đã sửa định dạng, chữ không đổi.", "Đã sửa.") & " Bấm Ctrl+Z để hoàn tác."
 End Sub
 
+' Chạy trọn quy trình rồi hiện việc đã làm và việc còn lại
+Private Sub ChayXuLy()
+    Dim truoc As String
+    If BiKhoa(vb) Then Exit Sub
+    If vb.TrackRevisions Or vb.Revisions.Count > 0 Then
+        If Hoi("Văn bản đang theo dõi sửa đổi. Tool cần chấp nhận hết các sửa đổi rồi mới xử lý được. Ghi chú bên lề giữ nguyên.", "Chấp nhận hết", "", "Thôi") <> "n1" Then
+            LamMoi
+            Exit Sub
+        End If
+    End If
+    Set daSua = New Collection
+    soHoan = 0
+    truoc = TatCaChu(vb)
+    DangChay hopKt, "Đang xử lý..."
+    TatVe
+    Set loi = XuLyHet(vb, DocTuDien(), daSua, soHoan)
+    nghi = SoatVanBan(vb, DocTuDien()).Count
+    BatVe
+    chuSauSua = TatCaChu(vb)
+    doiChu = (chuSauSua <> truoc)
+    VeKetQua
+    Application.StatusBar = "Đã xử lý xong. Nút Hoàn tác trong hộp trả văn bản về như trước khi bấm."
+End Sub
+
+' Cho người dùng thấy đang tới bước nào
+Public Sub BaoBuoc(ByVal s As String)
+    Application.StatusBar = IIf(s = "", " ", "ND30: " & s)
+    If hopKt Is Nothing Or s = "" Then Exit Sub
+    hopKt.DatNut "het", s, False
+    hopKt.Repaint
+End Sub
+
 ' Phông cũ và số tự động phải đổi trước, rồi nhận diện lại, xong mới kiểm được các mục khác.
 ' soHoan đếm số lệnh đã chạy để nút Hoàn tác lùi đủ.
 Private Function SuaTruoc(sua As Collection) As String
@@ -737,14 +784,11 @@ Private Sub SuKienKiem(f As frmHop, ByVal ten As String, ByVal viec As String)
                 SuaTu mot, DangChon().Loai
             End If
         Case "het"
-            If HeCua(vb) = "" Then
-                DangChay f, "Đang nhận diện..."
-                ChayNhanDien vb
-                LamMoi
-            ElseIf DemSai() > 0 Then
-                SuaTu loi, "sai"
-            ElseIf DemViec() > 0 Then
-                SuaTu loi, "xem"
+            If HeCua(vb) = "" Or DemSai() + DemViec() > 0 Then
+                ChayXuLy
+            ElseIf nghi = 0 Then
+                vb.Activate
+                MoCongCu "soat_gui"
             Else
                 f.Hide
                 vb.Activate
@@ -753,12 +797,15 @@ Private Sub SuKienKiem(f As frmHop, ByVal ten As String, ByVal viec As String)
         Case "lai"
             Set daSua = New Collection
             doiChu = False
+            soHoan = 0
             DangChay f, "Đang kiểm tra..."
             LamMoi
         Case "hoan"
             If TatCaChu(vb) = chuSauSua Then
                 vb.Undo IIf(soHoan > 0, soHoan, 1)
                 Set daSua = New Collection
+                soHoan = 0
+                nghi = -1
                 doiChu = False
                 LamMoi
             Else
@@ -779,7 +826,7 @@ Private Function ChayNhanDien(doc As Document) As Boolean
     If BiKhoa(doc) Then Exit Function
     For Each p In doc.Paragraphs
         If KieuPhong(p.Range.Font.Name) <> "" Then
-            Bao "Văn bản gõ bằng phông cũ nên tool chưa đọc được chữ. Bấm Chuyển phông cũ trước, rồi Nhận diện."
+            Bao "Văn bản gõ bằng phông cũ nên tool chưa đọc được chữ. Bấm Xử lý văn bản để tool tự chuyển."
             Exit Function
         End If
     Next
@@ -823,7 +870,7 @@ Public Sub ChuyenPhongRoiBao()
     Dim n As Long, lyDo As String
     If BiKhoa(ActiveDocument) Then Exit Sub
     lyDo = ChuyenPhong(ActiveDocument, n)
-    If lyDo = "" Then lyDo = IIf(n = 0, "Không có chữ nào dùng phông TCVN3 (.Vn...) hay VNI.", "Đã chuyển " & n & " đoạn sang Times New Roman. Đọc lại một lượt trước khi lưu. Ctrl+Z một lần để hoàn tác.")
+    If lyDo = "" Then lyDo = IIf(n = 0, "Không có chữ nào gõ bằng phông cũ hay bị vỡ.", "Đã chuyển " & n & " đoạn sang Times New Roman. Đọc lại một lượt trước khi lưu. Ctrl+Z một lần để hoàn tác.")
     Bao lyDo
 End Sub
 
@@ -1318,21 +1365,18 @@ Public Sub ThuHop(f As frmHop)
         Case "kiem"
             If DemSai() = 0 Then Err.Raise 1000, , "không thấy lỗi cài sẵn"
             ThuChuot f
-            For Each x In Array("hang1", "tiep", "g_than", "mot", "het")
+            For Each x In Array("hang1", "tiep", "g_than", "mot")
                 SuKien f, x, "bam"
             Next
-            If DemSai() > 0 Then Err.Raise 1000, , "sửa xong vẫn còn " & DemSai() & " lỗi"
             If DemViec() = 0 Then Err.Raise 1000, , "không thấy mục cần xem nào sửa được"
             cu = TatCaChu(vb)
-            SuKienKiem f, "het", "bam"           ' lần đầu đổi số tự động, gồm nhiều bước hoàn tác
-            If InStr(1, TatCaChu(vb), "1. Gửi kèm", vbBinaryCompare) = 0 Then Err.Raise 1000, , "chưa đổi số tự động: " & Right$(vb.Content.Text, 40) & " sai " & DemSai() & " viec " & DemViec()
+            i = DemSai()
+            SuKienKiem f, "het", "bam"
+            If InStr(1, TatCaChu(vb), "1. Gửi kèm", vbBinaryCompare) = 0 Then Err.Raise 1000, , "chưa đổi số tự động: " & Right$(vb.Content.Text, 40)
+            If DemSai() + DemViec() > 0 Then Err.Raise 1000, , "xử lý xong vẫn còn " & DemSai() & " lỗi, " & DemViec() & " việc"
             SuKienKiem f, "hoan", "bam"
-            If TatCaChu(vb) <> cu Then Err.Raise 1000, , "nút Hoàn tác của hộp Kiểm tra chưa trả lại"
-            For i = 1 To 4
-                If DemSai() + DemViec() > 0 Then SuKienKiem f, "het", "bam"
-            Next
-            If DemViec() > 0 Then Err.Raise 1000, , "bấm Sửa nốt xong vẫn còn " & DemViec() & " việc"
-            SuKienKiem f, "hoan", "bam"
+            If TatCaChu(vb) <> cu Or DemSai() <> i Then Err.Raise 1000, , "nút Hoàn tác chưa trả lại: còn " & DemSai() & " lỗi, trước đó " & i
+            SuKienKiem f, "het", "bam"
             SuKienKiem f, "lai", "bam"
         Case "congcu"
             For Each x In Array("n_bang", "n_trang", "n_cu", "n_xong", "n_chu")

@@ -60,6 +60,7 @@ Public Function KetThucThay(doc As Document, ByVal loi As String, ByVal daiMong 
         If maMong < 0 Then Exit Function
         If TongMa(sau) = maMong Then Exit Function
     End If
+    If loi = "" Then loi = "Chữ sau khi sửa không khớp: " & Len(sau) & " ký tự, tính trước " & daiMong & "."
     If daDoi Then doc.Undo 1
     If TatCaChu(doc) = chuTruoc Then
         KetThucThay = "Không sửa được nên đã trả lại như cũ. " & loi
@@ -95,7 +96,7 @@ Public Function SuaLoi(doc As Document, ds As Collection) As String
             SuaMot l
             daDoi = True
             If l.Ma = "ke" Or l.Ma = "mot_dong" Then ke = True
-            If l.Ma = "bo_cuc" Then bo = True
+            If l.Ma = "bo_cuc" Or l.Ma = "khoang" Then bo = True
             If l.Ma = "bang_rong" Or l.Ma = "kho" Or l.Ma Like "le_*" Then rong = True      ' đổi lề xong bảng đang vừa có thể thành tràn
         End If
     Next
@@ -127,6 +128,12 @@ Private Sub SuaMot(l As clsLoi)
             Case "thut": r.ParagraphFormat.FirstLineIndent = MillimetersToPoints(l.GiaTri)
             Case "cach"
                 r.ParagraphFormat.SpaceAfterAuto = False
+                r.ParagraphFormat.SpaceAfter = l.GiaTri
+            Case "dieu_dam": r.Font.Bold = True
+            Case "khoang"
+                r.ParagraphFormat.SpaceBeforeAuto = False
+                r.ParagraphFormat.SpaceAfterAuto = False
+                r.ParagraphFormat.SpaceBefore = 0
                 r.ParagraphFormat.SpaceAfter = l.GiaTri
             Case "mau"
                 r.Font.Color = wdColorAutomatic
@@ -178,5 +185,6 @@ Public Function TatCaChu(doc As Document) As String
             Set x = x.NextStoryRange
         Loop
     Next
-    TatCaChu = kq
+    ' dấu cuối hàng của bảng: Word lúc trả 13+7, lúc chỉ trả 7, dù chữ không đổi
+    TatCaChu = Replace(kq, vbCr & Chr$(7), Chr$(7))
 End Function

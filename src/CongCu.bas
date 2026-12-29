@@ -22,7 +22,7 @@ Public Function DsCongCu() As String
     s = s & vbLf & "muc_luc|trang|Chèn mục lục|0|Đặt con trỏ ở chỗ cần mục lục. Lấy từ Chương, Mục, Điều đã nhận diện. Có mục lục rồi thì cập nhật.|E8FD"
     s = s & vbLf & "chu_ky|trang|Giữ khối chữ ký liền một trang|0|Chức vụ, chữ ký, họ tên không bị tách trang và luôn đi cùng đoạn cuối.|E70F"
     s = s & vbLf & "trang_trang|trang|Xóa trang trắng ở cuối|0|Bỏ dòng trống và ngắt trang thừa ở cuối văn bản.|E74D"
-    s = s & vbLf & "phong|cu|Chuyển phông cũ sang Unicode|0|Dùng cho file gõ bằng .VnTime hay VNI-Times bị vỡ chữ.|E8AB"
+    s = s & vbLf & "phong|cu|Chuyển phông cũ sang Unicode|0|Dùng cho file gõ bằng TCVN3 (.VnTime), VNI, VPS, VISCII hoặc chữ bị vỡ.|E8AB"
     s = s & vbLf & "sotd|cu|Đổi số tự động thành chữ|0|Số thứ tự do Word tự đánh thành số gõ tay, để Nhận diện đọc được.|E9D5"
     s = s & vbLf & "noi|cu|Nối dòng bị ngắt|1|Bôi đen các dòng của một đoạn chép từ PDF để ghép lại thành một đoạn.|E8E4"
     s = s & vbLf & "don|cu|Dọn khoảng trắng|0|Xóa dấu cách thụt dòng, dấu cách đôi, dòng trống thừa. Cần bấm Nhận diện trước.|EA99"
@@ -384,6 +384,10 @@ Public Function XetAnh(h As InlineShape, ByVal sua As Boolean) As Boolean
         XetAnh = True
         If sua Then p.LineSpacingRule = wdLineSpaceSingle
     End If
+    If sua And Len(p.Range.Text) = 2 Then
+        If p.SpaceBefore < 6 Then p.SpaceBefore = 6
+        If p.SpaceAfter < 6 Then p.SpaceAfter = 6
+    End If
 End Function
 
 Private Function AnhVua(doc As Document) As String
@@ -742,15 +746,8 @@ Private Function KiemTruocGui(doc As Document) As String
     KiemTruocGui = Trim$(s)
 End Function
 
-Private Function DonTruocGui(doc As Document) As String
-    Dim a As Long, b As Long, i As Long, r As Range, x As Range
-    a = doc.Revisions.Count
-    b = doc.Comments.Count
-    If a + b = 0 Then
-        DonTruocGui = "Không có sửa đổi hay ghi chú nào."
-        Exit Function
-    End If
-    daDoi = True
+Public Sub ChapNhanHet(doc As Document)
+    Dim i As Long, r As Range, x As Range
     doc.TrackRevisions = False
     ' Không dùng AcceptAllRevisions: hoàn tác lệnh đó làm Word treo (đo trên Word 16.0.20625)
     For Each r In doc.StoryRanges
@@ -762,6 +759,18 @@ Private Function DonTruocGui(doc As Document) As String
             Set x = x.NextStoryRange
         Loop
     Next
+End Sub
+
+Private Function DonTruocGui(doc As Document) As String
+    Dim a As Long, b As Long, i As Long
+    a = doc.Revisions.Count
+    b = doc.Comments.Count
+    If a + b = 0 Then
+        DonTruocGui = "Không có sửa đổi hay ghi chú nào."
+        Exit Function
+    End If
+    daDoi = True
+    ChapNhanHet doc
     For i = doc.Comments.Count To 1 Step -1
         If i <= doc.Comments.Count Then doc.Comments(i).Delete     ' xóa ghi chú gốc thì trả lời của nó mất theo
     Next

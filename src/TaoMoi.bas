@@ -49,7 +49,7 @@ Private Function BoVeViec(ByVal s As String) As String
     If KhongDau(Left$(BoVeViec, 8)) = "ve viec " Then BoVeViec = Trim$(Mid$(BoVeViec, 9))
 End Function
 
-Private Sub Dien(doc As Document, ByVal nhan As String, ByVal chu As String)
+Public Sub Dien(doc As Document, ByVal nhan As String, ByVal chu As String)
     Dim cc As ContentControl
     If chu = "" Then Exit Sub
     For Each cc In doc.SelectContentControlsByTag(nhan)

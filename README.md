@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/github/license/Dking2007/Text-Formatting-Plugin?label=gi%E1%BA%A5y%20ph%C3%A9p"></a>
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Phiên bản 0.7.2 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.7.2%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
+  <a href="CHANGELOG.md"><img alt="Phiên bản 0.8.0 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.8.0%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
   <img alt="Word trên Windows" src="https://img.shields.io/badge/Word-Windows-1D4B8F">
 </p>
 
@@ -79,26 +79,18 @@ Hình động dưới đây mô phỏng cách duyệt từng chữ, giao diện 
 
 | Nhóm trên tab | Nút | Làm gì |
 |---|---|---|
-| **1. Tạo mới** | Tạo văn bản | 31 khung hành chính và 33 khung của Đảng. Gõ "to trinh" vẫn ra "Tờ trình". Có 6 nút tắt |
-| | Mẫu của tôi, Lưu thành mẫu | Biến văn bản của cơ quan thành mẫu có ô điền, lần sau chỉ điền ô. Tạo hàng loạt từ Excel. Xuất, nhập một mẫu hoặc cả bộ bằng file |
-| | Đoạn hay dùng | Lưu căn cứ, câu kết, danh sách nơi nhận rồi chèn lại bằng một lần bấm |
-| **1. File cũ** | Nhận diện | Tìm Quốc hiệu, số ký hiệu, Điều, khối ký, nơi nhận. Khối đầu, khối ký gõ bằng tab, dấu cách được đưa vào bảng. Chỗ không chắc thì báo, không đoán |
-| | Chuyển phông cũ | Đổi chữ TCVN3 (`.VnTime`) và VNI sang Unicode, Times New Roman |
-| | Đổi số tự động | Biến số thứ tự do Word tự đánh thành số gõ tay để nhận diện được |
-| | Gắn loại | Tự chọn loại cho đoạn mà tool không chắc |
-| | Dọn khoảng trắng | Xóa dấu cách thụt dòng, dấu cách đôi, dòng trống thừa |
-| | Nối dòng bị ngắt | Ghép các dòng chép từ PDF thành một đoạn |
-| **2. Soát văn bản** | Kiểm tra | Khổ giấy, lề, phông, cỡ, căn lề, giãn dòng và lỗi trong lời văn. Mục nào chỉ có một đáp án đúng thì sửa được bằng một lần bấm |
-| | Chuẩn hóa | Sửa lỗi định dạng, giữ nguyên chữ. Một lần Ctrl+Z là hoàn tác |
-| | Soát chính tả | Chữ sai luật tiếng Việt, cụm hay nhầm, chữ lặp, dấu cách quanh dấu câu, tên riêng và đầu câu chưa viết hoa. Sửa hết một lượt hoặc duyệt từng chữ |
-| **3. Công cụ** | Chữ | Đổi chữ hoa, chữ thường, ngoặc kép cong, giữ số không rớt xuống dòng |
-| | Bảng, ảnh | Bảng vừa khổ giấy, lặp dòng tiêu đề, căn chữ trong bảng, ảnh vừa lề |
-| | Trang | Quay ngang phần đang chọn, đánh số trang, mục lục, giữ khối chữ ký, xóa trang trắng cuối |
-| | File cũ | Bỏ màu và liên kết dán từ web |
-| | Hoàn tất | Kiểm trước khi gửi, chấp nhận sửa đổi và xóa ghi chú, xuất PDF |
-| **Tiện ích** | Đọc số ra chữ | `1.250.000 đồng` thêm `(Bằng chữ: Một triệu hai trăm năm mươi nghìn đồng)` |
-| | Thông tin đơn vị | Hai bộ riêng cho hành chính và Đảng, chỉ lưu trên máy |
-| | Tự kiểm | Chạy thử mọi chức năng trên văn bản tạm rồi ghi kết quả, dùng khi báo lỗi |
+| **1. Tạo** | Tạo văn bản | 31 khung hành chính và 33 khung của Đảng. Gõ "to trinh" vẫn ra "Tờ trình" |
+| | Từ văn bản này | Nhân bản để soạn số mới, soạn công văn trả lời, soạn văn bản mới có sẵn căn cứ tới văn bản đang mở |
+| | Từ văn bản này, Chèn viện dẫn từ file khác | Chọn file văn bản khác, tool đọc số, ngày, cơ quan, trích yếu rồi viết thành câu viện dẫn hoặc dòng Căn cứ |
+| | Mẫu của tôi | Biến văn bản của cơ quan thành mẫu có ô điền, tạo hàng loạt từ Excel, lưu đoạn hay dùng |
+| **2. Xử lý** | **Xử lý văn bản** | Một nút làm hết: chấp nhận sửa đổi, chuyển phông cũ và chữ vỡ, nhận diện, về một phông, dọn khoảng trắng, sửa chính tả, sửa thể thức, kiểm lại. Xong thì kể đã sửa gì và còn gì cần bạn quyết. Hoàn tác được cả lượt |
+| | Chỉ kiểm tra | Liệt kê lỗi mà không sửa, bấm từng mục để tới đúng chỗ |
+| | Soát chính tả | Duyệt từng chữ nghi sai, chữ tool không chắc thì không tự sửa |
+| | Làm từng bước, Gắn loại | Chạy riêng từng bước, hoặc tự chọn loại cho đoạn tool không chắc |
+| **3. Hoàn tất** | Kiểm trước khi gửi | Ghi chú, chữ ẩn, thông tin người soạn, chỗ tô sáng còn sót. Có nút chấp nhận sửa đổi và xuất PDF |
+| **Công cụ** | Hộp công cụ | Chữ hoa, chữ thường, bảng, ảnh, trang ngang, mục lục, đọc số ra chữ |
+| **Thiết lập** | Thông tin đơn vị | Hai bộ riêng cho hành chính và Đảng, chỉ lưu trên máy |
+| | Trợ giúp | Hướng dẫn, và Kiểm tra bộ cài khi nghi tool bị lỗi |
 
 Phần kiểm lời văn gồm: thiếu điểm đ), số Điều nhảy cóc, "Như trên" mà không có Kính gửi, thiếu số 0 ở ngày tháng,
 ký hiệu công văn thừa `CV`, dòng Lưu, học vị trước tên người ký, ký thừa lệnh thiếu chức vụ, dấu kết thúc `./.`
@@ -107,11 +99,11 @@ ký hiệu công văn thừa `CV`, dòng Lưu, học vị trước tên người
 
 ```mermaid
 flowchart LR
-    A[Văn bản mới] --> T[Tạo văn bản] --> S[Điền nội dung] --> K
-    B[File cũ] --> P[Chuyển phông cũ<br>Đổi số tự động<br>nếu cần] --> N[Nhận diện] --> D[Dọn khoảng trắng] --> K[Kiểm tra]
-    K -->|sai định dạng| C[Chuẩn hóa] --> K
-    K -->|hết lỗi định dạng| CT[Soát chính tả]
-    K -->|cần xem lại| X[Người soạn tự sửa] --> K
+    A[Văn bản mới] --> T[Tạo văn bản] --> S[Điền nội dung] --> X
+    C[Văn bản khác] -->|nhân bản, trả lời, căn cứ| S
+    B[File cũ, file lỗi] --> X[Xử lý văn bản]
+    X -->|còn mục cần quyết| Q[Người soạn chọn trong danh sách] --> G
+    X -->|sạch| G[Kiểm trước khi gửi] --> P[Xuất PDF]
 ```
 
 Tờ giấy thu nhỏ trong cửa sổ Kiểm tra cho biết lỗi nằm ở đâu: đỏ là sai và sửa được, vàng là cần bạn quyết, phần lớn bấm một lần là sửa được.
@@ -126,6 +118,7 @@ ND30 không dùng AI và không gửi gì ra ngoài. Mỗi kết luận đều t
 |---|---|
 | Soát chính tả | Tách mỗi chữ thành phụ âm đầu, vần, thanh rồi tra bảng ghép âm. Thêm danh sách cụm hay nhầm, có xét chữ đứng sau |
 | Chuyển phông cũ | Bảng TCVN3 khớp chuẩn TCVN 5712 trong `iconv`, bảng VNI khớp dữ liệu của bộ gõ Unikey. Chữ đã là Unicode thì chỉ đổi tên phông |
+| Chữ vỡ | File đã bị đổi phông thì tên phông không còn nói gì, tool thử đọc theo từng bảng TCVN3, VNI, VPS, VISCII và lấy bảng ra nhiều tiếng Việt đúng luật nhất, ưu tiên bảng chính của cả văn bản. Dấu rời chép từ máy Mac hay Zalo được ghép lại |
 | Nhận diện | Xét vị trí, cách viết và thứ tự các phần của văn bản hành chính. Không chắc thì hỏi |
 | Kiểm tra | So từng con số với khoảng cho phép của Nghị định 30 hoặc Hướng dẫn 05, tùy loại văn bản |
 | Đóng gói | File `.dotm` được tạo từ mã nguồn bằng Python, không cần Word |
@@ -192,7 +185,7 @@ python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 | Bộ cài: 5 tình huống trong môi trường giả | Đạt |
 | Tab hiện trong Word thật | Đạt, bản 0.5.1 |
 | Hộp thoại trong Word thật | Đạt, bản 0.5.4 |
-| Tạo, sửa văn bản và Ctrl+Z trong Word thật | Đạt. Bản 0.7.2: tự kiểm 14 nhóm và 64 khung, 15 kiểu trình bày của file cũ, 8 file lỗi. Bản 0.7.1: tự kiểm 14 nhóm và 64 khung, 15 kiểu trình bày của file cũ, file dồn đủ lỗi, văn bản 32 trang. Bản 0.7.0: tự kiểm 14 nhóm và 64 khung, 27 văn bản lưu thành mẫu rồi tạo lại đúng từng chữ, tạo loạt từ Excel. Bản 0.6.5: 15 kiểu trình bày của file cũ. Bản 0.6.4: chín kiểu trình bày của file cũ, có văn bản dài 454 đoạn. Bản 0.6.3: 13 nhóm chức năng, 64 khung, sửa lỗi trên 7 file mẫu, so ảnh với mẫu của Nghị định 30. Bản 0.6.1: 24 công cụ trên hai file mẫu của Hộp công cụ. Bản 0.5.8: sửa chính tả trên file mẫu. Bản 0.5.7: chuẩn hóa các file mẫu |
+| Tạo, sửa văn bản và Ctrl+Z trong Word thật | Đạt. Bản 0.8.0: tự kiểm 17 nhóm và 64 khung, 64 văn bản bị làm hỏng ngẫu nhiên phông, bảng mã, cỡ chữ, lề đều về đúng từng chữ, văn bản 32 trang xử lý trong 37 giây. Bản 0.7.2: tự kiểm 14 nhóm và 64 khung, 15 kiểu trình bày của file cũ, 8 file lỗi. Bản 0.7.1: tự kiểm 14 nhóm và 64 khung, 15 kiểu trình bày của file cũ, file dồn đủ lỗi, văn bản 32 trang. Bản 0.7.0: tự kiểm 14 nhóm và 64 khung, 27 văn bản lưu thành mẫu rồi tạo lại đúng từng chữ, tạo loạt từ Excel. Bản 0.6.5: 15 kiểu trình bày của file cũ. Bản 0.6.4: chín kiểu trình bày của file cũ, có văn bản dài 454 đoạn. Bản 0.6.3: 13 nhóm chức năng, 64 khung, sửa lỗi trên 7 file mẫu, so ảnh với mẫu của Nghị định 30. Bản 0.6.1: 24 công cụ trên hai file mẫu của Hộp công cụ. Bản 0.5.8: sửa chính tả trên file mẫu. Bản 0.5.7: chuẩn hóa các file mẫu |
 
 ## Giới hạn
 

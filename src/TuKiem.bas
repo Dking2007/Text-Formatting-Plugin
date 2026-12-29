@@ -9,8 +9,8 @@ Public Sub ChayTuKiem()
     Dim i As Long, kq As String, s As String, hong As Long, x As Variant, kh() As String, n As Long, bd As Double
     bd = Timer
     dangThu = True
-    For i = 1 To 14
-        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 15"
+    For i = 1 To 17
+        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 18"
         s = ThuBuoc(i)
         If s <> "" Then hong = hong + 1
         kq = kq & IIf(s = "", "Đạt: ", "LỖI: ") & TenBuoc(i) & IIf(s = "", "", ". " & s) & vbCr
@@ -18,7 +18,7 @@ Public Sub ChayTuKiem()
     For Each x In Split(MoiKhung(), vbLf)
         kh = Split(x, "|")
         n = n + 1
-        Application.StatusBar = "ND30 đang tự kiểm, bước 15 trên 15, khung thứ " & n
+        Application.StatusBar = "ND30 đang tự kiểm, bước 18 trên 18, khung thứ " & n
         s = ThuKhung(kh)
         If s <> "" Then
             hong = hong + 1
@@ -34,7 +34,7 @@ End Sub
 
 Private Function TenBuoc(ByVal i As Long) As String
     TenBuoc = Choose(i, "mã hóa chữ Việt", "đọc số ra chữ", "hộp Tạo văn bản và Thông tin đơn vị", "chuẩn hóa và hoàn tác", _
-        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem", "hộp công cụ", "Mẫu của tôi")
+        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem", "hộp công cụ", "Mẫu của tôi", "chữ vỡ và các bảng mã", "xử lý một lượt", "nhân bản, viện dẫn")
 End Function
 
 Private Sub Can(ByVal dung As Boolean, ByVal s As String)
@@ -96,6 +96,9 @@ Private Function ThuBuoc(ByVal i As Long) As String
         Case 12: ThuViec
         Case 13: ThuCongCu
         Case 14: ThuMauRieng
+        Case 15: ThuChuVo
+        Case 16: ThuXuLy
+        Case 17: ThuLienKet
     End Select
     kq = thuGhi
 Xong:
@@ -590,3 +593,84 @@ Hong:
     kq = Err.Description
     Resume Xong
 End Function
+
+' Chữ vỡ mà phông đã bị đổi thành phông thường: chỉ còn nội dung để đoán bảng mã
+Private Sub ThuChuVo()
+    Dim n As Long, s As String, x As Variant
+    Can DoanMa("Cộng hòa xã hội, café Hà Nam") = "" And DoanMa("Hà Nam, Lào Cai") = "" And DoanMa("Le résumé du café à Genève") = "", "chữ đúng bị coi là chữ vỡ"
+    For Each x In Array("tcvn", "vni", "vps", "viscii", "tohop")
+        MoTam MaCuCua(x) & vbCr & "Đoạn này gõ đúng, giữ nguyên."
+        tam.Content.Font.Name = "Arial"
+        Can DoanMa(tam.Paragraphs(1).Range.Text) = x, x & " đoán thành " & DoanMa(tam.Paragraphs(1).Range.Text)
+        s = ChuyenPhong(tam, n)
+        Can s = "" And tam.Content.Text = "Cộng hòa xã hội chủ nghĩa Việt Nam, nghị quyết số 5" & vbCr & "Đoạn này gõ đúng, giữ nguyên." & vbCr, x & ": " & s & tam.Content.Text
+        tam.Undo 1
+        Can tam.Paragraphs(1).Range.Text = MaCuCua(x) & vbCr, x & ": hoàn tác chưa đúng"
+        DongTam
+    Next
+End Sub
+
+Private Sub ThuXuLy()
+    Dim ghi As New Collection, lan As Long, s As String, truoc As String, p As Paragraph, l As clsLoi, x As Variant, dau As Double
+    Can BoHocVi("PGS.TS NGUYỄN VĂN A") = "NGUYỄN VĂN A" And BoHocVi("Th.S Trần Thị Bình") = "Trần Thị Bình" And BoHocVi("Tiến sĩ Lê Văn C") = "Lê Văn C" _
+        And BoHocVi("BS.CKII. Lê Văn C") = "Lê Văn C" And BoHocVi("Tô Sơn") = "Tô Sơn" And BoHocVi("Nguyễn Văn A") = "Nguyễn Văn A", "bỏ học vị sai: " & BoHocVi("BS.CKII. Lê Văn C")
+    MoCongVan
+    For Each p In tam.Paragraphs
+        If CStr(p.Style) = "ND30 HoTen" Then tam.Range(p.Range.Start, p.Range.End - 1).Text = "ThS Nguyễn Văn A"
+    Next
+    For Each p In tam.Paragraphs
+        If CStr(p.Style) = "ND30 NoiDung" Then
+            tam.Range(p.Range.Start, p.Range.End - 1).Text = "1. Rà soát hồ sơ" & vbCr & "a) Kiểm tra hồ sơ đang lưu;" & vbCr & "b) Bổ sung tài liệu;" & vbCr & "d) Sắp xếp theo năm;" & vbCr & _
+                "e) Lập danh mục." & vbCr & "3. Báo cáo kết quả" & vbCr & "Các nghành gửi báo cáo đúng hẹn."
+            Exit For
+        End If
+    Next
+    LamSai
+    truoc = TatCaChu(tam)
+    dau = tam.Content.Font.Size
+    XuLyHet tam, "", ghi, lan
+    For Each x In ghi
+        Can Left$(x, 1) <> "!", x
+    Next
+    s = tam.Content.Text
+    Can InStr(1, s, "c) Sắp xếp theo năm;" & vbCr & "d) Lập danh mục." & vbCr & "2. Báo cáo kết quả", vbBinaryCompare) > 0, "chưa đánh lại thứ tự: " & Mid$(s, 200, 300)
+    Can InStr(1, s, "ThS", vbBinaryCompare) = 0 And InStr(1, s, "Các ngành gửi", vbBinaryCompare) > 0, "chưa bỏ học vị hoặc chưa sửa chính tả"
+    Can SoSai() = 0, "xử lý xong còn " & SoSai() & " lỗi"
+    tam.Undo lan
+    Can TatCaChu(tam) = truoc And tam.Content.Font.Name = "Arial" And tam.Content.Font.Size = dau, "hoàn tác " & lan & " bước chưa về như cũ"
+    DongTam
+    ' Có chỗ viện dẫn tới điểm sắp đổi thì chỉ nhắc
+    MoTam "a) Một;" & vbCr & "b) Hai;" & vbCr & "d) Ba." & vbCr & "Thực hiện theo điểm d nêu trên."
+    s = GanTay(tam, tam.Paragraphs, "NoiDung")
+    truoc = tam.Content.Text
+    Set ghi = New Collection
+    XuLyHet tam, "", ghi, lan
+    Can InStr(1, tam.Content.Text, "d) Ba.", vbBinaryCompare) > 0, "đã đánh lại dù có viện dẫn"
+End Sub
+
+Private Sub ThuLienKet()
+    Dim d As Document, s As String, p As Paragraph, ds As New Collection
+    Can TenThuong("SỞ KẾ HOẠCH VÀ ĐẦU TƯ") = "Sở Kế hoạch và Đầu tư", TenThuong("SỞ KẾ HOẠCH VÀ ĐẦU TƯ")
+    MoCongVan
+    For Each p In tam.Paragraphs
+        Select Case CStr(p.Style)
+            Case "ND30 SoKyHieu": tam.Range(p.Range.Start, p.Range.End - 1).Text = "Số: 07/STD-VP"
+            Case "ND30 DiaDanh": tam.Range(p.Range.Start, p.Range.End - 1).Text = "Hà Nội, ngày 06 tháng 01 năm 2026"
+            Case "ND30 CoQuanBanHanh": tam.Range(p.Range.Start, p.Range.End - 1).Text = "SỞ THÍ DỤ"
+        End Select
+    Next
+    s = CauVienDan(tam)
+    Can s = "Công văn số 07/STD-VP ngày 06 tháng 01 năm 2026 của Sở Thí Dụ về việc thử add-in", "viện dẫn: " & s
+    ds.Add s: ds.Add "Luật B"
+    Can GhepVienDan(ds, True) = "Căn cứ " & s & ";" & vbCr & "Căn cứ Luật B.", GhepVienDan(ds, True)
+    s = tam.Content.Text
+    Set d = NhanBan(tam)
+    Can Replace(Replace(d.Content.Text, " ", ""), "Số:/", "Số:07/") = Replace(Replace(s, " ", ""), "ngày06tháng01", "ngàytháng"), "bản sao khác bản gốc: " & Left$(d.Content.Text, 200)
+    d.Close SaveChanges:=wdDoNotSaveChanges
+    Can tam.Content.Text = s, "văn bản gốc bị đổi"
+    tam.Activate
+    LenhLienKet "traloi"
+    Do While ActiveDocument.FullName <> tam.FullName
+        ActiveDocument.Close SaveChanges:=wdDoNotSaveChanges
+    Loop
+End Sub

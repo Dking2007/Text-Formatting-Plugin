@@ -31,6 +31,8 @@ Chỉ đọc mã, chưa chạy dự án nào. Cột "Đã xem" ghi đúng phần
 | Kiểm tra | Chỉ đọc, chia ba nhóm: sai, cần xem lại, chưa kiểm được | Không để người dùng tưởng đã kiểm hết |
 | Chuẩn hóa | Chỉ sửa chỗ nằm ngoài khoảng | File đúng thì giữ nguyên (ca L24) |
 | Giữ nguyên chữ | Chép chữ trước khi sửa, so lại sau khi sửa. Lệch thì hoàn tác và báo | Lỗi nặng nhất là làm mất chữ mà không ai biết |
+| Xử lý một lượt | Gọi lại đúng các bước riêng lẻ theo thứ tự cố định, lặp tới khi không còn mục tự sửa được, tối đa bốn vòng | Mỗi bước vẫn tự so chữ và tự hoàn tác, nút lớn không có luật riêng |
+| Đánh lại điểm, khoản | Chỉ sửa khi trong văn bản không có chỗ nào viện dẫn tới số sắp đổi. Số Điều luôn hỏi | Đổi số mà quên chỗ viện dẫn thì sai nội dung |
 | Dọn khoảng trắng | Nút riêng. So chữ sau khi bỏ hết khoảng trắng | Việc này có đổi ký tự, không trộn với Chuẩn hóa |
 | Hoàn tác | [`UndoRecord`](https://learn.microsoft.com/office/vba/word/concepts/working-with-word/working-with-the-undorecord-object) của Word, luôn đóng lại kể cả khi lỗi | Một lần Ctrl+Z là về như cũ |
 | Đường kẻ dưới chữ | Viền dưới của đoạn, thụt hai bên theo độ rộng chữ do Word đo | Không dùng hình vẽ nổi, đỡ bị trôi |
@@ -54,6 +56,9 @@ src/ChuanHoa.bas        sửa lỗi, so chữ, hoàn tác
 src/NhanDien.bas        đoán loại từng đoạn của file cũ, gắn style
 src/DonDep.bas          dọn khoảng trắng, nối dòng, đọc số
 src/CongCu.bas          các công cụ trong Hộp công cụ
+src/PhongCu.bas         bảng mã cũ, chữ vỡ, dấu rời, đưa về một phông
+src/XuLy.bas            nút Xử lý văn bản: thứ tự các bước
+src/LienKet.bas         nhân bản, trả lời, câu viện dẫn từ văn bản khác
 src/GiaoDien.bas        các hộp thoại
 src/Ribbon.bas          nối các nút với lệnh
 src/ribbon.xml          tab và nút trên Word
