@@ -1,5 +1,13 @@
 # Lịch sử thay đổi
 
+## 0.11.0, thử nghiệm, chưa phát hành
+
+- **Gợi ý khi soạn.** Con trỏ ở phần nào thì một hộp nhỏ nhắc cách soạn phần đó, kèm ví dụ. Gõ xong một đoạn rồi sang đoạn khác thì tool báo ngay chỗ sai định dạng và chính tả của đoạn vừa gõ.
+- Bấm Sửa để sửa đúng đoạn đó, Hoàn tác để trả lại, Bỏ qua để không nhắc nữa cho tới khi đóng Word. Không bấm thì văn bản không bị đổi gì.
+- Nút bật tắt nằm trên tab, có ba chế độ chung: tự động (chỉ bật với văn bản có khung), luôn bật, luôn tắt.
+- Lời nhắc theo đúng Bộ chuẩn đang dùng, nếu có.
+- Sửa lỗi: đường kẻ dưới trích yếu của quyết định, nghị quyết và các loại có tên bị coi là dòng trống. Bấm Xử lý lần nữa thì đường kẻ bị xóa rồi vẽ lại, bấm riêng Dọn khoảng trắng thì mất hẳn. Vì vậy câu "bấm lần hai không đổi gì" của bản 0.8.1 chưa đúng với các loại này.
+
 ## 0.10.0, thử nghiệm, 29/12/2026
 
 - **Bộ chuẩn, tự học quy tắc** (trong Mẫu của tôi). Chọn vài văn bản đã đúng ý, tool tự xếp theo loại và cơ quan rồi đo cỡ chữ, đậm nghiêng, căn lề, thụt dòng, giãn dòng, cách đoạn, lề trang. Không dùng AI, không gửi gì ra ngoài.

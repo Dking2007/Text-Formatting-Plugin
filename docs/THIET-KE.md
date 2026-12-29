@@ -53,6 +53,8 @@ src/MauRieng.bas        Mẫu của tôi: lưu, dùng, xuất, nhập file mẫu
 src/HopMau.bas          các hộp của Mẫu của tôi và Đoạn hay dùng
 src/HocLuat.bas         Bộ chuẩn: đo văn bản, rút quy tắc, đè lên khoảng của Nghị định khi kiểm và sửa
 src/ChiaSe.bas          xuất, nhập bộ khung: lọc dữ liệu, chặn file lạ
+src/GoiY.bas            gợi ý khi soạn: theo con trỏ, kiểm đoạn vừa gõ, hộp nhắc, nút bật tắt
+src/clsTheoDoi.cls      nối sự kiện của Word về GoiY
 src/HopBo.bas           các hộp của Bộ chuẩn
 src/KiemTra.bas         đọc và liệt kê lỗi
 src/ChuanHoa.bas        sửa lỗi, so chữ, hoàn tác

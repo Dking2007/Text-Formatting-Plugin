@@ -5,6 +5,8 @@ Private Const TRANG As String = "https://github.com/Dking2007/Text-Formatting-Pl
 Public Sub Lenh(control As Object)
     Dim t As String
     On Error GoTo Hong
+    NoiTheoDoi
+    AnGoiY
     t = control.Tag
     Select Case t
         Case "tao": MoTao
@@ -26,6 +28,8 @@ Public Sub Lenh(control As Object)
                 MoTao t
             End If
     End Select
+    GoiYLamLai
+    DoiVanBan
     Exit Sub
 Hong:
     BatVe True

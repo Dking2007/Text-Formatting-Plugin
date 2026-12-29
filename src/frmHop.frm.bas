@@ -317,5 +317,6 @@ Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)
     If CloseMode = 0 Then
         Cancel = True
         Me.Hide
+        If Me.Tag = "goiy" Then SuKien Me, "huy", "bam"      ' đóng bằng dấu X là tắt cho văn bản này
     End If
 End Sub

@@ -530,6 +530,39 @@ Public Function SoatVanBan(doc As Document, ByVal tuDien As String) As Collectio
     Set SoatVanBan = kq
 End Function
 
+' Như SoatVanBan nhưng cho một đoạn
+Public Function SoatMotDoan(p As Paragraph, ByVal tuDien As String) As Collection
+    Dim kq As New Collection, cho As Collection, x As Variant, m() As String, l As clsLoi, s As String, tu As Long, k As String, tren As String
+    s = p.Range.Text
+    tu = p.Range.Start
+    If Len(s) > 1 Then
+        If Not p.Previous Is Nothing Then tren = RTrim$(Replace(Replace(p.Previous.Range.Text, vbCr, ""), Chr$(7), ""))
+        Set cho = SoatDoan(s, tuDien)
+        For Each x In SoatHoa(s, tren)
+            If InStr(1, x, " ", vbBinaryCompare) > 0 Then
+                cho.Add x
+            ElseIf Not p.Range.Information(wdWithInTable) Then
+                cho.Add x
+            End If
+        Next
+        For Each x In cho
+            m = Split(x, "|")
+            k = Khoa(m(1) & ">" & m(2))
+            If InStr(1, tuDien, "|" & LCase$(m(1)) & "|", vbBinaryCompare) = 0 Then
+                If CoMuc(kq, k) Then
+                    Set l = kq(k)
+                Else
+                    Set l = New clsLoi
+                    l.Loai = "xem": l.Ma = "chinh_ta": l.Ten = m(1): l.Dung = m(2)
+                    kq.Add l, k
+                End If
+                l.Vung.Add VungCua(p.Range.Document, p, CLng(m(0)), m(1), tu)
+            End If
+        Next
+    End If
+    Set SoatMotDoan = kq
+End Function
+
 ' Ô điền và trường làm lệch vị trí, nên đoán vị trí trước rồi so lại chữ, lệch thì tìm. tu: chỗ bắt đầu tìm.
 Private Function VungCua(doc As Document, p As Paragraph, ByVal cach As Long, ByVal chu As String, tu As Long) As Range
     Dim r As Range

@@ -60,7 +60,13 @@ End Function
 
 Public Sub SuKien(f As frmHop, ByVal ten As String, ByVal viec As String)
     Dim loiWord As String
+    If f.Tag = "goiy" Then
+        On Error GoTo Hong
+        SuKienGoiY f, ten
+        Exit Sub
+    End If
     If ban Then Exit Sub
+    GoiYLamLai
     On Error GoTo Hong
     ' Phần chung của danh sách tự vẽ: đổi trang, bấm hàng, phím mũi tên
     If ten = "truoc" Or ten = "sau" Then
@@ -100,6 +106,13 @@ Hong:
     If f.Tag = "kiem" Or f.Tag = "chinhta" Or f.Tag = "congcu" Then f.DatNut "het", "Thử lại", True
     Bao "Có lỗi, chưa làm xong việc vừa bấm. Word báo: " & loiWord
 End Sub
+
+' Có hộp nào đang mở cạnh văn bản không: gợi ý khi soạn nhường chỗ
+Public Function CoHopCanh() As Boolean
+    If Not hopKt Is Nothing Then CoHopCanh = hopKt.Visible
+    If Not hopCt Is Nothing Then CoHopCanh = CoHopCanh Or hopCt.Visible
+    If Not hopCc Is Nothing Then CoHopCanh = CoHopCanh Or hopCc.Visible
+End Function
 
 ' Cửa sổ Word cao thì danh sách dài thêm, đỡ phải lật trang. khac: chiều cao các phần còn lại của hộp.
 Public Function SoHangVua(ByVal khac As Double) As Long
@@ -919,7 +932,7 @@ Public Sub ChenSoBangChu()
 End Sub
 
 ' ---------- Soát chính tả ----------
-Private Function DocTuDien() As String
+Public Function DocTuDien() As String
     DocTuDien = V(GetSetting("ND30-AddIn", "CHINHTA", "tu_dien", ""))
 End Function
 

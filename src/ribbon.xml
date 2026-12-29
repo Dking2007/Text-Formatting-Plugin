@@ -1,4 +1,4 @@
-<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui">
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui" onLoad="RibbonMo">
   <ribbon>
     <tabs>
       <tab id="nd30Tab" label="Thể thức" insertAfterMso="TabReviewWord">
@@ -24,6 +24,15 @@
             <button id="nd30Doan" label="Đoạn hay dùng" imageMso="QuickPartsInsertGallery" tag="doan" onAction="Lenh" screentip="Đoạn hay dùng" supertip="Lưu căn cứ, câu kết, danh sách nơi nhận rồi chèn lại vào chỗ con trỏ bằng một lần bấm."/>
             <button id="nd30Bo" label="Bộ chuẩn, tự học quy tắc" imageMso="ReviewAcceptChange" tag="bochuan" onAction="Lenh" screentip="Bộ chuẩn" supertip="Chọn vài văn bản đã đúng ý. Tool đo cỡ chữ, lề, thụt dòng, giãn dòng, bố cục rồi dùng làm quy tắc cho văn bản cùng loại."/>
           </menu>
+          <splitButton id="nd30GyS" size="large">
+            <toggleButton id="nd30Gy" label="Gợi ý khi soạn" imageMso="ReviewNewComment" getPressed="GoiYSang" onAction="GoiYBam" screentip="Gợi ý khi soạn" supertip="Con trỏ ở đâu thì nhắc cách soạn chỗ đó, gõ xong đoạn nào thì kiểm đoạn ấy. Bấm để bật hoặc tắt cho văn bản đang mở."/>
+            <menu id="nd30GyM">
+              <menuSeparator id="nd30GyT" title="Cho mọi văn bản"/>
+              <checkBox id="nd30GyTd" label="Tự động: chỉ bật với văn bản có khung" tag="tudong" getPressed="GoiYCheDo" onAction="GoiYDoi"/>
+              <checkBox id="nd30GyB" label="Luôn bật" tag="bat" getPressed="GoiYCheDo" onAction="GoiYDoi"/>
+              <checkBox id="nd30GyK" label="Luôn tắt, tự bấm khi cần" tag="tat" getPressed="GoiYCheDo" onAction="GoiYDoi"/>
+            </menu>
+          </splitButton>
         </group>
         <group id="nd30Cu" label="2. Xử lý" image="chuan">
           <button id="nd30Xl" size="large" label="Xử lý văn bản" image="chuan" tag="xuly" onAction="Lenh" screentip="Xử lý văn bản trong một lần bấm" supertip="Tự chuyển phông cũ, nhận diện thành phần, đưa về một phông, sửa chính tả, viết hoa, bảng, ảnh và thể thức rồi kiểm lại. Có danh sách việc đã làm và nút Hoàn tác."/>

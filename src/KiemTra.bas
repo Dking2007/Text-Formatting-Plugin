@@ -1,5 +1,6 @@
 Option Explicit
 ' Chỉ đọc văn bản, không sửa gì. Khoảng cho phép nằm trong DuLieu (sinh từ khung/kiem_tra.py).
+Private Const LOI_THAN As String = ",NoiDung,CanCu,Dieu,KhoanTieuDe,MucLaMa,"
 Private Const TRON As Long = 9999999   ' Word trả số này khi một vùng có nhiều giá trị
 Private Const PHONG As String = "Times New Roman"
 Private diemTruoc As String, soDieu As Long, coKinhGui As Boolean, nhuTren As Range
@@ -155,14 +156,8 @@ Private Sub KiemDoan(doc As Document, ByVal he As String, kq As Collection)
             truoc = tenStyle
         End If
         If q <> "" And p.Range.End - p.Range.Start > 1 And Not KhongCoChu(p) Then
-            Set r = p.Range
-            r.MoveEnd wdCharacter, -1
-            KiemChu kq, m, r
-            If Val(m(4)) >= 0 And p.Format.Alignment <> Val(m(4)) Then
-                ThemLoi kq, "sai", "can", m(6) & ": căn lề", TenCan(p.Format.Alignment), TenCan(Val(m(4))), Val(m(4)), m(7), r
-            End If
-            If InStr(1, ",NoiDung,CanCu,Dieu,KhoanTieuDe,MucLaMa,", "," & Mid$(tenStyle, 6) & ",", vbBinaryCompare) > 0 Then
-                KiemDangDoan kq, he, m, p, r
+            Set r = KiemMot(kq, he, tenStyle, m, p)
+            If InStr(1, LOI_THAN, "," & Mid$(tenStyle, 6) & ",", vbBinaryCompare) > 0 Then
                 x = r.Font.Size
                 coNho = Val(m(0)): coLon = Val(m(1))
                 If x = coNho Then
@@ -186,6 +181,65 @@ Private Sub KiemDoan(doc As Document, ByVal he As String, kq As Collection)
         ThemLoi kq, "sai", "co", "Lời văn: lẫn hai cỡ chữ", "Cỡ " & So(coNho) & " và " & So(coLon), "Một cỡ trong cả văn bản, ở đây là " & So(dich), dich, "than", r
     Next
 End Sub
+
+' Định dạng của một đoạn: phông, cỡ, đậm, nghiêng, căn, thụt, giãn. Nút kiểm tra và gợi ý khi soạn dùng chung hàm này.
+Private Function KiemMot(kq As Collection, ByVal he As String, ByVal tenStyle As String, m() As String, p As Paragraph) As Range
+    Dim r As Range
+    Set r = p.Range
+    r.MoveEnd wdCharacter, -1
+    KiemChu kq, m, r
+    If Val(m(4)) >= 0 And p.Format.Alignment <> Val(m(4)) Then
+        ThemLoi kq, "sai", "can", m(6) & ": căn lề", TenCan(p.Format.Alignment), TenCan(Val(m(4))), Val(m(4)), m(7), r
+    End If
+    If InStr(1, LOI_THAN, "," & Mid$(tenStyle, 6) & ",", vbBinaryCompare) > 0 Then KiemDangDoan kq, he, m, p, r
+    Set KiemMot = r
+End Function
+
+' Kiểm riêng một đoạn, dùng khi đang soạn. Lỗi phải đọc cả văn bản mới biết (thiếu thành phần, số nhảy cóc, hai cỡ chữ lẫn nhau) thì không có ở đây.
+' Phải gọi ChonBo trước.
+Public Function KiemDoanNay(p As Paragraph) As Collection
+    Dim kq As New Collection, ten As String, he As String, m() As String, s As String, q As Paragraph, l As clsLoi, i As Long
+    ten = CStr(p.Style)
+    he = Left$(ten, 4)
+    s = ChuTrong(p.Range.Text)
+    If QuyTac(ten) <> "" And s <> "" And Not KhongCoChu(p) Then
+        m = Split(QuyTac(ten), "|")
+        coMau = True
+        KiemMot kq, he, ten, m, p
+        If DoanMa(s) <> "" Then ThemLoi kq, "xem", "phong_cu", "Chữ bị vỡ do phông cũ hoặc dấu rời", Left$(s, 40), "Bấm Xử lý văn bản để tool chuyển", 1, "than", p.Range
+        diemTruoc = "": Erase soMuc: soDieu = 0
+        mienHocVi = MienHocVi1(p.Range.Document)
+        KiemChuViet kq, he, Mid$(ten, 6), s, p
+        If InStr(1, LOI_VAN, "," & Mid$(ten, 6) & ",", vbBinaryCompare) > 0 Then TimCachDoi p.Range.Document, kq, p
+        ' cỡ chữ đưa về theo đoạn lời văn đứng trước, để cả văn bản một cỡ
+        For Each l In kq
+            If l.Ma = "co" And l.O = "than" Then
+                Set q = p.Previous
+                For i = 1 To 5
+                    If q Is Nothing Then Exit For
+                    If q.Style = ten And q.Range.Font.Size >= Val(m(0)) And q.Range.Font.Size <= Val(m(1)) Then
+                        l.GiaTri = q.Range.Font.Size
+                        Exit For
+                    End If
+                    Set q = q.Previous
+                Next
+            End If
+        Next
+    End If
+    Set KiemDoanNay = kq
+End Function
+
+' Tên cơ quan nằm ở đầu văn bản
+Private Function MienHocVi1(doc As Document) As Boolean
+    Dim p As Paragraph, i As Long, bo As New Collection
+    mienHocVi = False
+    For Each p In doc.Paragraphs
+        i = i + 1
+        If i > 8 Then Exit For
+        If CStr(p.Style) Like "* CoQuan*" Then KiemChuViet bo, Left$(CStr(p.Style), 4), Mid$(CStr(p.Style), 6), ChuTrong(p.Range.Text), p
+    Next
+    MienHocVi1 = mienHocVi
+End Function
 
 ' Dòng chỉ có một ảnh thì không theo quy tắc của lời văn
 ' Đoạn chỉ có ảnh, dấu cách, ngắt dòng, dấu ghi chú: không có chữ nào để xét cỡ, và Word không cho đổi cỡ của dấu ghi chú

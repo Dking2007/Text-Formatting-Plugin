@@ -10,10 +10,12 @@ Public Function DonVanBan(doc As Document, n As Long) As String
     For Each p In doc.Paragraphs
         s = CStr(p.Style)
         ok = Left$(s, 5) = he & " " And Not p.Range.Information(wdWithInTable)
-        If p.Range.Text = vbCr And Not p.Range.Information(wdWithInTable) Then
+        If Right$(s, 3) = " Ke" Then
+            ' đường kẻ nằm trong một đoạn trống, phải xét trước kẻo bị dọn như dòng trống
+        ElseIf p.Range.Text = vbCr And Not p.Range.Information(wdWithInTable) Then
             ' dòng trống đang neo hình hoặc ghi chú thì để lại, xóa là mất theo; các dòng trống quanh nó vẫn dọn
             If p.Range.ShapeRange.Count + p.Range.Comments.Count = 0 Then trong.Add p
-        ElseIf Right$(s, 3) <> " Ke" Then
+        Else
             If truocOk And ok Then
                 For Each q In trong
                     xoa.Add q

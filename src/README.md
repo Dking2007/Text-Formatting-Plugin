@@ -30,6 +30,7 @@ Gỡ: đóng Word, xóa `ND30.dotm` và thư mục `ND30-khung` trong Startup, x
 ## Dùng
 
 - **Tạo văn bản:** chọn trong 64 khung, điền thông tin, kể cả Kính gửi và Nơi nhận. Lần đầu tool hỏi tên đơn vị, chỉ lưu trên máy.
+- **Gợi ý khi soạn** (từ bản 0.11.0): nhắc cách soạn phần đang đặt con trỏ. Gõ xong một đoạn rồi bấm Enter thì báo chỗ sai của đoạn đó, bấm **Sửa** để sửa, **Bỏ qua** để không nhắc nữa. Bấm nút để bật tắt cho văn bản đang mở, bấm mũi tên cạnh nút để chọn chế độ chung.
 - **Chuyển phông cũ:** cho file gõ bằng `.VnTime`, `VNI-Times`. Làm trước Nhận diện, rồi đọc lại một lượt.
 - **Đổi số tự động:** cho file có số thứ tự do Word tự đánh. Làm trước Nhận diện.
 - **Nhận diện (file cũ):** tìm từng thành phần của văn bản để kiểm được đủ. Đoạn không chắc thì báo, bạn bấm **Gắn loại** để chọn. Hãy làm trên bản sao.

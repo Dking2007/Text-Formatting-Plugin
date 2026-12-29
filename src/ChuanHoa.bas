@@ -97,7 +97,8 @@ Private Function GopTrang1(ByVal s As String) As String
 End Function
 
 ' Sửa các lỗi "sai" trong ds. Trả về "" nếu tốt, nếu không trả về lý do.
-Public Function SuaLoi(doc As Document, ds As Collection) As String
+' motDoan: gợi ý khi soạn chỉ được đụng vào đoạn đang nhắc, nên không căn lại bố cục cả văn bản
+Public Function SuaLoi(doc As Document, ds As Collection, Optional ByVal motDoan As Boolean = False) As String
     Dim l As clsLoi, loi As String, ke As Boolean, bo As Boolean, he As String, rong As Boolean, t As Table
     bo = ds.Count > 1
     ke = ds.Count > 1            ' đổi cỡ chữ làm dòng chữ dài ngắn khác đi, nên đường kẻ phải đo lại sau cùng
@@ -112,6 +113,11 @@ Public Function SuaLoi(doc As Document, ds As Collection) As String
             If l.Ma = "bang_rong" Or l.Ma = "kho" Or l.Ma Like "le_*" Then rong = True      ' đổi lề xong bảng đang vừa có thể thành tràn
         End If
     Next
+    If motDoan Then
+        ke = False
+        bo = False
+        rong = False
+    End If
     If rong Then
         For Each t In doc.Tables
             If LaBangSoLieu(t) Then

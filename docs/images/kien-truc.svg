@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="552" viewBox="0 0 1280 552" role="img" aria-labelledby="t d"><title id="t">Kiến trúc ND30</title><desc id="d">Quy tắc, mã add-in và giao diện là file chữ. Script Python đóng gói thành ND30.zip gồm add-in, 64 khung và bộ cài. Mọi thứ chạy trên máy người dùng.</desc><defs><marker id="x" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1D4B8F"/></marker><marker id="l" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1E7850"/></marker><marker id="v" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E0A41F"/></marker></defs><rect width="1280" height="552" rx="18" fill="#F0F3F9"/><g font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif"><rect x="36" y="28" width="340" height="42" rx="21" fill="#1D4B8F"/>
+<text x="206.0" y="56" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">Nguồn, sửa ở đây</text>
+<rect x="462" y="28" width="340" height="42" rx="21" fill="#1D4B8F"/>
+<text x="632.0" y="56" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">Đóng gói</text>
+<rect x="888" y="28" width="356" height="42" rx="21" fill="#1D4B8F"/>
+<text x="1066.0" y="56" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">Người dùng nhận</text>
+<rect x="36" y="96" width="340" height="100" rx="14" fill="#fff" stroke="#D5DCE8" stroke-width="1.5"/>
+<rect x="52" y="122.0" width="48" height="48" rx="11" fill="#C62F22"/>
+<path transform="translate(59 129.0) scale(1.417)" d="M4 4h7v16H4zM13 4h7v16h-7M7 8h1M7 12h1M16 8h1M16 12h1" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="116" y="130.0" font-size="19" fill="#16335F" font-weight="700" text-anchor="start">Quy tắc và khung</text>
+<text x="116" y="153.0" font-size="15.5" fill="#5B6B82" font-weight="400" text-anchor="start">khung/*.py, mỗi con số</text>
+<text x="116" y="174.0" font-size="15.5" fill="#5B6B82" font-weight="400" text-anchor="start">chỉ có một chỗ để sửa</text>
+<rect x="36" y="216" width="340" height="100" rx="14" fill="#fff" stroke="#D5DCE8" stroke-width="1.5"/>
+<rect x="52" y="242.0" width="48" height="48" rx="11" fill="#1D4B8F"/>
+<path transform="translate(59 249.0) scale(1.417)" d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="116" y="250.0" font-size="19" fill="#16335F" font-weight="700" text-anchor="start">Mã add-in</text>
+<text x="116" y="273.0" font-size="15.5" fill="#5B6B82" font-weight="400" text-anchor="start">src/*.bas, xem được</text>
+<text x="116" y="294.0" font-size="15.5" fill="#5B6B82" font-weight="400" text-anchor="start">từng thay đổi trên GitHub</text>
+<rect x="36" y="336" width="340" height="100" rx="14" fill="#fff" stroke="#D5DCE8" stroke-width="1.5"/>
+<rect x="52" y="362.0" width="48" height="48" rx="11" fill="#E0A41F"/>
+<path transform="translate(59 369.0) scale(1.417)" d="M6 2h8l5 5v15H6zM14 2v5h5M9 12h7M9 16h7" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="116" y="380.5" font-size="19" fill="#16335F" font-weight="700" text-anchor="start">Nút và hộp thoại</text>
+<text x="116" y="403.5" font-size="15.5" fill="#5B6B82" font-weight="400" text-anchor="start">src/ribbon.xml, frmHop</text>
+<rect x="462" y="96" width="340" height="340" rx="18" fill="#16335F"/>
+<rect x="608" y="120" width="48" height="48" rx="11" fill="#E0A41F"/>
+<path transform="translate(615 127) scale(1.417)" d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="632" y="202" font-size="23" fill="#fff" font-weight="700" text-anchor="middle">src/dong_goi.py</text>
+<text x="632" y="228" font-size="15.5" fill="#C9D6EA" font-weight="400" text-anchor="middle">Python thuần, không cần Word</text>
+<rect x="482" y="250" width="300" height="35" rx="8" fill="#fff" fill-opacity=".1"/>
+<text x="500" y="273" font-size="15.5" fill="#fff" font-weight="400" text-anchor="start">Sinh bảng quy tắc từ khung/</text>
+<rect x="482" y="293" width="300" height="35" rx="8" fill="#fff" fill-opacity=".1"/>
+<text x="500" y="316" font-size="15.5" fill="#fff" font-weight="400" text-anchor="start">Đổi chữ Việt sang mã an toàn</text>
+<rect x="482" y="336" width="300" height="35" rx="8" fill="#fff" fill-opacity=".1"/>
+<text x="500" y="359" font-size="15.5" fill="#fff" font-weight="400" text-anchor="start">Ghi thẳng file .dotm</text>
+<rect x="482" y="379" width="300" height="35" rx="8" fill="#fff" fill-opacity=".1"/>
+<text x="500" y="402" font-size="15.5" fill="#fff" font-weight="400" text-anchor="start">CI chạy bài thử mỗi lần đẩy mã</text>
+<path d="M376 146H452" fill="none" stroke="#1D4B8F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#x)"/>
+<path d="M376 266H452" fill="none" stroke="#1D4B8F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#x)"/>
+<path d="M376 386H452" fill="none" stroke="#1D4B8F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#x)"/>
+<path d="M802 266H878" fill="none" stroke="#1D4B8F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#x)"/>
+<rect x="888" y="96" width="356" height="340" rx="18" fill="#fff" stroke="#1E7850" stroke-width="2"/>
+<rect x="908" y="114" width="48" height="48" rx="11" fill="#1E7850"/>
+<path transform="translate(915 121) scale(1.417)" d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="972" y="146" font-size="23" fill="#16335F" font-weight="700" text-anchor="start">ND30.zip</text>
+<rect x="908" y="182" width="316" height="68" rx="10" fill="#F0F3F9"/>
+<text x="926" y="211" font-size="18" fill="#16335F" font-weight="700" text-anchor="start">ND30.dotm</text>
+<text x="926" y="234" font-size="15" fill="#5B6B82" font-weight="400" text-anchor="start">Add-in, hiện thành tab Thể thức</text>
+<rect x="908" y="262" width="316" height="68" rx="10" fill="#F0F3F9"/>
+<text x="926" y="291" font-size="18" fill="#16335F" font-weight="700" text-anchor="start">64 khung .dotx</text>
+<text x="926" y="314" font-size="15" fill="#5B6B82" font-weight="400" text-anchor="start">Dùng được cả khi không có add-in</text>
+<rect x="908" y="342" width="316" height="68" rx="10" fill="#F0F3F9"/>
+<text x="926" y="371" font-size="18" fill="#16335F" font-weight="700" text-anchor="start">Cai-dat-ND30.cmd</text>
+<text x="926" y="394" font-size="15" fill="#5B6B82" font-weight="400" text-anchor="start">Chép file vào đúng chỗ, không sửa cài đặt</text>
+<rect x="36" y="462" width="1208" height="62" rx="14" fill="#E3F1EA" stroke="#1E7850" stroke-width="1.5"/>
+<rect x="52" y="471" width="44" height="44" rx="11" fill="#1E7850"/>
+<path transform="translate(59 478) scale(1.250)" d="M3 4h18v12H3zM8 21h8M12 16v5" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="114" y="500" font-size="18" fill="#14533A" font-weight="600" text-anchor="start">Chạy hẳn trên máy người dùng. Không có mã kết nối mạng, không AI, không gửi văn bản đi đâu.</text></g></svg>

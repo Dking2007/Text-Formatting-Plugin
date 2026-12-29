@@ -9,8 +9,8 @@ Public Sub ChayTuKiem()
     Dim i As Long, kq As String, s As String, hong As Long, x As Variant, kh() As String, n As Long, bd As Double
     bd = Timer
     dangThu = True
-    For i = 1 To 19
-        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 20"
+    For i = 1 To 20
+        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 21"
         s = ThuBuoc(i)
         If s <> "" Then hong = hong + 1
         kq = kq & IIf(s = "", "Đạt: ", "LỖI: ") & TenBuoc(i) & IIf(s = "", "", ". " & s) & vbCr
@@ -18,7 +18,7 @@ Public Sub ChayTuKiem()
     For Each x In Split(MoiKhung(), vbLf)
         kh = Split(x, "|")
         n = n + 1
-        Application.StatusBar = "ND30 đang tự kiểm, bước 20 trên 20, khung thứ " & n
+        Application.StatusBar = "ND30 đang tự kiểm, bước 21 trên 21, khung thứ " & n
         s = ThuKhung(kh)
         If s <> "" Then
             hong = hong + 1
@@ -34,7 +34,7 @@ End Sub
 
 Private Function TenBuoc(ByVal i As Long) As String
     TenBuoc = Choose(i, "mã hóa chữ Việt", "đọc số ra chữ", "hộp Tạo văn bản và Thông tin đơn vị", "chuẩn hóa và hoàn tác", _
-        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem", "hộp công cụ", "Mẫu của tôi", "chữ vỡ và các bảng mã", "xử lý một lượt", "nhân bản, viện dẫn", "bộ chuẩn tự học", "xuất, nhập bộ khung")
+        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem", "hộp công cụ", "Mẫu của tôi", "chữ vỡ và các bảng mã", "xử lý một lượt", "nhân bản, viện dẫn", "bộ chuẩn tự học", "xuất, nhập bộ khung", "gợi ý khi soạn")
 End Function
 
 Private Sub Can(ByVal dung As Boolean, ByVal s As String)
@@ -101,6 +101,7 @@ Private Function ThuBuoc(ByVal i As Long) As String
         Case 17: ThuLienKet
         Case 18: ThuHocLuat
         Case 19: ThuChiaSe
+        Case 20: ThuGoiY
     End Select
     kq = thuGhi
 Xong:
@@ -581,9 +582,11 @@ End Sub
 
 ' Tạo từ khung, điền đủ ô rồi kiểm lại: khung chuẩn thì không được có lỗi định dạng
 Private Function ThuKhung(kh() As String) As String
-    Dim l As clsLoi, kq As String
+    Dim l As clsLoi, kq As String, n As Long
     On Error GoTo Hong
     Set tam = TaoVanBan(kh, "Thử add-in", "Sở A", "VP", "KT. GIÁM ĐỐC, PHÓ GIÁM ĐỐC: Nguyễn Văn A", "Sở C")
+    kq = DonVanBan(tam, n)
+    If n > 0 Then kq = kq & "khung đúng mà vẫn dọn " & n & " chỗ; "
     For Each l In KiemTraVanBan(tam)
         If l.Loai = "sai" And kh(7) <> "2" Then kq = kq & l.Ten & ": " & l.Dang & "; "
     Next
@@ -836,4 +839,82 @@ Hong:
     boThu = ""
     On Error GoTo 0
     Err.Raise 1000, , s
+End Sub
+
+' Lỗi định dạng của một đoạn trong danh sách kiểm cả văn bản, để so với kiểm riêng đoạn đó
+Private Function LoiCuaDoan(kq As Collection, p As Paragraph) As String
+    Dim l As clsLoi, r As Range, co As Boolean
+    For Each l In kq
+        co = False
+        If l.Loai = "sai" And InStr(1, ",phong,co,dam,nghieng,can,thut,dong,dong_dang,cach,cach_bo,khoang,mau,dieu_dam,", "," & l.Ma & ",", vbBinaryCompare) > 0 And Not l.Ten Like "*lẫn hai cỡ chữ" Then
+            For Each r In l.Vung
+                If r.Start >= p.Range.Start And r.End <= p.Range.End Then co = True
+            Next
+        End If
+        If co Then LoiCuaDoan = LoiCuaDoan & l.Ma & ","
+    Next
+End Function
+
+' Báo khi soạn phải trùng nút Chỉ kiểm tra, không đổi gì trong văn bản, và chỉ sửa đúng đoạn đang nhắc
+Private Sub ThuGoiY()
+    Dim p As Paragraph, ca As Collection, a As String, b As String, chu As String, n As Long, loi As String, truoc As String
+    On Error GoTo Hong
+    DonThuGoiY
+    MoCongVan
+    LamSai
+    ChonBo tam, "ND30"
+    Set ca = KiemTraVanBan(tam)
+    For Each p In tam.Paragraphs
+        If Len(p.Range.Text) > 2 Then
+            a = LoiCuaDoan(ca, p)
+            b = LoiCuaDoan(KiemDoanNay(p), p)
+            Can a = b, "đoạn " & Left$(p.Range.Text, 20) & ": kiểm cả văn bản ra [" & a & "], kiểm riêng ra [" & b & "]"
+            If a <> "" Then n = n + 1
+        End If
+    Next
+    Can n > 0, "không có đoạn sai nào để so"
+    ' đi qua mọi đoạn: văn bản không được đổi
+    thuGy = True
+    Can GoiYBat(tam), "chế độ tự động không bật với văn bản có khung"
+    chu = TatCaChu(tam)
+    tam.Saved = True
+    For Each p In tam.Paragraphs
+        tam.Range(p.Range.Start, p.Range.Start).Select
+        ConTroDoi Selection
+    Next
+    Can tam.Saved And TatCaChu(tam) = chu, "chỉ xem gợi ý mà văn bản bị đổi"
+    ' gõ một đoạn sai rồi sang đoạn khác
+    For Each p In tam.Paragraphs
+        If CStr(p.Style) = "ND30 NoiDung" Then Exit For
+    Next
+    tam.Range(p.Range.Start, p.Range.Start).Select
+    ConTroDoi Selection
+    tam.Range(p.Range.Start, p.Range.End - 1).Text = "Các nghành phối hợp thực hiện nhiệm vụ được giao."
+    tam.Range(p.Range.Start, p.Range.End).Font.Size = 10
+    truoc = TatCaChu(tam)
+    tam.Range(0, 0).Select
+    ConTroDoi Selection
+    Can InStr(1, "," & GoiYDangBao(), ",co,", vbBinaryCompare) > 0 And InStr(1, GoiYDangBao(), "chinh_ta,", vbBinaryCompare) > 0, "không báo đoạn vừa gõ: " & GoiYDangBao()
+    SuKien HopGoiY(), "sua", "bam"
+    Can GoiYDangBao() = "" And InStr(1, p.Range.Text, "Các ngành", vbBinaryCompare) = 1, "sửa chưa hết: " & GoiYDangBao() & " " & p.Range.Text
+    SuKien HopGoiY(), "bo", "bam"
+    Can TatCaChu(tam) = truoc And p.Range.Font.Size = 10, "hoàn tác chưa trả lại"
+    SuKien HopGoiY(), "bo", "bam"
+    Can GoiYDangBao() = "", "bấm Bỏ qua mà vẫn báo"
+    tam.Range(p.Range.Start, p.Range.Start).Select
+    ConTroDoi Selection
+    Can GoiYDangBao() = "", "nhắc lại lỗi đã bỏ qua: " & GoiYDangBao()
+    ' bật tắt
+    DatCheDo "tat"
+    Can Not GoiYBat(tam), "Luôn tắt mà vẫn bật"
+    DatRieng tam, True
+    Can GoiYBat(tam), "bấm bật cho văn bản này không ăn"
+    SuKien HopGoiY(), "huy", "bam"
+    Can Not GoiYBat(tam), "đóng hộp mà vẫn bật"
+    DonThuGoiY
+    Exit Sub
+Hong:
+    loi = Err.Description
+    DonThuGoiY
+    Err.Raise 1000, , loi
 End Sub

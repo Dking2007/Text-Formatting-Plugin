@@ -1,11 +1,12 @@
 <p align="center">
-  <img src="docs/images/banner.svg" width="100%" alt="ND30, add-in Word soạn và soát văn bản hành chính theo Nghị định 30 và văn bản Đảng">
+  <a href="docs/video/nd30-gioi-thieu.mp4"><img src="docs/images/video.jpg" width="100%" alt="Bấm để xem video 46 giây: xử lý một công văn sai thể thức, gợi ý khi soạn, bộ chuẩn tự học và 64 khung"></a>
 </p>
+<p align="center"><sub>Bấm vào hình để xem video 46 giây, không có tiếng. Văn bản và hộp thoại chụp từ Word thật, dữ liệu là giả. Phần dựng có phóng to, ghép hộp thoại và đổi nền giấy sang trắng.</sub></p>
 
 <h1 align="center">ND30</h1>
 
 <p align="center">
-  <b>Add-in Word mã nguồn mở để tạo, kiểm tra và chuẩn hóa thể thức văn bản hành chính.</b><br>
+  <b>Add-in Word mã nguồn mở để tạo, soát và chuẩn hóa văn bản hành chính, văn bản Đảng.</b><br>
   Theo Phụ lục I Nghị định 30/2020/NĐ-CP và Hướng dẫn 05-HD/VPTW. Chạy offline, không dùng AI, miễn phí.
 </p>
 
@@ -23,8 +24,14 @@
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/issues"><b>Báo lỗi</b></a>
 </p>
 
-<p align="center"><img src="docs/images/kiem-tra.gif" width="100%" alt="Hình động: bấm Nhận diện, tool gọi tên từng thành phần của công văn; bấm Kiểm tra thấy 3 chỗ sai và 1 chỗ cần xem; bấm sửa thì định dạng về đúng, chữ không đổi"></p>
-<p align="center"><sub>Hình trên trang này là <b>mô phỏng</b>, dựng bằng <a href="giao-dien/dung_hinh.py">script</a> từ luật và bảng mã của add-in, chưa quay từ Word.</sub></p>
+<table>
+  <tr>
+    <td align="center" width="25%"><b>1 nút</b><br><sub>xử lý trọn một văn bản, hoàn tác được cả lượt</sub></td>
+    <td align="center" width="25%"><b>64 khung</b><br><sub>31 hành chính, 33 của Đảng</sub></td>
+    <td align="center" width="25%"><b>0 dữ liệu gửi đi</b><br><sub>chạy hẳn trên máy, không dùng AI</sub></td>
+    <td align="center" width="25%"><b>0 đồng</b><br><sub>mã nguồn mở, giấy phép MIT</sub></td>
+  </tr>
+</table>
 
 > **Bản thử nghiệm.** Đã chạy đúng các bài thử trong Word thật, nhưng mới trên một máy và với văn bản giả. Hãy thử trên bản sao của văn bản, đừng dùng ngay cho văn bản sắp phát hành.
 
@@ -34,27 +41,44 @@
 
 ## Xem nhanh
 
+### Một nút, xử lý xong cả văn bản
+
+Bấm **Xử lý văn bản**: tool chuyển phông cũ, nhận diện từng thành phần, sửa chính tả, sửa thể thức rồi kiểm lại. Xong thì kể đã sửa gì và còn gì cần bạn quyết.
+
+<img src="docs/images/xu-ly.gif" width="100%" alt="Hình động: công văn sai phông, sai trích yếu, điểm a rồi tới d; bấm Xử lý văn bản thì về đúng thể thức, hộp kết quả liệt kê các việc đã sửa">
+
+### Soạn tới đâu, nhắc tới đó
+
+Con trỏ ở phần nào thì hộp **Gợi ý khi soạn** nhắc cách soạn phần đó, kèm ví dụ. Gõ xong một đoạn, bấm Enter là thấy ngay chỗ sai của đoạn vừa gõ. Không bấm **Sửa** thì văn bản không bị đổi gì.
+
+<img src="docs/images/goi-y.gif" width="100%" alt="Hình động: gõ một câu có chữ nghành và bổ xung cỡ 11, hộp Gợi ý khi soạn báo ba chỗ cần xem, bấm Sửa thì cả ba được sửa">
+
+*Có từ bản 0.11.0, chưa phát hành. Bản tải về hiện nay là 0.10.0.*
+
+### Tự học quy tắc từ văn bản đúng
+
+Chọn vài văn bản của cơ quan đã đúng ý. **Bộ chuẩn** đo cỡ chữ, lề, giãn dòng, người ký, nơi nhận rồi tự áp khi xử lý và khi tạo văn bản. Chỗ nào khác Nghị định 30 thì chờ bạn bật.
+
+<img src="docs/images/bo-chuan.png" width="100%" alt="Bộ chuẩn học từ bốn công văn, bảng quy tắc cho biết quy tắc nào đang dùng, quy tắc nào khác luật">
+
 ### Cứu công văn cũ bị vỡ chữ
 
-File gõ bằng `.VnTime` hay `VNI-Times` mở trên máy mới thành ký tự lạ. Bấm **Chuyển phông cũ**: chữ về Unicode, giữ đậm, nghiêng và cỡ chữ.
+File gõ bằng `.VnTime` hay `VNI-Times` mở trên máy mới thành ký tự lạ. Chữ được đưa về Unicode, giữ đậm, nghiêng và cỡ chữ.
 
 <img src="docs/images/phong-cu.gif" width="100%" alt="Hình động: công văn phông .VnTime bị vỡ chữ, bấm Chuyển phông cũ thì từng đoạn hiện lại đúng tiếng Việt">
 
-### Hộp công cụ cho việc lặt vặt
+<sub>Hình mô phỏng, dựng bằng <a href="giao-dien/dung_hinh.py">script</a> từ bảng mã của add-in.</sub>
 
-24 công cụ cho chữ, bảng, ảnh, trang và file cũ. Bấm một công cụ để đọc ghi chú, bấm **Làm ngay** để chạy, **Hoàn tác** để trả lại.
+### Soát chính tả và hộp công cụ
 
-<img src="docs/images/hop-cong-cu.png" width="100%" alt="Ảnh chụp trong Word: Hộp công cụ ở nhóm Chữ, nhóm Trang sau khi đánh số trang, và nhóm Bảng, ảnh">
+Soát chính tả không cần mạng. Hộp công cụ có 24 việc lặt vặt cho chữ, bảng, ảnh, trang. Lệnh nào cũng hoàn tác được.
 
-### Soát chính tả không cần mạng
-
-Bấm **Tự sửa chính tả** để sửa một lượt mọi chữ có gợi ý chắc, hoặc mở **Soát chính tả** để duyệt từng chữ. Ctrl+Z một lần là trả lại.
-
-<img src="docs/images/hop-moi.png" width="100%" alt="Ảnh chụp trong Word: hộp Soát chính tả có 7 chữ nghi sai, hộp đó sau khi sửa hết, và hộp Kiểm tra với 24 lỗi định dạng">
-
-Hình động dưới đây mô phỏng cách duyệt từng chữ, giao diện là của bản cũ.
-
-<img src="docs/images/chinh-ta.gif" width="100%" alt="Hình động: cửa sổ Soát chính tả liệt kê 7 chữ nghi sai, lần lượt sửa nghành, đựơc, xử dụng tới khi không còn chữ nào">
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/hop-moi.png" alt="Ảnh chụp trong Word: hộp Soát chính tả có 7 chữ nghi sai, hộp đó sau khi sửa hết, và hộp Kiểm tra với 24 lỗi định dạng"></td>
+    <td width="50%"><img src="docs/images/hop-cong-cu.png" alt="Ảnh chụp trong Word: Hộp công cụ ở nhóm Chữ, nhóm Trang sau khi đánh số trang, và nhóm Bảng, ảnh"></td>
+  </tr>
+</table>
 
 ### Tạo văn bản từ 64 khung
 
@@ -84,6 +108,7 @@ Hình động dưới đây mô phỏng cách duyệt từng chữ, giao diện 
 | | Từ văn bản này, Chèn viện dẫn từ file khác | Chọn file văn bản khác, tool đọc số, ngày, cơ quan, trích yếu rồi viết thành câu viện dẫn hoặc dòng Căn cứ |
 | | Mẫu của tôi | Biến văn bản của cơ quan thành mẫu có ô điền, tạo hàng loạt từ Excel, lưu đoạn hay dùng |
 | | Bộ chuẩn | Chọn vài văn bản đã đúng ý, tool đo và rút ra quy tắc cho loại văn bản đó, rồi tự áp khi Xử lý và khi Tạo văn bản. Chỗ khác Nghị định 30 thì chờ bạn bật |
+| | Gợi ý khi soạn | Nhắc cách soạn theo vị trí con trỏ và báo lỗi của đoạn vừa gõ. Có ba chế độ: tự động, luôn bật, luôn tắt (từ bản 0.11.0) |
 | **2. Xử lý** | **Xử lý văn bản** | Một nút làm hết: chấp nhận sửa đổi, chuyển phông cũ và chữ vỡ, nhận diện, về một phông, dọn khoảng trắng, sửa chính tả, sửa thể thức, kiểm lại. Xong thì kể đã sửa gì và còn gì cần bạn quyết. Hoàn tác được cả lượt |
 | | Chỉ kiểm tra | Liệt kê lỗi mà không sửa, bấm từng mục để tới đúng chỗ |
 | | Soát chính tả | Duyệt từng chữ nghi sai, chữ tool không chắc thì không tự sửa |
@@ -98,14 +123,7 @@ ký hiệu công văn thừa `CV`, dòng Lưu, học vị trước tên người
 
 ## Cách làm việc
 
-```mermaid
-flowchart LR
-    A[Văn bản mới] --> T[Tạo văn bản] --> S[Điền nội dung] --> X
-    C[Văn bản khác] -->|nhân bản, trả lời, căn cứ| S
-    B[File cũ, file lỗi] --> X[Xử lý văn bản]
-    X -->|còn mục cần quyết| Q[Người soạn chọn trong danh sách] --> G
-    X -->|sạch| G[Kiểm trước khi gửi] --> P[Xuất PDF]
-```
+<img src="docs/images/quy-trinh.svg" width="100%" alt="Sơ đồ ba bước: Tạo văn bản, từ khung hoặc từ văn bản khác, có gợi ý khi soạn; Xử lý văn bản một nút gồm sáu bước; Hoàn tất gồm mục cần bạn quyết, kiểm trước khi gửi, xuất PDF. File cũ thì vào thẳng bước Xử lý">
 
 Tờ giấy thu nhỏ trong cửa sổ Kiểm tra cho biết lỗi nằm ở đâu: đỏ là sai và sửa được, vàng là cần bạn quyết, phần lớn bấm một lần là sửa được.
 
@@ -152,16 +170,7 @@ Các khung thì mở được: giải nén `ND30.zip`, vào thư mục `ND30-khu
 
 ## Kiến trúc
 
-```mermaid
-flowchart TB
-    Q[Bộ quy tắc<br>docs/QUY-TAC] --> K1[khung/kiem_tra.py<br>khoảng cho phép]
-    K2[khung/tao_khung.py<br>giá trị mặc định] --> X[64 khung .dotx]
-    K1 --> G[src/dong_goi.py]
-    K2 --> G
-    V[src/*.bas<br>mã VBA] --> G
-    G --> Z[ND30.zip]
-    X --> Z
-```
+<img src="docs/images/kien-truc.svg" width="100%" alt="Sơ đồ kiến trúc: quy tắc, mã add-in và giao diện là file chữ, script Python đóng gói thành ND30.zip gồm add-in, 64 khung và bộ cài, chạy hẳn trên máy người dùng">
 
 Mỗi con số chỉ có một chỗ để sửa: bảng quy tắc trong add-in được sinh từ `khung/`. File `.dotm` đóng gói bằng Python,
 không cần Word, mã nguồn là file chữ nên xem được từng thay đổi. Chi tiết: [thiết kế tool](docs/THIET-KE.md).
@@ -186,16 +195,21 @@ python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 | Bộ cài: 5 tình huống trong môi trường giả | Đạt |
 | Tab hiện trong Word thật | Đạt, bản 0.5.1 |
 | Hộp thoại trong Word thật | Đạt, bản 0.5.4 |
-| Tạo, sửa văn bản và Ctrl+Z trong Word thật | Đạt. Bản 0.10.0: chạy lại đủ các bài của bản 0.8.1, thêm phép thử học quy tắc từ văn bản chuẩn và xuất, xóa, nhập lại bộ khung. Bản 0.8.1: chạy lại đủ các bài của bản 0.8.0, thêm phép thử bấm Xử lý hai lần trên 64 văn bản hỏng, lần hai không đổi gì. Bản 0.8.0: tự kiểm 17 nhóm và 64 khung, 64 văn bản bị làm hỏng ngẫu nhiên phông, bảng mã, cỡ chữ, lề đều về đúng từng chữ, văn bản 32 trang xử lý trong 37 giây. Bản 0.7.2: tự kiểm 14 nhóm và 64 khung, 15 kiểu trình bày của file cũ, 8 file lỗi. Bản 0.7.1: tự kiểm 14 nhóm và 64 khung, 15 kiểu trình bày của file cũ, file dồn đủ lỗi, văn bản 32 trang. Bản 0.7.0: tự kiểm 14 nhóm và 64 khung, 27 văn bản lưu thành mẫu rồi tạo lại đúng từng chữ, tạo loạt từ Excel. Bản 0.6.5: 15 kiểu trình bày của file cũ. Bản 0.6.4: chín kiểu trình bày của file cũ, có văn bản dài 454 đoạn. Bản 0.6.3: 13 nhóm chức năng, 64 khung, sửa lỗi trên 7 file mẫu, so ảnh với mẫu của Nghị định 30. Bản 0.6.1: 24 công cụ trên hai file mẫu của Hộp công cụ. Bản 0.5.8: sửa chính tả trên file mẫu. Bản 0.5.7: chuẩn hóa các file mẫu |
+| Tự kiểm trong Word thật, mã 0.11.0 | Đạt 20 nhóm chức năng và 64 khung |
+| 64 văn bản bị làm hỏng ngẫu nhiên phông, bảng mã, cỡ chữ, lề | Cả 64 về đúng từng chữ, bấm Xử lý lần hai không đổi gì thêm |
+| Gợi ý khi soạn: gõ phím thật, bấm Sửa, đóng văn bản | Đạt. Xét một đoạn trong văn bản 32 trang mất trung bình 0,02 giây |
+| Bộ chuẩn: học từ văn bản mẫu, xuất, xóa rồi nhập lại | Đạt, bản 0.10.0. Chưa thử giữa hai máy |
+| 15 kiểu trình bày của file cũ, 8 file lỗi, tạo hàng loạt từ Excel | Đạt, chi tiết từng bản ở [lịch sử thay đổi](CHANGELOG.md) |
 
 ## Giới hạn
 
 - Bộ chuẩn: chỉ học những gì đo được (cỡ chữ, lề, thụt, giãn, cách đoạn, các phần có mặt, người ký và nơi nhận lặp lại), không hiểu nội dung. File chuẩn sai thì quy tắc cũng sai theo, nên xem lại bảng quy tắc. Số đo nằm trong registry của máy, muốn đưa sang máy khác thì bấm Xuất bộ khung. File bộ khung có tên cơ quan và địa danh; mẫu gửi kèm còn nguyên chữ cố định trong mẫu.
+- Gợi ý khi soạn: chỉ xét khi rời đoạn (Enter, mũi tên, bấm chuột), không xét từng chữ đang gõ.
 - Mẫu của tôi: ô điền chỉ đặt được trong phần thân, chưa đặt được ở đầu trang, chân trang và hộp chữ. Chữ không chọn thành ô vẫn nằm trong mẫu, đọc lại trước khi gửi mẫu cho người khác. Tạo hàng loạt cần Excel cài trên máy, mỗi lần tối đa 1000 hàng.
 - Mới thử trên một máy, Word 16.0 và Windows 11. Add-in không chạy trong WPS, chưa hỗ trợ Word trên Mac và Word trên web.
 - Không kiểm được thẩm quyền ký, căn cứ pháp lý và nội dung. Người soạn tự chịu trách nhiệm.
 - Đoạn đánh số tự động phải đổi thành số gõ tay thì mới kiểm được, bấm sửa trong hộp Kiểm tra. Mục lục và tham chiếu chéo trỏ tới số đó cần cập nhật lại.
-- Chuyển phông cũ chỉ hỗ trợ TCVN3 (`.Vn...`) và VNI (`VNI-...`), chưa hỗ trợ VPS, VISCII và các mã khác.
+- Chuyển phông cũ hỗ trợ TCVN3, VNI, VPS, VISCII và dấu rời, chưa hỗ trợ các mã khác.
 - Soát chính tả chỉ thấy chữ viết sai luật và các cụm có trong danh sách. Chữ đúng luật nhưng dùng sai nghĩa ("bàn bạc" thành "bàn bạt") thì không thấy. Chữ không dấu và phần lớn tên riêng được bỏ qua.
 - Khối đầu, khối ký xếp khác các kiểu đã thử thì tool để nguyên và báo, không đoán.
 
