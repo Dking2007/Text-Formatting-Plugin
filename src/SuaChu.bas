@@ -4,7 +4,7 @@ Option Explicit
 Public Function CoTheSua(ByVal he As String, l As clsLoi) As Boolean
     If l.Loai = "sai" Then
         CoTheSua = True
-    ElseIf l.Ma = "ke" Or l.Ma = "so_trang" Or l.Ma = "bang" Or l.Ma = "phong_cu" Or l.Ma = "tu_dong" Or l.Ma = "ngat_dong" Then
+    ElseIf l.Ma = "ke" Or l.Ma = "so_trang" Or l.Ma = "bang" Or l.Ma = "phong_cu" Or l.Ma = "tu_dong" Or l.Ma = "ngat_dong" Or l.Ma = "trang_trang" Then
         CoTheSua = (l.GiaTri > 0)
     Else
         CoTheSua = (ChuDung(he, l.Ma, Loi1(l.Vung(1))) <> "")
@@ -158,7 +158,7 @@ End Function
 
 ' Sửa mọi mục trong ds, gộp thành một bước Ctrl+Z. Trả về "" nếu xong.
 Public Function SuaViec(doc As Document, ByVal he As String, ds As Collection) As String
-    Dim l As clsLoi, i As Long, dai As Long, moi As String, cu As String, ke As Boolean, loi As String, ma As Double, boQua As Long
+    Dim l As clsLoi, i As Long, dai As Long, moi As String, cu As String, ke As Boolean, loi As String, ma As Double, boQua As Long, boCuc As New Collection
     cu = TatCaChu(doc)
     dai = Len(cu)
     ma = TongMa(cu)
@@ -226,7 +226,22 @@ Public Function SuaViec(doc As Document, ByVal he As String, ds As Collection) A
             ma = ma + TongMa(moi) - TongMa(cu)
         End If
     Next
+    For Each l In ds
+        If l.Ma = "trang_trang" And Not doc.TrackRevisions Then
+            cu = TatCaChu(doc)
+            moi = doc.Content.Text
+            XoaTrangTrang doc
+            If Rut("trang_trang", doc.Content.Text) <> Rut("trang_trang", moi) Then Err.Raise 1000, , "Chữ bị đổi ngoài ý muốn."
+            moi = TatCaChu(doc)
+            dai = dai + Len(moi) - Len(cu)
+            ma = ma + TongMa(moi) - TongMa(cu)
+        End If
+    Next
     If ke Then DuyetKe doc, he, Nothing, ds.Count > 1      ' vẽ thêm đường kẻ đẩy dòng dưới xuống, phải căn lại hai cột
+    If ds.Count > 1 Then                                    ' chữ thêm bớt có thể vừa đẩy khối ký sang trang khác
+        DuyetKe doc, he, boCuc, True
+        If CoMuc(boCuc, "bo_cuc|Khối ký: tách khỏi lời văn") Then GiuChuKy doc
+    End If
     SuaViec = KetThucThay(doc, "", dai, ma)
     If SuaViec = "" And boQua > 0 Then SuaViec = "Văn bản đang theo dõi thay đổi nên còn " & boQua & " mục phải đổi chữ chưa sửa. Vào tab Xem lại, tắt theo dõi rồi bấm lại."
     Exit Function

@@ -1,5 +1,11 @@
 # Lịch sử thay đổi
 
+## 0.7.2, thử nghiệm, 29/12/2026
+
+- Kiểm tra báo trang trắng ở cuối văn bản và bỏ được dòng trống, ngắt trang thừa gây ra nó.
+- Sửa chữ xong mà khối ký bị đẩy sang trang khác thì tool giữ lại luôn, không phải bấm Chuẩn hóa thêm lần nữa.
+- Khối ký nằm ngay dưới bảng số liệu: hàng cuối của bảng đi cùng khối ký. Trước đây tool so nhầm với đoạn văn đứng trước bảng.
+
 ## 0.7.1, thử nghiệm, 29/12/2026
 
 - **Viết hoa.** Soát chính tả báo và sửa tên riêng viết thường (hà nội, chính phủ, ủy ban nhân dân, tên tỉnh), "nghị định số 30", chữ đầu câu, chữ đầu điểm a), b), c). Tên tỉnh dễ lẫn với lời thường như Hòa Bình chỉ nhận khi có chữ "tỉnh" đứng trước.

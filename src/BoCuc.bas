@@ -33,7 +33,7 @@ Public Sub DuyetBoCuc(doc As Document, ByVal he As String, kq As Collection)
             If Left$(s, 5) = he & " " Then s = Mid$(s, 6) Else s = ""
             k = KhoangMau(he, s, sTruoc)
             If k <> "" And Not truoc Is Nothing Then XetKhoang doc, p, truoc, s, k, kq
-            If cuoi Is Nothing And (s = "NoiNhan" Or s = "QuyenHan" Or s = "ChucVu") Then Set cuoi = truoc
+            If cuoi Is Nothing And (s = "NoiNhan" Or s = "QuyenHan" Or s = "ChucVu") Then Set cuoi = NgayTren(p)
             Select Case s
                 Case "SoKyHieu": If soVb Is Nothing Then Set soVb = p
                 Case "DiaDanh": If ngay Is Nothing Then Set ngay = p
@@ -52,6 +52,18 @@ Public Sub DuyetBoCuc(doc As Document, ByVal he As String, kq As Collection)
     If Not gui Is Nothing Then ThangHang doc, gui, muc, kq
     LienTrang doc, cuoi, ky, ten, kq
 End Sub
+
+' Đoạn có chữ nằm ngay trên khối ký. Trên đó là bảng số liệu thì lấy hàng cuối của bảng.
+Public Function NgayTren(ByVal p As Paragraph) As Paragraph
+    Dim i As Long
+    If p.Range.Information(wdWithInTable) Then Set p = p.Range.Tables(1).Range.Paragraphs(1)
+    For i = 1 To 20
+        Set p = p.Previous
+        If p Is Nothing Then Exit Function
+        If ChuTrong(p.Range.Text) <> "" Or p.Range.Information(wdWithInTable) Then Exit For
+    Next
+    Set NgayTren = p
+End Function
 
 ' Chức vụ, họ tên phải cùng trang với nhau và với dòng cuối của lời văn
 Private Sub LienTrang(doc As Document, cuoi As Paragraph, ky As Paragraph, ten As Paragraph, kq As Collection)

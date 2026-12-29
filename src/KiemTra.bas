@@ -372,6 +372,7 @@ Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
     KetLoGic kq, doc
     KiemBang kq, doc
     KiemAnh kq, doc
+    KiemTrangCuoi kq, doc
     If Not cuoi Is Nothing Then
         s = ChuTrong(cuoi.Range.Text)
         Set r = cuoi.Range
@@ -555,6 +556,26 @@ Public Function TranLe(t As Table) As Boolean
     Set ps = t.Range.Sections(1).PageSetup
     TranLe = ps.TextColumns.Count = 1 And rong > ps.PageWidth - ps.LeftMargin - ps.RightMargin - ps.Gutter + 14    ' 14: lề trong hai ô ngoài cùng nhô ra
 End Function
+
+' Dòng trống, ngắt trang ở cuối đẩy ra thêm trang không có chữ
+Public Sub KiemTrangCuoi(kq As Collection, doc As Document)
+    Dim p As Paragraph, cuoi As Paragraph, i As Long
+    Set p = doc.Paragraphs(doc.Paragraphs.Count)
+    For i = 1 To 500
+        If ChuTrong(p.Range.Text) <> "" Then Exit For
+        If p.Range.ShapeRange.Count > 0 Or p.Range.Start <= doc.Sections(doc.Sections.Count).Range.Start Then Exit Sub
+        Set cuoi = p
+        Set p = p.Previous
+    Next
+    If cuoi Is Nothing And InStr(1, p.Range.Text, Chr$(12), vbBinaryCompare) = 0 Then Exit Sub
+    ' lấy ký tự đứng trước dấu hết đoạn: ngắt trang dính cuối đoạn làm dấu đó rơi sang trang sau
+    i = p.Range.Start + Len(RTrim$(Replace(Replace(p.Range.Text, vbCr, ""), Chr$(12), "")))
+    If i > p.Range.End - 1 Then i = p.Range.End - 1
+    If doc.Range(i, i).Information(wdActiveEndPageNumber) < doc.Range(doc.Content.End - 1, doc.Content.End - 1).Information(wdActiveEndPageNumber) Then
+        If cuoi Is Nothing Then Set cuoi = p
+        ThemLoi kq, "xem", "trang_trang", "Trang trắng ở cuối", "Có trang không có chữ", "Bỏ dòng trống và ngắt trang thừa", 1, "than", cuoi.Range
+    End If
+End Sub
 
 Private Sub KiemAnh(kq As Collection, doc As Document)
     Dim h As InlineShape

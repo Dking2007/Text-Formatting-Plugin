@@ -443,7 +443,7 @@ Private Sub Chay(ByVal ma As String)
 End Sub
 
 Private Sub ThuCongCu()
-    Dim t As Table, s As String, i As Long, doi As Boolean
+    Dim t As Table, s As String, i As Long, doi As Boolean, ds As Collection, truoc As String
     MoTam "NGUYỄN VĂN ĐỨC báo cáo ""tình hình"" và 5"" ống." & vbCr & _
         "Theo quy định tại khoản 2 Điều 5 của Nghị định này thì ngày 06 tháng 01 phải nộp 500 triệu đồng tiền mặt." & vbCr & "Đoạn sau bảng."
     tam.Range(0, 14).Select
@@ -515,6 +515,16 @@ Private Sub ThuCongCu()
     MoTam "Đoạn cuối." & vbCr & vbCr & vbCr & " "
     s = "Đoạn cuối." & vbCr
     tam.Range(tam.Paragraphs(3).Range.Start, tam.Paragraphs(3).Range.Start).InsertBreak wdPageBreak
+    tam.Repaginate
+    Set ds = New Collection
+    KiemTrangCuoi ds, tam
+    Can CoMuc(ds, "trang_trang|Trang trắng ở cuối"), "không thấy trang trắng ở cuối"
+    truoc = SuaViec(tam, "ND30", ds)
+    Can truoc = "" And tam.Content.Text = s, "Kiểm tra sửa trang trắng sai: " & truoc
+    Set ds = New Collection
+    KiemTrangCuoi ds, tam
+    Can ds.Count = 0, "sửa xong vẫn báo trang trắng"
+    tam.Undo 1
     Chay "trang_trang"
     Can tam.Content.Text = s, "cuối văn bản còn: " & MaHoa(Right$(tam.Content.Text, 12))
     tam.Comments.Add tam.Range(0, 5), "ghi chú"

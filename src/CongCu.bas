@@ -94,7 +94,7 @@ Private Function ChuThan(doc As Document) As String
 End Function
 
 ' Bỏ đi đúng phần mà lệnh đó được phép đổi
-Private Function Rut(ByVal ma As String, ByVal s As String) As String
+Public Function Rut(ByVal ma As String, ByVal s As String) As String
     Select Case ma
         Case "hoa", "thuong", "cau", "tu": s = LCase$(s)
         Case "ngoac": s = Replace(Replace(s, ChrW(8220), """"), ChrW(8221), """")
@@ -624,13 +624,19 @@ Public Function GiuChuKy(doc As Document) As String
         If q Is Nothing Then Exit For
         q.KeepWithNext = True
         q.KeepTogether = True
+        If q.Range.Information(wdWithInTable) Then
+            On Error Resume Next         ' bảng có ô gộp dọc không cho lấy riêng một hàng, khi đó chỉ giữ được ô cuối
+            q.Range.Rows(1).Range.ParagraphFormat.KeepWithNext = True
+            On Error GoTo 0
+            Exit For
+        End If
         If ChuTrong(q.Range.Text) <> "" Then Exit For
         Set q = q.Previous
     Next
     GiuChuKy = "Khối chữ ký nay luôn liền một trang và đi cùng đoạn cuối."
 End Function
 
-Private Function XoaTrangTrang(doc As Document) As String
+Public Function XoaTrangTrang(doc As Document) As String
     Dim p As Paragraph, q As Paragraph, n As Long, i As Long, s As String
     For i = 1 To 500
         Set p = doc.Paragraphs(doc.Paragraphs.Count)
