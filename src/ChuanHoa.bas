@@ -29,7 +29,7 @@ End Sub
 
 ' loi: lỗi Word báo giữa chừng. gopTrang: lệnh có dọn khoảng trắng nên chỉ so thứ tự các từ.
 Public Function KetThuc(doc As Document, ByVal loi As String, ByVal gopTrang As Boolean) As String
-    Dim sau As String
+    Dim sau As String, cho As String
     ur.EndCustomRecord
     BatVe
     sau = TatCaChu(doc)
@@ -40,14 +40,26 @@ Public Function KetThuc(doc As Document, ByVal loi As String, ByVal gopTrang As 
             Exit Function
         End If
     End If
+    cho = ChoLech(IIf(gopTrang, GopTrang1(chuTruoc), chuTruoc), IIf(gopTrang, GopTrang1(sau), sau))
     If daDoi Or sau <> chuTruoc Then doc.Undo 1
     If TatCaChu(doc) <> chuTruoc Then
         KetThuc = "Chữ trong văn bản bị thay đổi. Bấm Ctrl+Z để trả lại như cũ, và đừng lưu file."
     ElseIf loi = "" Then
-        KetThuc = "Chữ trong văn bản bị thay đổi nên đã tự hoàn tác."
+        KetThuc = "Chữ trong văn bản bị thay đổi nên đã tự hoàn tác. " & cho
     Else
         KetThuc = "Không làm được nên đã trả lại như cũ. Word báo: " & loi
     End If
+End Function
+
+' Chỗ đầu tiên hai bản chữ khác nhau, để người dùng và người sửa tool biết tìm ở đâu
+Private Function ChoLech(ByVal a As String, ByVal b As String) As String
+    Dim duoi As Long, tren As Long, giua As Long
+    tren = IIf(Len(a) < Len(b), Len(a), Len(b))
+    Do While duoi < tren
+        giua = (duoi + tren + 1) \ 2
+        If Left$(a, giua) = Left$(b, giua) Then duoi = giua Else tren = giua - 1
+    Loop
+    ChoLech = "Lệch gần: “" & GopTrang1(Mid$(a, IIf(duoi > 20, duoi - 20, 1), 40)) & "”"
 End Function
 
 ' Lệnh có đổi chữ thì so với con số tính trước: tổng số chữ, và tổng mã chữ nếu có

@@ -153,7 +153,7 @@ Private Sub KiemDoan(doc As Document, ByVal he As String, kq As Collection)
             If q <> "" Then m = Split(q, "|")
             truoc = tenStyle
         End If
-        If q <> "" And p.Range.End - p.Range.Start > 1 And Not ChiCoAnh(p) Then
+        If q <> "" And p.Range.End - p.Range.Start > 1 And Not KhongCoChu(p) Then
             Set r = p.Range
             r.MoveEnd wdCharacter, -1
             KiemChu kq, m, r
@@ -187,8 +187,18 @@ Private Sub KiemDoan(doc As Document, ByVal he As String, kq As Collection)
 End Sub
 
 ' Dòng chỉ có một ảnh thì không theo quy tắc của lời văn
-Private Function ChiCoAnh(p As Paragraph) As Boolean
-    If p.Range.End - p.Range.Start = 2 Then ChiCoAnh = p.Range.InlineShapes.Count = 1
+' Đoạn chỉ có ảnh, dấu cách, ngắt dòng, dấu ghi chú: không có chữ nào để xét cỡ, và Word không cho đổi cỡ của dấu ghi chú
+Public Function KhongCoChu(p As Paragraph) As Boolean
+    Dim s As String, x As Variant
+    s = p.Range.Text
+    If Len(s) > 20 Then Exit Function
+    For Each x In Array(vbCr, vbTab, " ", ChrW(160), ChrW(8203), Chr$(1), Chr$(2), Chr$(5), Chr$(7), Chr$(11), Chr$(12))
+        s = Replace(s, x, "")
+    Next
+    If s <> "" Then
+        If p.Range.InlineShapes.Count > 0 Then s = Replace(s, "/", "")      ' Word trả ảnh trong dòng thành dấu gạch chéo
+    End If
+    KhongCoChu = (s = "")
 End Function
 
 Private Sub KiemChu(kq As Collection, m() As String, r As Range)

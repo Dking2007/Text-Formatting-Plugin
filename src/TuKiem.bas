@@ -611,7 +611,7 @@ Private Sub ThuChuVo()
 End Sub
 
 Private Sub ThuXuLy()
-    Dim ghi As New Collection, lan As Long, s As String, truoc As String, p As Paragraph, l As clsLoi, x As Variant, dau As Double
+    Dim ghi As New Collection, lan As Long, s As String, truoc As String, p As Paragraph, l As clsLoi, x As Variant, dau As Double, i As Long
     Can BoHocVi("PGS.TS NGUYỄN VĂN A") = "NGUYỄN VĂN A" And BoHocVi("Th.S Trần Thị Bình") = "Trần Thị Bình" And BoHocVi("Tiến sĩ Lê Văn C") = "Lê Văn C" _
         And BoHocVi("BS.CKII. Lê Văn C") = "Lê Văn C" And BoHocVi("Tô Sơn") = "Tô Sơn" And BoHocVi("Nguyễn Văn A") = "Nguyễn Văn A", "bỏ học vị sai: " & BoHocVi("BS.CKII. Lê Văn C")
     MoCongVan
@@ -636,6 +636,12 @@ Private Sub ThuXuLy()
     Can InStr(1, s, "c) Sắp xếp theo năm;" & vbCr & "d) Lập danh mục." & vbCr & "2. Báo cáo kết quả", vbBinaryCompare) > 0, "chưa đánh lại thứ tự: " & Mid$(s, 200, 300)
     Can InStr(1, s, "ThS", vbBinaryCompare) = 0 And InStr(1, s, "Các ngành gửi", vbBinaryCompare) > 0, "chưa bỏ học vị hoặc chưa sửa chính tả"
     Can SoSai() = 0, "xử lý xong còn " & SoSai() & " lỗi"
+    Set ghi = New Collection
+    XuLyHet tam, "", ghi, i
+    For Each x In ghi
+        Can False, "bấm lần hai vẫn còn sửa: " & x
+    Next
+    Can i = 0, "bấm lần hai mà vẫn đổi văn bản " & i & " bước"
     tam.Undo lan
     Can TatCaChu(tam) = truoc And tam.Content.Font.Name = "Arial" And tam.Content.Font.Size = dau, "hoàn tác " & lan & " bước chưa về như cũ"
     DongTam

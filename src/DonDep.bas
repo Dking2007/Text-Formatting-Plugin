@@ -11,11 +11,8 @@ Public Function DonVanBan(doc As Document, n As Long) As String
         s = CStr(p.Style)
         ok = Left$(s, 5) = he & " " And Not p.Range.Information(wdWithInTable)
         If p.Range.Text = vbCr And Not p.Range.Information(wdWithInTable) Then
-            If p.Range.ShapeRange.Count = 0 Then
-                trong.Add p
-            Else
-                truocOk = False      ' dòng trống đang neo hình
-            End If
+            ' dòng trống đang neo hình hoặc ghi chú thì để lại, xóa là mất theo; các dòng trống quanh nó vẫn dọn
+            If p.Range.ShapeRange.Count + p.Range.Comments.Count = 0 Then trong.Add p
         ElseIf Right$(s, 3) <> " Ke" Then
             If truocOk And ok Then
                 For Each q In trong

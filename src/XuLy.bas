@@ -77,6 +77,8 @@ Public Function XuLyHet(doc As Document, ByVal tuDien As String, ghi As Collecti
         sach = (lan = sua)
         If sach Then Exit For
     Next
+    daDoi = False
+    Xong VeMotPhong(doc), "", ghi, lan       ' số trang, đường kẻ vừa thêm còn mang phông gốc của file
     If Not sach Then Set kq = KiemTraVanBan(doc)
     GhepTen thay, kq, ghi
     BaoBuoc ""

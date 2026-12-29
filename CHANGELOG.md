@@ -1,5 +1,13 @@
 # Lịch sử thay đổi
 
+## 0.8.1, thử nghiệm, 29/12/2026
+
+- Hết báo "Nội dung: cỡ chữ" mà bấm sửa không được: đoạn chỉ có ảnh, dấu cách hoặc dấu ghi chú không còn bị xét cỡ chữ.
+- Dòng trống dưới ảnh được dọn. Dòng trống có gắn ghi chú bên lề thì giữ, trước đây cả bước dọn bị hủy vì dòng này.
+- Tiêu đề khoản "1. ..." luôn đậm, đứng theo Phụ lục I. Trước đây có mục nghiêng, có mục đậm.
+- Bấm Xử lý văn bản lần nữa thì không còn báo "Đưa cả văn bản về Times New Roman" khi văn bản đã đúng phông.
+- Khi tool tự hoàn tác vì chữ bị lệch thì nói rõ lệch gần chỗ nào.
+
 ## 0.8.0, thử nghiệm, 29/12/2026
 
 - **Xử lý văn bản, một nút làm hết.** Chuyển phông, nhận diện, dọn, sửa chính tả, sửa thể thức rồi kiểm lại trong một lần bấm. Xong thì liệt kê đã sửa gì, còn gì cần bạn quyết. Hoàn tác đưa về đúng như trước.

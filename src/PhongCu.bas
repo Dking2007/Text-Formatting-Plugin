@@ -276,24 +276,32 @@ End Sub
 ' Mọi chữ về Times New Roman, trừ phông ký hiệu và công thức. Đặt tiếng Việt để Word thôi gạch đỏ cả trang.
 ' NameOther là phông của chữ có dấu: hay bị lệch khi file được sửa ở nhiều máy, nhìn thì chữ có dấu khác hẳn chữ không dấu.
 Public Function VeMotPhong(doc As Document) As String
-    Dim r As Range, x As Range, p As Paragraph, loi As String
+    Dim r As Range, x As Range, p As Paragraph, loi As String, sai As Boolean
     MoDau doc, "Đưa về một phông chữ"
     On Error GoTo Hong
     For Each r In doc.StoryRanges
         Set x = r
         Do While Not x Is Nothing
-            If Not DungPhong(x) Then
+            ' Phần rỗng và dấu hết bảng thì Word không nhận phông mới, nên chỉ nhìn đoạn có chữ
+            ' Ghi chú bên lề không phải nội dung văn bản, đổi phông ở đó Word còn tự thêm bớt chữ
+            sai = False
+            For Each p In x.Paragraphs
+                If x.StoryType = wdCommentsStory Then Exit For
+                If Not KhongCoChu(p) Then
+                    If Not DungPhong(p.Range) Then sai = CoLan(p.Range)
+                    If Not sai Then sai = p.Range.LanguageID <> wdVietnamese Or p.Range.NoProofing <> True
+                    If sai Then Exit For
+                End If
+            Next
+            If sai Then
                 For Each p In x.Paragraphs
                     If CoRieng(p.Range) Then
                         DatPhong p.Range
                     Else
                         p.Range.Font.Name = "Times New Roman"      ' đặt cả đoạn: hỏi phông của vùng rộng thì Word bỏ qua dấu cách khác phông
                         p.Range.Font.NameOther = "Times New Roman"
-                        daDoi = True
                     End If
                 Next
-            End If
-            If x.LanguageID <> wdVietnamese Or x.NoProofing <> True Then
                 x.LanguageID = wdVietnamese
                 x.NoProofing = True
                 daDoi = True
@@ -306,6 +314,19 @@ Public Function VeMotPhong(doc As Document) As String
 Hong:
     loi = Err.Description
     VeMotPhong = KetThuc(doc, loi, False)
+End Function
+
+' Lẫn phông mà không phải do phông ký hiệu
+Private Function CoLan(r As Range) As Boolean
+    Dim a As Range, b As Range
+    If DungPhong(r) Then Exit Function
+    If r.Font.Name = "" And r.End - r.Start > 1 Then
+        TachDoi r, a, b
+        CoLan = CoLan(a)
+        If Not CoLan Then CoLan = CoLan(b)
+    Else
+        CoLan = Not PhongRieng(r.Font.Name)
+    End If
 End Function
 
 Private Function CoRieng(r As Range) As Boolean

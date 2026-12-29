@@ -126,6 +126,8 @@ def du_lieu():
             a, b, dam, ng, can = c if c else ((14, 15) if he is tk.DANG else (13, 14)) + (-1, -1, None)
             if k == "NoiDung":
                 dam = ng = -1  # lời văn được đậm, nghiêng từng chỗ
+            if k == "KhoanTieuDe" and he is not tk.DANG:
+                dam, ng = 1, 0  # Phụ lục I: tiêu đề khoản đứng, đậm
             ten, o = TEN[k]
             if he is tk.DANG and k == "QuocHieu":
                 ten = "Tiêu đề Đảng"
