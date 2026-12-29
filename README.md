@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/github/license/Dking2007/Text-Formatting-Plugin?label=gi%E1%BA%A5y%20ph%C3%A9p"></a>
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Phiên bản 0.10.0 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.10.0%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
+  <a href="CHANGELOG.md"><img alt="Phiên bản 0.11.0 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.11.0%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
   <img alt="Word trên Windows" src="https://img.shields.io/badge/Word-Windows-1D4B8F">
 </p>
 
@@ -53,7 +53,7 @@ Con trỏ ở phần nào thì hộp **Gợi ý khi soạn** nhắc cách soạn
 
 <img src="docs/images/goi-y.gif" width="100%" alt="Hình động: gõ một câu có chữ nghành và bổ xung cỡ 11, hộp Gợi ý khi soạn báo ba chỗ cần xem, bấm Sửa thì cả ba được sửa">
 
-*Có từ bản 0.11.0, chưa phát hành. Bản tải về hiện nay là 0.10.0.*
+*Có từ bản 0.11.0.*
 
 ### Tự học quy tắc từ văn bản đúng
 

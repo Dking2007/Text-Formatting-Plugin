@@ -1,6 +1,6 @@
 # Lịch sử thay đổi
 
-## 0.11.0, thử nghiệm, chưa phát hành
+## 0.11.0, thử nghiệm, 29/12/2026
 
 - **Gợi ý khi soạn.** Con trỏ ở phần nào thì một hộp nhỏ nhắc cách soạn phần đó, kèm ví dụ. Gõ xong một đoạn rồi sang đoạn khác thì tool báo ngay chỗ sai định dạng và chính tả của đoạn vừa gõ.
 - Bấm Sửa để sửa đúng đoạn đó, Hoàn tác để trả lại, Bỏ qua để không nhắc nữa cho tới khi đóng Word. Không bấm thì văn bản không bị đổi gì.
