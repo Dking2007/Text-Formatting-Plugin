@@ -49,7 +49,8 @@
         <group id="nd30Soat" label="2. Soát văn bản">
           <button id="nd30BtnKiem" size="large" label="Kiểm tra" image="kiem" tag="kiem" onAction="Lenh" screentip="Kiểm tra thể thức" supertip="Chỉ liệt kê chỗ sai và chỗ cần xem lại, không sửa gì trong văn bản."/>
           <button id="nd30BtnChuan" size="large" label="Chuẩn hóa" image="chuan" tag="chuan" onAction="Lenh" screentip="Chuẩn hóa định dạng" supertip="Sửa định dạng nằm ngoài quy định, giữ nguyên chữ. Bấm Ctrl+Z một lần là hoàn tác."/>
-          <button id="nd30Ct" size="large" label="Soát chính tả" image="chinhta" tag="chinhta" onAction="Lenh" screentip="Soát chính tả offline" supertip="Tìm chữ viết sai luật, cụm từ hay nhầm, chữ lặp và lỗi dấu câu. Bạn duyệt từng chữ, tool không tự sửa."/>
+          <button id="nd30Ct" size="large" label="Soát chính tả" image="chinhta" tag="chinhta" onAction="Lenh" screentip="Soát chính tả offline" supertip="Liệt kê chữ viết sai luật, cụm từ hay nhầm, chữ lặp và lỗi dấu câu, kèm gợi ý. Bấm một lần để sửa hết, hoặc duyệt từng chữ."/>
+          <button id="nd30Sct" label="Tự sửa chính tả" tag="suact" onAction="Lenh" screentip="Tự sửa chính tả" supertip="Sửa ngay mọi chữ có gợi ý chắc rồi liệt kê những chữ đã sửa. Chữ không chắc thì để bạn quyết. Ctrl+Z một lần để hoàn tác."/>
         </group>
         <group id="nd30ThietLap" label="Tiện ích">
           <button id="nd30So" label="Đọc số ra chữ" tag="so" onAction="Lenh" screentip="Đọc số ra chữ" supertip="Bôi đen một số, tool ghi thêm phần bằng chữ ở phía sau."/>

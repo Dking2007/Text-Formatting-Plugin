@@ -1,6 +1,6 @@
 Option Explicit
 ' Soát chính tả theo luật ghép âm tiết, chạy offline. Bảng vần và cụm hay nhầm sinh từ src/chinh_ta.py.
-' Chỉ báo và gợi ý, không tự sửa.
+' Chỉ sửa khi người dùng bấm. Chữ không có gợi ý chắc thì không bao giờ tự sửa.
 Private bang As Collection       ' phụ âm đầu -> " vần vần vần "
 Private daXet As Collection      ' tiếng đã xét: True là đúng
 Private nham As String
@@ -429,4 +429,37 @@ Public Function ThayChu(doc As Document, l As clsLoi, ByVal moi As String, ByVal
 Hong:
     loi = Err.Description
     ThayChu = KetThucThay(doc, loi, -1)
+End Function
+
+' Sửa một lượt mọi chữ có gợi ý chắc, gộp thành một bước Ctrl+Z. da: các dòng "sai → đúng" đã sửa.
+Public Function SuaHetChu(doc As Document, ByVal ds As Collection, ByVal tuDien As String, da As String) As String
+    Dim l As clsLoi, r As Range, dai As Long, ma As Double, loi As String, n As Long, s As String, lanSoat As Long
+    s = TatCaChu(doc)
+    dai = Len(s)
+    ma = TongMa(s)
+    MoDau doc, "Sửa chính tả"
+    On Error GoTo Hong
+    For lanSoat = 1 To 2            ' hai lỗi dính nhau ("chậm chễ ,") thì lượt sau mới sửa được lỗi thứ hai
+        If lanSoat = 2 Then Set ds = SoatVanBan(doc, tuDien)
+        For Each l In ds
+            If l.Dung <> "" Then
+                n = 0
+                For Each r In l.Vung
+                    If r.Text = l.Ten Then
+                        r.Text = l.Dung
+                        daDoi = True
+                        n = n + 1
+                    End If
+                Next
+                dai = dai + n * (Len(l.Dung) - Len(l.Ten))
+                ma = ma + n * (TongMa(l.Dung) - TongMa(l.Ten))
+                If n > 0 Then da = da & IIf(da = "", "", vbLf) & l.Ten & " " & ChrW(&H2192) & " " & l.Dung & IIf(n > 1, " (" & n & " chỗ)", "")
+            End If
+        Next
+    Next
+    SuaHetChu = KetThucThay(doc, "", dai, ma)
+    Exit Function
+Hong:
+    loi = Err.Description
+    SuaHetChu = KetThucThay(doc, loi, -1)
 End Function

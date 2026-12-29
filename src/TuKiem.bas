@@ -88,7 +88,7 @@ Private Function ThuBuoc(ByVal i As Long) As String
             MoKiem False
         Case 10
             MoTam "Các nghành, các cấp trong nghành phối hợp thực hiện viêc này."
-            MoChinhTa
+            MoChinhTa False
         Case 11: ThuKe
         Case 12: ThuViec
     End Select

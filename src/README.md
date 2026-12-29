@@ -1,4 +1,4 @@
-# Add-in ND30, bản v0.5.7 chạy thử
+# Add-in ND30, bản v0.5.8 chạy thử
 
 **Mới thử trên một máy** (Word 16.0, Windows 11), mọi bài tự kiểm đều đạt. Lần đầu hãy bấm **Tự kiểm**, rồi thử với bản sao của văn bản.
 
@@ -40,7 +40,8 @@ Gỡ: đóng Word, xóa `ND30.dotm` và thư mục `ND30-khung` trong Startup, x
 - **Kiểm tra:** liệt kê chỗ sai (sửa được) và chỗ cần xem lại. Chỉ sửa khi bạn bấm **Sửa chỗ này**, **Sửa cả … lỗi** hoặc **Sửa nốt … việc**.
 - **Chuẩn hóa:** sửa mọi lỗi định dạng, giữ nguyên chữ. Ctrl+Z một lần là hoàn tác.
 
-- **Soát chính tả:** liệt kê chữ nghi sai, mỗi chữ kèm câu chứa nó. Bấm **Sửa chỗ này**, **Sửa cả … chỗ**, **Bỏ qua chữ này**, hoặc **Thêm vào từ điển** để không báo lại nữa. Không sửa gì khi bạn chưa bấm.
+- **Soát chính tả:** liệt kê chữ nghi sai, mỗi chữ kèm câu chứa nó. Bấm **Sửa hết … chữ** để sửa một lượt mọi chữ có gợi ý chắc, hoặc dùng **Sửa chỗ này**, **Sửa cả … chỗ**, **Bỏ qua chữ này**, **Thêm vào từ điển** để không báo lại nữa.
+- **Tự sửa chính tả:** sửa ngay mọi chữ có gợi ý chắc rồi liệt kê những chữ đã sửa. **Hoàn tác** hoặc Ctrl+Z một lần là trả lại.
 
 Khung riêng của đơn vị: chép file `.dotx` vào `%APPDATA%\Microsoft\Word\Startup\ND30-khung\rieng`, tên file không dấu. Khung riêng tải từ mạng có thể bị Word chặn. Muốn điền tự động thì ô trong khung phải có nhãn giống [khung có sẵn](../khung/README.md).
 

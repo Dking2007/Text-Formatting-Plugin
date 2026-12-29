@@ -1,5 +1,13 @@
 # Lịch sử thay đổi
 
+## 0.5.8, thử nghiệm, 29/12/2026
+
+- **Tự sửa chính tả.** Nút mới **Tự sửa chính tả** sửa ngay mọi chữ có gợi ý chắc rồi liệt kê từng chữ đã sửa. Trong hộp Soát chính tả có thêm **Sửa hết … chữ** và **Hoàn tác**. Chữ không có gợi ý chắc vẫn để bạn quyết. Ctrl+Z một lần là trả lại.
+- **Giao diện mới cho mọi hộp thoại:** nền trắng, nút phẳng sáng lên khi rê chuột và đậm đi khi nhấn, danh sách có nhãn màu, bấm vào đâu trên hàng cũng chọn được. Danh sách dài thêm khi cửa sổ Word cao.
+- Bấm nhanh nhiều lần không còn bị mất lần bấm. Trước đây lần bấm thứ hai hay bị bỏ qua.
+- Hộp mở cạnh văn bản không còn tràn khỏi mép dưới của cửa sổ Word. Khi đang sửa hoặc kiểm tra, nút chính báo là đang chạy.
+- Kiểm tra xong, hết lỗi thì nút chính chuyển sang **Soát chính tả**.
+
 ## 0.5.7, thử nghiệm, 29/12/2026
 
 - **Sửa được nhiều mục "Xem lại" ngay trong hộp Kiểm tra.** Mục nào chỉ có một đáp án đúng thì nút **Sửa chỗ này** sáng lên và cho xem trước kết quả. Hết lỗi định dạng thì có nút **Sửa nốt … việc** để sửa một lượt, Ctrl+Z một lần là trả lại. Gồm: tiêu ngữ, quốc hiệu, số và ngày tháng thiếu số 0, chữ `CV` thừa, dấu phẩy sau địa danh, dòng Lưu, họ tên viết hoa hết, "điều" chưa viết hoa, dấu cuối câu, và vẽ đường kẻ còn thiếu hoặc gõ tay.
