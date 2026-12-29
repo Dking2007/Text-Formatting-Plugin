@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/github/license/Dking2007/Text-Formatting-Plugin?label=gi%E1%BA%A5y%20ph%C3%A9p"></a>
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Phiên bản 0.6.5 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.6.5%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
+  <a href="CHANGELOG.md"><img alt="Phiên bản 0.7.0 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.7.0%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
   <img alt="Word trên Windows" src="https://img.shields.io/badge/Word-Windows-1D4B8F">
 </p>
 
@@ -80,6 +80,8 @@ Hình động dưới đây mô phỏng cách duyệt từng chữ, giao diện 
 | Nhóm trên tab | Nút | Làm gì |
 |---|---|---|
 | **1. Tạo mới** | Tạo văn bản | 31 khung hành chính và 33 khung của Đảng. Gõ "to trinh" vẫn ra "Tờ trình". Có 6 nút tắt |
+| | Mẫu của tôi, Lưu thành mẫu | Biến văn bản của cơ quan thành mẫu có ô điền, lần sau chỉ điền ô. Tạo hàng loạt từ Excel. Xuất, nhập một mẫu hoặc cả bộ bằng file |
+| | Đoạn hay dùng | Lưu căn cứ, câu kết, danh sách nơi nhận rồi chèn lại bằng một lần bấm |
 | **1. File cũ** | Nhận diện | Tìm Quốc hiệu, số ký hiệu, Điều, khối ký, nơi nhận. Khối đầu, khối ký gõ bằng tab, dấu cách được đưa vào bảng. Chỗ không chắc thì báo, không đoán |
 | | Chuyển phông cũ | Đổi chữ TCVN3 (`.VnTime`) và VNI sang Unicode, Times New Roman |
 | | Đổi số tự động | Biến số thứ tự do Word tự đánh thành số gõ tay để nhận diện được |
@@ -190,10 +192,11 @@ python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 | Bộ cài: 5 tình huống trong môi trường giả | Đạt |
 | Tab hiện trong Word thật | Đạt, bản 0.5.1 |
 | Hộp thoại trong Word thật | Đạt, bản 0.5.4 |
-| Tạo, sửa văn bản và Ctrl+Z trong Word thật | Đạt. Bản 0.6.5: 15 kiểu trình bày của file cũ, tự kiểm 13 nhóm và 64 khung. Bản 0.6.4: chín kiểu trình bày của file cũ, có văn bản dài 454 đoạn. Bản 0.6.3: 13 nhóm chức năng, 64 khung, sửa lỗi trên 7 file mẫu, so ảnh với mẫu của Nghị định 30. Bản 0.6.1: 24 công cụ trên hai file mẫu của Hộp công cụ. Bản 0.5.8: sửa chính tả trên file mẫu. Bản 0.5.7: chuẩn hóa các file mẫu |
+| Tạo, sửa văn bản và Ctrl+Z trong Word thật | Đạt. Bản 0.7.0: tự kiểm 14 nhóm và 64 khung, 27 văn bản lưu thành mẫu rồi tạo lại đúng từng chữ, tạo loạt từ Excel. Bản 0.6.5: 15 kiểu trình bày của file cũ. Bản 0.6.4: chín kiểu trình bày của file cũ, có văn bản dài 454 đoạn. Bản 0.6.3: 13 nhóm chức năng, 64 khung, sửa lỗi trên 7 file mẫu, so ảnh với mẫu của Nghị định 30. Bản 0.6.1: 24 công cụ trên hai file mẫu của Hộp công cụ. Bản 0.5.8: sửa chính tả trên file mẫu. Bản 0.5.7: chuẩn hóa các file mẫu |
 
 ## Giới hạn
 
+- Mẫu của tôi: ô điền chỉ đặt được trong phần thân, chưa đặt được ở đầu trang, chân trang và hộp chữ. Chữ không chọn thành ô vẫn nằm trong mẫu, đọc lại trước khi gửi mẫu cho người khác. Tạo hàng loạt cần Excel cài trên máy, mỗi lần tối đa 1000 hàng.
 - Mới thử trên một máy, Word 16.0 và Windows 11. Add-in không chạy trong WPS, chưa hỗ trợ Word trên Mac và Word trên web.
 - Không kiểm được thẩm quyền ký, căn cứ pháp lý và nội dung. Người soạn tự chịu trách nhiệm.
 - Đoạn đánh số tự động phải đổi thành số gõ tay thì mới kiểm được, bấm sửa trong hộp Kiểm tra. Mục lục và tham chiếu chéo trỏ tới số đó cần cập nhật lại.

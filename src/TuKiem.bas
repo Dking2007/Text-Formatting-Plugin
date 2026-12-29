@@ -9,8 +9,8 @@ Public Sub ChayTuKiem()
     Dim i As Long, kq As String, s As String, hong As Long, x As Variant, kh() As String, n As Long, bd As Double
     bd = Timer
     dangThu = True
-    For i = 1 To 13
-        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 14"
+    For i = 1 To 14
+        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 15"
         s = ThuBuoc(i)
         If s <> "" Then hong = hong + 1
         kq = kq & IIf(s = "", "Đạt: ", "LỖI: ") & TenBuoc(i) & IIf(s = "", "", ". " & s) & vbCr
@@ -18,7 +18,7 @@ Public Sub ChayTuKiem()
     For Each x In Split(MoiKhung(), vbLf)
         kh = Split(x, "|")
         n = n + 1
-        Application.StatusBar = "ND30 đang tự kiểm, bước 14 trên 14, khung thứ " & n
+        Application.StatusBar = "ND30 đang tự kiểm, bước 15 trên 15, khung thứ " & n
         s = ThuKhung(kh)
         If s <> "" Then
             hong = hong + 1
@@ -34,7 +34,7 @@ End Sub
 
 Private Function TenBuoc(ByVal i As Long) As String
     TenBuoc = Choose(i, "mã hóa chữ Việt", "đọc số ra chữ", "hộp Tạo văn bản và Thông tin đơn vị", "chuẩn hóa và hoàn tác", _
-        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem", "hộp công cụ")
+        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem", "hộp công cụ", "Mẫu của tôi")
 End Function
 
 Private Sub Can(ByVal dung As Boolean, ByVal s As String)
@@ -95,6 +95,7 @@ Private Function ThuBuoc(ByVal i As Long) As String
         Case 11: ThuKe
         Case 12: ThuViec
         Case 13: ThuCongCu
+        Case 14: ThuMauRieng
     End Select
     kq = thuGhi
 Xong:
@@ -191,6 +192,96 @@ Private Sub ThuNhanDien()
     tam.Range(0, 4).Delete
     daDoi = True
     Can KetThuc(tam, "", False) <> "" And tam.Content.Text = s, "chữ lệch mà không tự hoàn tác"
+End Sub
+
+' Lưu, dùng, xuất, nhập một mẫu thử rồi xóa hết, không đụng tới mẫu của người dùng
+Private Sub ThuMauRieng()
+    Dim s As String, id As String, id2 As String, tep As String, tep2 As String, d As Document, loi As String, n As Long, bo As Collection, x As Variant, bang() As String
+    DonMauThu
+    MoTam "Họ tên: Trần Thị Thử" & vbCr & "Giao bà Trần Thị Thử thực hiện." & vbCr & "Hết."
+    tam.Range(8, 20).Font.Bold = True
+    s = tam.Content.Text
+    tep = Environ$("TEMP") & "\ND30thumau.dotx"
+    On Error GoTo Hong
+    MoLuuMau
+    Can tam.Content.Text = s And tam.ContentControls.Count = 0, "lưu mẫu làm đổi văn bản gốc"
+    id = MauTrungTen(TEN_THU())
+    Can id <> "", "không lưu được mẫu"
+    MoMau
+    Set d = ActiveDocument
+    Can d.FullName <> tam.FullName, "không tạo được văn bản từ mẫu"
+    Can d.Content.Text = "Họ tên: Lê Văn Mới" & vbCr & "Giao bà Lê Văn Mới thực hiện." & vbCr & "Hết." & vbCr, "tạo từ mẫu ra: " & d.Content.Text
+    Can d.Range(8, 18).Font.Bold = True And d.Range(20, 22).Font.Bold = False, "chữ điền vào mất kiểu đậm"
+    Can DocGiaTri(id, "Họ tên") = "Lê Văn Mới", "không nhớ giá trị đã điền"
+    s = LuuMau(tam, New Collection, id, TEN_THU(), "", "")      ' văn bản tạo từ mẫu còn mở vẫn phải thay được mẫu
+    Can s = "", s
+    s = LuuMau(d, New Collection, id, TEN_THU(), "", "")
+    Can s = "", s
+    d.Close SaveChanges:=wdDoNotSaveChanges
+    Set d = Nothing
+    Can TenCacO(id).Count = 0, "thay mẫu chưa ăn"
+    XoaMau id
+    MoLuuMau
+    id = MauTrungTen(TEN_THU())
+    Set d = Documents.Open(FileName:=DuongMau(id), AddToRecentFiles:=False)      ' sửa chính file mẫu rồi lưu đè
+    d.Content.InsertAfter "Thêm."
+    s = LuuMau(d, CacCho(d), id, TEN_THU(), "", "")
+    Set d = Nothing
+    Can s = "", s
+    Can TenCacO(id).Count = 1, "lưu đè mẫu làm mất ô"
+    XuatMau id, tep
+    id2 = NhapMot(tep)
+    Can id2 <> "" And id2 <> id And DocGiaTri(id2, "Họ tên") = "", "nhập mẫu trùng tên chưa giữ được cả hai"
+    XoaMau id2
+    Kill tep
+    tep = Environ$("TEMP") & "\ND30thumau.docx"
+    n = XuatBo(tep)
+    Can n = DsMau().Count, "xuất bộ thiếu mẫu"
+    Set d = MoTepMau(tep)
+    Set bo = MauTrongBo(d)
+    d.Close SaveChanges:=wdDoNotSaveChanges
+    Can bo.Count = n, "bộ mẫu đọc lại thiếu"
+    n = 0
+    For Each x In bo
+        Set d = MoMauTrongBo(x)
+        If DocBien(d, "ND30_mau_ten") = TEN_THU() Then n = CacCho(d).Count
+        NhanTep d, MaMoi(), TEN_THU() & " bộ", ""
+        Set d = Nothing
+        XoaMau MauTrungTen(TEN_THU() & " bộ")
+    Next
+    Can n = 2, "mẫu lấy từ bộ có " & n & " ô"
+    ReDim bang(1 To 3, 1 To 2)
+    bang(1, 1) = "Cột khác"
+    bang(1, 2) = "họ tên"
+    bang(3, 2) = "Thu/Loat"
+    tep2 = Environ$("TEMP") & "\ND30thu "
+    Can TaoHangLoat(id, bang, tep2) = 1, "tạo hàng loạt sai số văn bản"
+    tep2 = tep2 & "001 Thu-Loat.docx"
+    Can Dir$(tep2) <> "", "tạo hàng loạt không ra file"
+    Kill tep2
+    tam.Activate
+    s = tam.Range(0, 20).Text
+    MoDoan
+    Can Right$(tam.Content.Text, 21) = s & vbCr, "chèn đoạn sai: " & tam.Content.Text
+Xong:
+    On Error Resume Next
+    Kill tep
+    If Not d Is Nothing Then d.Close SaveChanges:=wdDoNotSaveChanges
+    DonMauThu
+    On Error GoTo 0
+    If loi <> "" Then Err.Raise 1000, , loi
+    thuGhi = ""                          ' lời báo đã lưu mẫu là bình thường
+    Exit Sub
+Hong:
+    loi = Err.Description & " " & thuGhi
+    Resume Xong
+End Sub
+
+Private Sub DonMauThu()
+    Dim x As Variant
+    For Each x In DsMau()
+        If Left$(x(1), Len(TEN_THU())) = TEN_THU() Then XoaMau x(0)
+    Next
 End Sub
 
 Private Sub ThuDoiSo()

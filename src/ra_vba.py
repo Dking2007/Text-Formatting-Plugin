@@ -81,6 +81,9 @@ def ra(modules):
                     loi.append(f"{t}.{n}: gọi {k[1]} sai số tham số")
                 for a, p in zip(gui, nhan):
                     kieu = v.get(a.lower())
+                    phan = re.fullmatch(r"(\w+)\(.*\)", a)      # phần tử của biến Variant cũng bị Word coi là sai kiểu
+                    if phan and v.get(phan[1].lower()) == "Variant":
+                        kieu = "Variant"
                     if kieu and not p[0] and p[2] != "Variant" and kieu != p[2]:
                         loi.append(f"{t}.{n}: gọi {k[1]}, {a} là {kieu} nhưng cần {p[2]}")
     return loi

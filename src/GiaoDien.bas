@@ -37,7 +37,7 @@ Private chuCc As String
 Private gomBao As Boolean         ' đang chạy từ hộp công cụ: lời báo hiện trong hộp, không mở cửa sổ mới
 Private loiGom As String
 
-Private Function MauNhan() As Long
+Public Function MauNhan() As Long
     MauNhan = RGB(29, 75, 143)
 End Function
 
@@ -53,7 +53,7 @@ Private Function MauDat() As Long
     MauDat = RGB(28, 102, 55)
 End Function
 
-Private Function MauPhu() As Long
+Public Function MauPhu() As Long
     MauPhu = RGB(86, 97, 115)
 End Function
 
@@ -80,6 +80,11 @@ Public Sub SuKien(f As frmHop, ByVal ten As String, ByVal viec As String)
         Case "tudien"
             If ten = "luu" Then luuTd = True
             If ten = "luu" Or ten = "thoi" Or ten = "huy" Then f.Hide
+        Case "luumau": SuKienLuuMau f, ten
+        Case "mau": SuKienMau f, ten, viec
+        Case "dienmau": SuKienDien f, ten
+        Case "hoi": SuKienHoi f, ten
+        Case "doan": SuKienDoan f, ten
         Case "bao": If ten = "dong" Or ten = "huy" Then f.Hide
     End Select
     Exit Sub
@@ -92,14 +97,14 @@ Hong:
 End Sub
 
 ' Cửa sổ Word cao thì danh sách dài thêm, đỡ phải lật trang. khac: chiều cao các phần còn lại của hộp.
-Private Function SoHangVua(ByVal khac As Double) As Long
+Public Function SoHangVua(ByVal khac As Double) As Long
     SoHangVua = Int((Application.Height - khac - 70) / 26)
     If SoHangVua < 5 Then SoHangVua = 5
     If SoHangVua > 12 Then SoHangVua = 12
 End Function
 
 ' Hộp mở cạnh văn bản: nằm bên phải, không tràn khỏi cửa sổ Word
-Private Sub DatBen(f As frmHop)
+Public Sub DatBen(f As frmHop)
     Dim y As Double
     f.StartUpPosition = 0
     f.Left = Application.Left + Application.Width - f.Width - 24
@@ -110,7 +115,7 @@ Private Sub DatBen(f As frmHop)
 End Sub
 
 ' Nền nhạt cho phần chi tiết
-Private Sub TheNen(f As frmHop, ByVal ten As String, ByVal x As Double, ByVal y As Double, ByVal w As Double, ByVal h As Double)
+Public Sub TheNen(f As frmHop, ByVal ten As String, ByVal x As Double, ByVal y As Double, ByVal w As Double, ByVal h As Double)
     Dim c As Object
     Set c = f.Them("Label", ten, x, y, w, h)
     c.BackStyle = 1
@@ -124,7 +129,7 @@ Private Sub DangChay(f As frmHop, ByVal chu As String)
 End Sub
 
 ' Nút ẩn để phím Esc đóng được hộp
-Private Sub NutEsc(f As frmHop)
+Public Sub NutEsc(f As frmHop)
     Dim c As Object
     Set c = f.Them("CommandButton", "huy", -60, 0, 20, 10)
     c.Cancel = True
@@ -516,7 +521,7 @@ Private Function KhungCua(doc As Document) As String
     Next
 End Function
 
-Private Function ConMo(doc As Document) As Boolean
+Public Function ConMo(doc As Document) As Boolean
     Dim s As String
     On Error Resume Next
     s = doc.Name
@@ -1262,6 +1267,8 @@ End Sub
 
 ' ---------- Dùng cho nút Tự kiểm ----------
 Public Sub DongHop()
+    DongLuuMau
+    DongDoan
     If Not hopKt Is Nothing Then
         hopKt.Thao
         Unload hopKt
@@ -1284,6 +1291,7 @@ End Sub
 Public Sub ThuHop(f As frmHop)
     Dim c As Object, i As Long, x As Variant, cu As String
     Select Case f.Tag
+        Case "luumau", "mau", "dienmau", "hoi", "doan": ThuHopMau f
         Case "bao": thuGhi = thuGhi & f.Controls("chu").Caption & vbLf
         Case "tao"
             f.Controls("tim").Text = "quyết định"

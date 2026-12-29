@@ -1,4 +1,4 @@
-# Add-in ND30, bản v0.6.5 chạy thử
+# Add-in ND30, bản v0.7.0 chạy thử
 
 **Mới thử trên một máy** (Word 16.0, Windows 11), mọi bài tự kiểm đều đạt. Lần đầu hãy bấm **Tự kiểm**, rồi thử với bản sao của văn bản.
 

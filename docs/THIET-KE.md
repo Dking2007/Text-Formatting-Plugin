@@ -47,6 +47,8 @@ src/dong_goi.py         đóng gói .dotm, sinh bảng quy tắc và danh mục 
 src/vba_bin.py          ghi vbaProject.bin không cần Word
 src/thu.py              tự kiểm bộ đóng gói
 src/TaoMoi.bas          tạo và điền văn bản từ khung
+src/MauRieng.bas        Mẫu của tôi: lưu, dùng, xuất, nhập file mẫu, tạo loạt từ Excel, đoạn hay dùng
+src/HopMau.bas          các hộp của Mẫu của tôi và Đoạn hay dùng
 src/KiemTra.bas         đọc và liệt kê lỗi
 src/ChuanHoa.bas        sửa lỗi, so chữ, hoàn tác
 src/NhanDien.bas        đoán loại từng đoạn của file cũ, gắn style

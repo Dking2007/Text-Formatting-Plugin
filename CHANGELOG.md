@@ -1,5 +1,15 @@
 # Lịch sử thay đổi
 
+## 0.7.0, thử nghiệm, 29/12/2026
+
+- **Mẫu của tôi.** Bấm Lưu thành mẫu, bôi đen chỗ hay thay đổi, đặt tên ô. Lần sau chọn mẫu, điền các ô là có văn bản mới, phần còn lại giữ nguyên định dạng của cơ quan bạn.
+- Một ô thay được mọi chỗ có đúng chữ đó trong phần thân văn bản. Giá trị lần trước được điền sẵn, chỉ lưu trên máy, xóa được.
+- Mẫu không giữ ghi chú (comment) của văn bản gốc.
+- Tìm, ghim, xếp nhóm, sửa, xóa mẫu. Xuất một mẫu hoặc cả bộ ra một file để gửi người khác, nhập từ file .dotx hoặc .docx. File xuất không mang theo giá trị đã điền. File có macro không nhập được.
+- **Tạo loạt từ Excel.** Hàng đầu của trang tính là tên các ô, mỗi hàng sau ra một văn bản. Số và ngày lấy đúng như Excel đang hiện.
+- **Đoạn hay dùng.** Bôi đen chữ, đặt tên để lưu; lần sau chèn vào chỗ con trỏ, theo định dạng của chỗ đang gõ.
+- Tự kiểm có thêm nhóm thử Mẫu của tôi.
+
 ## 0.6.5, thử nghiệm, 29/12/2026
 
 - **Nhận diện dựng bảng cho khối ký và Nơi nhận gõ bằng tab hoặc dấu cách**, kể cả hai người ký ở biên bản. Nơi nhận nằm dưới khối ký được đưa lên ngang chức vụ. Không thấy đủ chức vụ và họ tên thì để nguyên.

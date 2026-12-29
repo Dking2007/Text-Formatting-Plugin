@@ -10,6 +10,9 @@
           <button id="nd30Bc" label="Báo cáo" tag="14-bao-cao" onAction="Lenh"/>
           <button id="nd30Kh" label="Kế hoạch" tag="10-ke-hoach" onAction="Lenh"/>
           <button id="nd30Tb" label="Thông báo" tag="07-thong-bao" onAction="Lenh"/>
+          <button id="nd30Mau" label="Mẫu của tôi" tag="mau" onAction="Lenh" screentip="Mẫu của tôi" supertip="Chọn một mẫu bạn đã lưu, điền các ô thay đổi rồi tạo văn bản mới. Tạo hàng loạt từ Excel, xuất và nhập mẫu bằng file cũng ở đây."/>
+          <button id="nd30LuuMau" label="Lưu thành mẫu" tag="luumau" onAction="Lenh" screentip="Lưu văn bản đang mở thành mẫu" supertip="Bôi đen những chỗ hay thay đổi để làm ô điền. Văn bản đang mở không bị đổi."/>
+          <button id="nd30Doan" label="Đoạn hay dùng" tag="doan" onAction="Lenh" screentip="Đoạn hay dùng" supertip="Lưu căn cứ, câu kết, danh sách nơi nhận rồi chèn lại vào chỗ con trỏ bằng một lần bấm."/>
         </group>
         <group id="nd30Cu" label="1. File cũ">
           <button id="nd30BtnNhan" size="large" label="Nhận diện" image="nhan" tag="nhan" onAction="Lenh" screentip="Nhận diện file cũ" supertip="Tìm Quốc hiệu, số ký hiệu, Điều, nơi nhận... để kiểm tra được đủ. Không đổi chữ."/>
