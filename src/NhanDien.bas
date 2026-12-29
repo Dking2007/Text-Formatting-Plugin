@@ -85,6 +85,8 @@ Private Function PhanDau(ByVal t As String, ByVal k As String, ByVal he As Strin
         kq = "QuocHieu"
     ElseIf InStr(k, "cong hoa xa hoi chu nghia viet nam") > 0 Then
         kq = ""       ' hai cột căn bằng dấu cách
+    ElseIf cot = 0 And (k Like "?*doc lap*tu do*hanh phuc*" Or (k Like "so*/*ngay*thang*nam*" And Len(k) < 120)) Then
+        kq = ""       ' hai cột căn bằng tab
     ElseIf k Like "doc lap*tu do*hanh phuc*" And Len(k) < 45 Then
         kq = IIf(he = "ND30", "TieuNgu", "")
     ElseIf (k Like "so:*/*" Or k Like "so #*/*" Or k Like "so -*/*") And Len(k) < 45 Then
@@ -208,8 +210,21 @@ End Function
 
 ' Trả về lý do nếu không làm được. n là số đoạn đã gắn.
 Public Function NhanDienVanBan(doc As Document, n As Long) As String
-    Dim p As Paragraph, he As String, loai As String, cot As Long, s As String, loi As String
+    Dim p As Paragraph, he As String, loai As String, cot As Long, s As String, loi As String, dai As Long, ma As Double
     Dim dsDoan As New Collection, dsLoai As New Collection, coQuan As New Collection
+    MoDau doc, "Nhận diện file cũ"
+    On Error GoTo Hong
+    s = ChiChu(TatCaChu(doc))
+    DungBangDau doc
+    TachDongDau doc
+    If daDoi Then
+        loi = ChiChu(TatCaChu(doc))
+        If Len(loi) <> Len(s) Or TongMa(loi) <> TongMa(s) Then Err.Raise 1000, , "Khối đầu văn bản có trường hoặc ký tự ẩn."
+        loi = ""
+    End If
+    s = TatCaChu(doc)
+    dai = Len(s)
+    ma = TongMa(s)
     he = HeTheoChu(doc)
     BatDauDoan CoLenhBanHanh(doc)
     For Each p In doc.Paragraphs
@@ -232,16 +247,147 @@ Public Function NhanDienVanBan(doc As Document, n As Long) As String
     Next
     XepCoQuan coQuan, dsDoan, dsLoai
     n = dsDoan.Count
-    If n = 0 Then Exit Function
-    MoDau doc, "Nhận diện file cũ"
-    On Error GoTo Hong
     GanDanhSach doc, he, dsDoan, dsLoai
-    NhanDienVanBan = KetThuc(doc, "", False)
+    NhanDienVanBan = KetThucThay(doc, "", dai, ma)
     Exit Function
 Hong:
     loi = Err.Description
-    NhanDienVanBan = KetThuc(doc, loi, False)
+    NhanDienVanBan = KetThucThay(doc, loi, -1)
 End Function
+
+Private Function ChiChu(ByVal s As String) As String
+    ChiChu = Replace(Replace(Replace(Replace(Replace(Replace(s, " ", ""), vbTab, ""), ChrW(160), ""), vbCr, ""), Chr$(11), ""), Chr$(7), "")
+End Function
+
+' Khoảng trắng chia dòng thành hai cột: có tab, hoặc từ ba dấu cách, có chữ ở cả hai bên. n là số khoảng như vậy.
+Private Sub KheGiua(ByVal s As String, a As Long, b As Long, n As Long)
+    Dim i As Long, dau As Long
+    n = 0
+    For i = 1 To Len(s)
+        If InStr(1, " " & vbTab & ChrW(160), Mid$(s, i, 1), vbBinaryCompare) > 0 Then
+            If dau = 0 Then dau = i
+        Else
+            If dau > 1 And (i - dau > 2 Or InStr(1, Mid$(Left$(s, i - 1), IIf(dau > 0, dau, 1)), vbTab, vbBinaryCompare) > 0) Then
+                n = n + 1
+                a = dau
+                b = i
+            End If
+            dau = 0
+        End If
+    Next
+End Sub
+
+' Khối đầu gõ bằng tab, dấu cách thì đưa vào bảng hai cột như khung, vì không bảng thì không căn giữa từng cột được.
+' Gặp dòng không chắc thì dừng ở dòng trước nó.
+Private Sub DungBangDau(doc As Document)
+    Dim p As Paragraph, dau As Paragraph, cuoi As Paragraph, r As Range, t As Table
+    Dim i As Long, a As Long, b As Long, n As Long, l As Long, s As String, k As String, rong As Double
+    If doc.TrackRevisions Or doc.Revisions.Count > 0 Then Exit Sub
+    For Each p In doc.Paragraphs
+        i = i + 1
+        If i > 10 Then Exit Sub
+        If KhongDau(Gon(p.Range.Text)) Like "?* cong hoa xa hoi chu nghia viet nam" Then
+            Set dau = p
+            Exit For
+        End If
+    Next
+    If dau Is Nothing Then Exit Sub
+    If dau.Range.Information(wdWithInTable) Then Exit Sub
+    Set p = dau
+    For i = 1 To 9
+        If p Is Nothing Then Exit For
+        s = Loi1(p.Range)
+        If Len(s) <> p.Range.End - p.Range.Start - 1 Or p.Range.ListFormat.ListType <> 0 Then Exit For
+        If p.Range.Information(wdWithInTable) Then Exit For
+        KheGiua s, a, b, n
+        k = KhongDau(Gon(s))
+        If n > 1 Or (i = 1 And n = 0) Then Exit For
+        If k <> "" And Not ChiGom(k, "-_= " & ChrW(8211) & ChrW(8212)) Then
+            If Not (i = 1 Or k Like "*doc lap*tu do*hanh phuc*" Or (k Like "v/v*" And Len(k) < 200) Or _
+                (k Like "so*/*" And Len(k) < 45) Or (k Like "*ngay*thang*nam*" And Len(k) < 120)) Then Exit For
+            Set cuoi = p
+        End If
+        Set p = p.Next
+    Next
+    If cuoi Is Nothing Then Exit Sub
+    daDoi = True
+    Set r = doc.Range(dau.Range.Start, cuoi.Range.End)
+    For i = r.Paragraphs.Count To 1 Step -1
+        Set p = r.Paragraphs(i)
+        s = Loi1(p.Range)
+        l = p.Range.Start
+        k = KhongDau(Gon(s))
+        KheGiua s, a, b, n
+        If n = 1 Then doc.Range(l + a - 1, l + b - 1).Text = vbTab
+        b = Len(s) - Len(BoDau(s))
+        If n = 1 Or k = "" Then
+            If b > 0 Then doc.Range(l, l + b).Delete
+            If k = "" Then doc.Range(l, l).InsertBefore vbTab
+        ElseIf b > 0 Or k Like "doc lap*" Or k Like "*, ngay*" Then
+            If b > 0 Then doc.Range(l, l + b).Delete
+            doc.Range(l, l).InsertBefore vbTab
+        Else
+            doc.Range(l + Len(s), l + Len(s)).InsertAfter vbTab
+        End If
+    Next
+    Set r = doc.Range(dau.Range.Start, cuoi.Range.End)
+    r.ParagraphFormat.TabStops.ClearAll
+    r.ParagraphFormat.LeftIndent = 0
+    r.ParagraphFormat.RightIndent = 0
+    r.ParagraphFormat.FirstLineIndent = 0
+    r.ParagraphFormat.Alignment = wdAlignParagraphCenter
+    With r.Sections(1).PageSetup
+        rong = .PageWidth - .LeftMargin - .RightMargin
+    End With
+    Set t = r.ConvertToTable(Separator:=wdSeparateByTabs, NumColumns:=2)
+    t.Borders.Enable = False
+    t.AllowAutoFit = False
+    t.Columns(1).Width = rong * 0.36
+    t.Columns(2).Width = rong * 0.64
+    If t.Rows.Count > 1 Then
+        t.Cell(1, 2).Merge t.Cell(t.Rows.Count, 2)
+        t.Cell(1, 1).Merge t.Cell(t.Rows.Count, 1)
+    End If
+End Sub
+
+' Bỏ khoảng trắng ở đầu
+Private Function BoDau(ByVal s As String) As String
+    Do While Len(s) > 0
+        If InStr(1, " " & vbTab & ChrW(160), Left$(s, 1), vbBinaryCompare) = 0 Then Exit Do
+        s = Mid$(s, 2)
+    Loop
+    BoDau = s
+End Function
+
+' Khối đầu xuống dòng bằng Shift+Enter: tách thành đoạn riêng ở chỗ chắc chắn là sang thành phần khác
+Private Sub TachDongDau(doc As Document)
+    Dim t As Table, p As Paragraph, i As Long, j As Long, a As Long, l As Long, m() As String, k As String, tach As Boolean
+    If doc.Tables.Count = 0 Or doc.TrackRevisions Then Exit Sub
+    Set t = doc.Tables(1)
+    k = KhongDau(Gon(t.Range.Text))
+    If InStr(k, "cong hoa xa hoi chu nghia viet nam") = 0 And InStr(k, "dang cong san viet nam") = 0 Then Exit Sub
+    For i = t.Range.Paragraphs.Count To 1 Step -1
+        Set p = t.Range.Paragraphs(i)
+        If InStr(1, p.Range.Text, Chr$(11), vbBinaryCompare) > 0 And Len(Loi1(p.Range)) = p.Range.End - p.Range.Start - 1 Then
+            m = Split(Loi1(p.Range), Chr$(11))
+            l = p.Range.Start
+            a = l + Len(Loi1(p.Range))
+            For j = UBound(m) To 1 Step -1
+                a = a - Len(m(j))            ' đầu dòng thứ j
+                k = KhongDau(Gon(m(j)))
+                tach = k Like "doc lap*tu do*hanh phuc*" Or k Like "v/v*" Or k Like "so*/*" Or (k Like "*, ngay*thang*nam*" And Len(k) < 60)
+                If Not tach And LaHoa(m(j)) And LaHoa(m(j - 1)) Then       ' cơ quan chủ quản không đậm, cơ quan ban hành đậm
+                    tach = doc.Range(a, a + Len(m(j))).Font.Bold = True And doc.Range(a - 1 - Len(m(j - 1)), a - 1).Font.Bold = 0
+                End If
+                a = a - 1
+                If tach Then
+                    daDoi = True
+                    doc.Range(a, a + 1).Text = vbCr
+                End If
+            Next
+        End If
+    Next
+End Sub
 
 Private Sub GanDanhSach(doc As Document, ByVal he As String, dsDoan As Collection, dsLoai As Collection)
     Dim p As Paragraph, i As Long

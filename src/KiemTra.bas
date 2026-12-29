@@ -84,7 +84,7 @@ Private Sub KiemLe(kq As Collection, ByVal he As String, ByVal ma As String, ByV
 End Sub
 
 Private Sub KiemSoTrang(doc As Document, kq As Collection)
-    Dim f As Field, h As HeaderFooter, x As HeaderFooter
+    Dim f As Field, h As HeaderFooter, x As HeaderFooter, c As Section, trong As Double
     For Each x In doc.Sections(1).Footers
         For Each f In x.Range.Fields
             If f.Type = wdFieldPage Then
@@ -105,7 +105,17 @@ Private Sub KiemSoTrang(doc As Document, kq As Collection)
         End If
     Next
     ' Khung số trang có thể nằm trong hộp chữ, nên chỉ nhắc chứ không kết luận sai
-    ThemLoi kq, "xem", "so_trang", "Chưa thấy số trang", "Không có ở đầu trang", "Đầu trang, căn giữa, từ trang 2", 0, "qh", _
+    ' Đầu trang, chân trang đều trống thì tool đánh số được, giá trị 1
+    trong = 1
+    For Each c In doc.Sections
+        For Each x In c.Headers
+            If ChuTrong(x.Range.Text) <> "" Or x.Shapes.Count > 0 Then trong = 0
+        Next
+        For Each x In c.Footers
+            If ChuTrong(x.Range.Text) <> "" Then trong = 0
+        Next
+    Next
+    ThemLoi kq, "xem", "so_trang", "Chưa thấy số trang", "Không có ở đầu trang", "Đầu trang, căn giữa, từ trang 2", trong, "qh", _
         doc.Paragraphs(1).Range
 End Sub
 
@@ -375,6 +385,11 @@ Private Sub KiemChuViet(kq As Collection, ByVal he As String, ByVal loai As Stri
 End Sub
 
 Private Sub BaoChuaGan(kq As Collection, r As Range)
+    If InStr(1, LTrim$(Replace(r.Text, vbTab, "   ")), "   ", vbBinaryCompare) > 0 Then
+        ThemLoi kq, "xem", "hai_cot", "Hai cột căn bằng tab, dấu cách", Left$(ChuTrong(r.Text), 40), _
+            "Đưa vào bảng hai cột ẩn viền thì tool mới căn được từng cột", 0, "than", r
+        Exit Sub
+    End If
     ThemLoi kq, "xem", "chua_gan", "Đoạn chưa rõ loại, chưa kiểm", Left$(ChuTrong(r.Text), 40), _
         "Bấm Gắn loại trên tab rồi chọn loại của đoạn này", 0, "than", r
 End Sub
@@ -403,11 +418,21 @@ Private Sub KiemBang(kq As Collection, doc As Document)
         b = t.Range.Information(wdActiveEndPageNumber)
         lap = t.Rows(1).HeadingFormat
         On Error GoTo 0
-        If b > a And lap = 0 Then
+        If b > a And lap = 0 And Not LaKhoiKy(t) Then
             Bao1 kq, "bang", "Bảng sang trang không lặp tiêu đề", "Trang " & a & " đến " & b, "Chọn hàng đầu, tab Bố trí, bấm Lặp lại Hàng Tiêu đề", "than", t.Range
         End If
     Next
 End Sub
+
+Private Function LaKhoiKy(t As Table) As Boolean
+    Dim p As Paragraph
+    For Each p In t.Range.Paragraphs
+        If CStr(p.Style) Like "* ChucVu" Then
+            LaKhoiKy = True
+            Exit Function
+        End If
+    Next
+End Function
 
 Public Function ChuTrong(ByVal s As String) As String
     ChuTrong = Trim$(Replace(Replace(Replace(Replace(s, vbCr, ""), Chr$(7), ""), Chr$(12), ""), ChrW(160), " "))

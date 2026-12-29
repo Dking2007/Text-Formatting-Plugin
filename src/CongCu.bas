@@ -361,7 +361,7 @@ Private Function TrangNgang(doc As Document) As String
     TrangNgang = "Đã quay ngang phần đang chọn."
 End Function
 
-Private Function SoTrangChuan(doc As Document) As String
+Public Function SoTrangChuan(doc As Document) As String
     Dim s As Section, x As HeaderFooter, i As Long, r As Range, coSan As Boolean
     For Each s In doc.Sections
         For i = 1 To 6
@@ -479,7 +479,7 @@ Private Function ChenMucLuc(doc As Document) As String
     ChenMucLuc = "Đã chèn mục lục. Sửa văn bản xong thì bấm lại công cụ này để cập nhật số trang."
 End Function
 
-Private Function GiuChuKy(doc As Document) As String
+Public Function GiuChuKy(doc As Document) As String
     Dim p As Paragraph, dau As Paragraph, q As Paragraph, t As Table, c As Cell, i As Long
     For Each p In doc.Paragraphs
         If CStr(p.Style) Like "* ChucVu" Then Set dau = p

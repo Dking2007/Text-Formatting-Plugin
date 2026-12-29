@@ -26,12 +26,14 @@ End Function
 Public Sub DuyetBoCuc(doc As Document, ByVal he As String, kq As Collection)
     Dim p As Paragraph, truoc As Paragraph, s As String, sTruoc As String, k As String
     Dim soVb As Paragraph, ngay As Paragraph, nhan As Paragraph, ky As Paragraph, gui As Paragraph, muc As New Collection
+    Dim cuoi As Paragraph, ten As Paragraph
     For Each p In doc.Paragraphs
         If ChuTrong(p.Range.Text) <> "" Then
             s = CStr(p.Style)
             If Left$(s, 5) = he & " " Then s = Mid$(s, 6) Else s = ""
             k = KhoangMau(he, s, sTruoc)
             If k <> "" And Not truoc Is Nothing Then XetKhoang doc, p, truoc, s, k, kq
+            If cuoi Is Nothing And (s = "NoiNhan" Or s = "QuyenHan" Or s = "ChucVu") Then Set cuoi = truoc
             Select Case s
                 Case "SoKyHieu": If soVb Is Nothing Then Set soVb = p
                 Case "DiaDanh": If ngay Is Nothing Then Set ngay = p
@@ -39,6 +41,7 @@ Public Sub DuyetBoCuc(doc As Document, ByVal he As String, kq As Collection)
                 Case "QuyenHan", "ChucVu": If ky Is Nothing Then Set ky = p
                 Case "KinhGui", "KinhTrinh": If gui Is Nothing Then Set gui = p
                 Case "KinhGuiMuc": muc.Add p
+                Case "HoTen": If ten Is Nothing Then Set ten = p
             End Select
             Set truoc = p
             sTruoc = s
@@ -47,6 +50,20 @@ Public Sub DuyetBoCuc(doc As Document, ByVal he As String, kq As Collection)
     If he = "ND30" Then NgangHang doc, soVb, ngay, "Địa danh, ngày tháng: lệch dòng với số", "Cùng một dòng với số, ký hiệu", kq
     NgangHang doc, nhan, ky, "Nơi nhận: lệch dòng với chức vụ", "Ngang hàng với quyền hạn, chức vụ người ký", kq
     If Not gui Is Nothing Then ThangHang doc, gui, muc, kq
+    LienTrang doc, cuoi, ky, ten, kq
+End Sub
+
+' Chức vụ, họ tên phải cùng trang với nhau và với dòng cuối của lời văn
+Private Sub LienTrang(doc As Document, cuoi As Paragraph, ky As Paragraph, ten As Paragraph, kq As Collection)
+    If cuoi Is Nothing Or ky Is Nothing Or ten Is Nothing Then Exit Sub
+    If kq Is Nothing Then doc.Repaginate
+    If ViTriChu(doc, cuoi.Range.End - 1, wdActiveEndPageNumber) = ViTriChu(doc, ten.Range.Start, wdActiveEndPageNumber) Then Exit Sub
+    If kq Is Nothing Then
+        GiuChuKy doc
+        doc.Repaginate
+    Else
+        ThemLoi kq, "sai", "bo_cuc", "Khối ký: tách khỏi lời văn", "Nằm ở hai trang", "Cùng trang với đoạn cuối của lời văn", 0, "ky", ky.Range
+    End If
 End Sub
 
 Private Function CaoDong(p As Paragraph) As Double

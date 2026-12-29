@@ -4,7 +4,7 @@ Option Explicit
 Public Function CoTheSua(ByVal he As String, l As clsLoi) As Boolean
     If l.Loai = "sai" Then
         CoTheSua = True
-    ElseIf l.Ma = "ke" Then
+    ElseIf l.Ma = "ke" Or l.Ma = "so_trang" Then
         CoTheSua = (l.GiaTri > 0)
     Else
         CoTheSua = (ChuDung(he, l.Ma, Loi1(l.Vung(1))) <> "")
@@ -122,6 +122,17 @@ Public Function SuaViec(doc As Document, ByVal he As String, ds As Collection) A
                 End If
                 ke = True
             Next
+        End If
+    Next
+    For Each l In ds
+        If l.Ma = "so_trang" And l.GiaTri > 0 Then
+            cu = TatCaChu(doc)
+            moi = doc.Content.Text
+            SoTrangChuan doc
+            If doc.Content.Text <> moi Then Err.Raise 1000, , "Chữ bị đổi ngoài ý muốn."
+            moi = TatCaChu(doc)             ' phần thêm chỉ là đầu trang mới có số
+            dai = dai + Len(moi) - Len(cu)
+            ma = ma + TongMa(moi) - TongMa(cu)
         End If
     Next
     If ke Then DuyetKe doc, he, Nothing, ds.Count > 1      ' vẽ thêm đường kẻ đẩy dòng dưới xuống, phải căn lại hai cột

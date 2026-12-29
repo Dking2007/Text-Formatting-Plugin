@@ -160,6 +160,14 @@ Private Sub ThuNhanDien()
     s = NoiDong(tam, tam.Range(tam.Paragraphs(5).Range.Start, tam.Paragraphs(6).Range.End))
     Can s = "", s
     Can tam.Paragraphs.Count = d - 1, "không nối được dòng"
+    DongTam
+    MoTam "UBND TỈNH MẪU" & vbTab & "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM" & vbCr & "SỞ THÍ DỤ          Độc lập - Tự do - Hạnh phúc" & vbCr & _
+        "Số: 15/STD-VP" & vbTab & "Hà Nội, ngày 15 tháng 5 năm 2026" & vbCr & "Kính gửi: Văn phòng" & vbCr & "Hết./."
+    s = tam.Content.Text
+    Can NhanDienVanBan(tam, n) = "", "không dựng được bảng khối đầu"
+    Can tam.Tables.Count = 1 And n = 8, "khối đầu gõ bằng tab chỉ nhận ra " & n & " trên 8 đoạn"
+    tam.Undo 1
+    Can tam.Content.Text = s, "hoàn tác chưa trả lại khối đầu gõ bằng tab"
 End Sub
 
 Private Sub ThuDoiSo()

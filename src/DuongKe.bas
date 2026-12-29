@@ -41,7 +41,7 @@ End Function
 
 ' Quốc hiệu bị rớt xuống hai dòng vì ô bên phải hẹp. Có kq thì ghi lỗi, không thì chia lại hai cột.
 Private Sub QuocHieuMotDong(doc As Document, kq As Collection)
-    Dim p As Paragraph, q As Paragraph, c As Cell, t As Table, tong As Double, phai As Double, co As Double
+    Dim p As Paragraph, q As Paragraph, c As Cell, t As Table, tong As Double, phai As Double, co As Double, giua As Double
     For Each q In doc.Paragraphs
         If CStr(q.Style) = "ND30 QuocHieu" Then
             Set p = q
@@ -53,8 +53,9 @@ Private Sub QuocHieuMotDong(doc As Document, kq As Collection)
     If p.Range.Information(wdWithInTable) And InStr(1, p.Range.Text, Chr$(11), vbBinaryCompare) = 0 Then
         Set c = p.Range.Cells(1)
         Set t = p.Range.Tables(1)
-        If t.Uniform And c.ColumnIndex = 2 Then
-            If t.Columns.Count = 2 Then
+        If t.Uniform And c.ColumnIndex = t.Columns.Count Then
+            If t.Columns.Count = 3 Then giua = 12       ' cột đệm trống giữa hai khối
+            If t.Columns.Count = 2 Or (giua > 0 And CotTrong(t, 2)) Then
                 co = p.Range.Font.Size
                 If co > 13 Then co = 13
                 ' 20,86 là bề rộng câu Quốc hiệu đậm ở cỡ 1, tính từ file phông Times New Roman
@@ -62,7 +63,7 @@ Private Sub QuocHieuMotDong(doc As Document, kq As Collection)
                 With p.Range.Sections(1).PageSetup
                     tong = .PageWidth - .LeftMargin - .RightMargin
                 End With
-                If tong - phai < 140 Then Set t = Nothing      ' cột trái còn dưới 5 cm thì không tự chia
+                If tong - phai - giua < 140 Then Set t = Nothing      ' cột trái còn dưới 5 cm thì không tự chia
             Else
                 Set t = Nothing
             End If
@@ -81,11 +82,20 @@ Private Sub QuocHieuMotDong(doc As Document, kq As Collection)
         t.AllowAutoFit = False
         t.PreferredWidthType = wdPreferredWidthPoints
         t.PreferredWidth = tong
-        t.Columns(1).Width = tong - phai
-        t.Columns(2).Width = phai
+        t.Columns(1).Width = tong - phai - giua
+        If giua > 0 Then t.Columns(2).Width = giua
+        t.Columns(t.Columns.Count).Width = phai
         doc.Repaginate
     End If
 End Sub
+
+Private Function CotTrong(t As Table, ByVal cot As Long) As Boolean
+    Dim o As Cell
+    For Each o In t.Columns(cot).Cells
+        If ChuTrong(o.Range.Text) <> "" Then Exit Function
+    Next
+    CotTrong = True
+End Function
 
 Private Sub DuyetDoan(doc As Document, ByVal he As String, kq As Collection)
     Dim p As Paragraph, s As String, sau As String, rong As Double, x As Double

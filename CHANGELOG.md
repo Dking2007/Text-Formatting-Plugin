@@ -1,5 +1,16 @@
 # Lịch sử thay đổi
 
+## 0.6.4, thử nghiệm, 29/12/2026
+
+Thử trên chín kiểu trình bày hay gặp ở file cũ.
+
+- **Nhận diện tự dựng bảng cho khối đầu gõ bằng tab hoặc dấu cách.** Trước đây khối này bị nhầm thành lời văn, làm sót cả dòng Kính gửi.
+- **Quốc hiệu và Tiêu ngữ xuống dòng bằng Shift+Enter** được tách ra và nhận đúng.
+- **Khối ký bị cắt sang hai trang:** Kiểm tra báo, Chuẩn hóa giữ chức vụ, họ tên và đoạn cuối của lời văn trên cùng một trang.
+- **Thiếu số trang:** bấm sửa ngay trong hộp Kiểm tra, khi đầu trang và chân trang đang trống.
+- Quốc hiệu rớt dòng trong bảng ba cột có cột đệm cũng tự nới được.
+- Hướng dẫn dùng khung trong WPS Office. Add-in không chạy trong WPS.
+
 ## 0.6.3, thử nghiệm, 29/12/2026
 
 Đối chiếu lại bố cục với mẫu trình bày trong bản ký số của Nghị định 30/2020/NĐ-CP.
