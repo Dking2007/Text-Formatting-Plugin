@@ -154,7 +154,18 @@ Private Sub SuaMot(l As clsLoi)
             Case "bang_chu": XetBang r.Tables(1), True
             Case "anh": XetAnh r.InlineShapes(1), True
             Case "ke", "mot_dong", "bo_cuc", "bang_rong"    ' SuaLoi làm sau cùng
-            Case "dong": r.ParagraphFormat.LineSpacingRule = wdLineSpaceSingle
+            Case "cach_bo"
+                r.ParagraphFormat.SpaceBeforeAuto = False
+                r.ParagraphFormat.SpaceAfterAuto = False
+                r.ParagraphFormat.SpaceBefore = Int(l.GiaTri / 1000)      ' trước * 1000 + sau
+                r.ParagraphFormat.SpaceAfter = l.GiaTri - 1000 * Int(l.GiaTri / 1000)
+            Case "dong"
+                If l.GiaTri = 0 Then
+                    r.ParagraphFormat.LineSpacingRule = wdLineSpaceSingle
+                Else
+                    r.ParagraphFormat.LineSpacingRule = IIf(l.GiaTri < 0, wdLineSpaceExactly, wdLineSpaceMultiple)
+                    r.ParagraphFormat.LineSpacing = Abs(l.GiaTri)
+                End If
             Case "dong_dang"
                 r.ParagraphFormat.LineSpacingRule = wdLineSpaceExactly
                 r.ParagraphFormat.LineSpacing = 18

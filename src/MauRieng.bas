@@ -326,14 +326,11 @@ End Sub
 ' Cả bộ nằm trong một file .docx: mỗi mẫu là một phần dữ liệu XML ẩn, trang giấy chỉ có lời chỉ dẫn.
 ' Để Word tự ghi file vì lệnh ghi file của VBA không đọc được thư mục có tên tiếng Việt.
 Public Function XuatBo(ByVal duong As String) As Long
-    Dim bo As Document, d As Document, x As Variant, loi As String
+    Dim bo As Document, x As Variant, loi As String
     Set bo = Documents.Add(Visible:=False)
     On Error GoTo Hong
     For Each x In DsMau()
-        Set d = Documents.Open(FileName:=DuongMau(x(0)), ReadOnly:=True, AddToRecentFiles:=False, Visible:=False)
-        bo.CustomXMLParts.Add "<bo xmlns=""" & KHONG_GIAN & """>" & Replace(Replace(Replace(d.WordOpenXML, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</bo>"
-        d.Close SaveChanges:=wdDoNotSaveChanges
-        Set d = Nothing
+        ThemMauVao bo, x(0)
         XuatBo = XuatBo + 1
         loi = loi & vbCr & XuatBo & ". " & x(1)
     Next
@@ -344,9 +341,24 @@ Public Function XuatBo(ByVal duong As String) As Long
     Exit Function
 Hong:
     loi = Err.Description
-    If Not d Is Nothing Then d.Close SaveChanges:=wdDoNotSaveChanges
     bo.Close SaveChanges:=wdDoNotSaveChanges
     Err.Raise 1000, , loi
+End Function
+
+Public Sub ThemMauVao(bo As Document, ByVal id As String)
+    Dim d As Document, s As String
+    Set d = Documents.Open(FileName:=DuongMau(id), ReadOnly:=True, AddToRecentFiles:=False, Visible:=False)
+    s = d.WordOpenXML
+    d.Close SaveChanges:=wdDoNotSaveChanges
+    bo.CustomXMLParts.Add "<bo xmlns=""" & KHONG_GIAN & """>" & Replace(Replace(Replace(s, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</bo>"
+End Sub
+
+' Mọi chữ còn nằm trong mẫu, để người xuất đọc trước khi gửi đi
+Public Function ChuTrongMau(ByVal id As String) As String
+    Dim d As Document
+    Set d = Documents.Open(FileName:=DuongMau(id), ReadOnly:=True, AddToRecentFiles:=False, Visible:=False)
+    ChuTrongMau = Replace(Replace(Replace(TatCaChu(d), Chr$(7), vbCr), vbFormFeed, vbCr), vbCr, vbCrLf)
+    d.Close SaveChanges:=wdDoNotSaveChanges
 End Function
 
 ' Các mẫu trong một file bộ, mỗi mục là chuỗi XML của một mẫu. File mẫu thường thì danh sách rỗng.

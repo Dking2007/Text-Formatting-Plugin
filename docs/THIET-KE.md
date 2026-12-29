@@ -51,6 +51,9 @@ src/thu.py              tự kiểm bộ đóng gói
 src/TaoMoi.bas          tạo và điền văn bản từ khung
 src/MauRieng.bas        Mẫu của tôi: lưu, dùng, xuất, nhập file mẫu, tạo loạt từ Excel, đoạn hay dùng
 src/HopMau.bas          các hộp của Mẫu của tôi và Đoạn hay dùng
+src/HocLuat.bas         Bộ chuẩn: đo văn bản, rút quy tắc, đè lên khoảng của Nghị định khi kiểm và sửa
+src/ChiaSe.bas          xuất, nhập bộ khung: lọc dữ liệu, chặn file lạ
+src/HopBo.bas           các hộp của Bộ chuẩn
 src/KiemTra.bas         đọc và liệt kê lỗi
 src/ChuanHoa.bas        sửa lỗi, so chữ, hoàn tác
 src/NhanDien.bas        đoán loại từng đoạn của file cũ, gắn style

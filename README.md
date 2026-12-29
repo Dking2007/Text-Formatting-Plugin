@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/github/license/Dking2007/Text-Formatting-Plugin?label=gi%E1%BA%A5y%20ph%C3%A9p"></a>
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Phiên bản 0.8.1 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.8.1%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
+  <a href="CHANGELOG.md"><img alt="Phiên bản 0.10.0 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.10.0%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
   <img alt="Word trên Windows" src="https://img.shields.io/badge/Word-Windows-1D4B8F">
 </p>
 
@@ -83,6 +83,7 @@ Hình động dưới đây mô phỏng cách duyệt từng chữ, giao diện 
 | | Từ văn bản này | Nhân bản để soạn số mới, soạn công văn trả lời, soạn văn bản mới có sẵn căn cứ tới văn bản đang mở |
 | | Từ văn bản này, Chèn viện dẫn từ file khác | Chọn file văn bản khác, tool đọc số, ngày, cơ quan, trích yếu rồi viết thành câu viện dẫn hoặc dòng Căn cứ |
 | | Mẫu của tôi | Biến văn bản của cơ quan thành mẫu có ô điền, tạo hàng loạt từ Excel, lưu đoạn hay dùng |
+| | Bộ chuẩn | Chọn vài văn bản đã đúng ý, tool đo và rút ra quy tắc cho loại văn bản đó, rồi tự áp khi Xử lý và khi Tạo văn bản. Chỗ khác Nghị định 30 thì chờ bạn bật |
 | **2. Xử lý** | **Xử lý văn bản** | Một nút làm hết: chấp nhận sửa đổi, chuyển phông cũ và chữ vỡ, nhận diện, về một phông, dọn khoảng trắng, sửa chính tả, sửa thể thức, kiểm lại. Xong thì kể đã sửa gì và còn gì cần bạn quyết. Hoàn tác được cả lượt |
 | | Chỉ kiểm tra | Liệt kê lỗi mà không sửa, bấm từng mục để tới đúng chỗ |
 | | Soát chính tả | Duyệt từng chữ nghi sai, chữ tool không chắc thì không tự sửa |
@@ -185,10 +186,11 @@ python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 | Bộ cài: 5 tình huống trong môi trường giả | Đạt |
 | Tab hiện trong Word thật | Đạt, bản 0.5.1 |
 | Hộp thoại trong Word thật | Đạt, bản 0.5.4 |
-| Tạo, sửa văn bản và Ctrl+Z trong Word thật | Đạt. Bản 0.8.1: chạy lại đủ các bài của bản 0.8.0, thêm phép thử bấm Xử lý hai lần trên 64 văn bản hỏng, lần hai không đổi gì. Bản 0.8.0: tự kiểm 17 nhóm và 64 khung, 64 văn bản bị làm hỏng ngẫu nhiên phông, bảng mã, cỡ chữ, lề đều về đúng từng chữ, văn bản 32 trang xử lý trong 37 giây. Bản 0.7.2: tự kiểm 14 nhóm và 64 khung, 15 kiểu trình bày của file cũ, 8 file lỗi. Bản 0.7.1: tự kiểm 14 nhóm và 64 khung, 15 kiểu trình bày của file cũ, file dồn đủ lỗi, văn bản 32 trang. Bản 0.7.0: tự kiểm 14 nhóm và 64 khung, 27 văn bản lưu thành mẫu rồi tạo lại đúng từng chữ, tạo loạt từ Excel. Bản 0.6.5: 15 kiểu trình bày của file cũ. Bản 0.6.4: chín kiểu trình bày của file cũ, có văn bản dài 454 đoạn. Bản 0.6.3: 13 nhóm chức năng, 64 khung, sửa lỗi trên 7 file mẫu, so ảnh với mẫu của Nghị định 30. Bản 0.6.1: 24 công cụ trên hai file mẫu của Hộp công cụ. Bản 0.5.8: sửa chính tả trên file mẫu. Bản 0.5.7: chuẩn hóa các file mẫu |
+| Tạo, sửa văn bản và Ctrl+Z trong Word thật | Đạt. Bản 0.10.0: chạy lại đủ các bài của bản 0.8.1, thêm phép thử học quy tắc từ văn bản chuẩn và xuất, xóa, nhập lại bộ khung. Bản 0.8.1: chạy lại đủ các bài của bản 0.8.0, thêm phép thử bấm Xử lý hai lần trên 64 văn bản hỏng, lần hai không đổi gì. Bản 0.8.0: tự kiểm 17 nhóm và 64 khung, 64 văn bản bị làm hỏng ngẫu nhiên phông, bảng mã, cỡ chữ, lề đều về đúng từng chữ, văn bản 32 trang xử lý trong 37 giây. Bản 0.7.2: tự kiểm 14 nhóm và 64 khung, 15 kiểu trình bày của file cũ, 8 file lỗi. Bản 0.7.1: tự kiểm 14 nhóm và 64 khung, 15 kiểu trình bày của file cũ, file dồn đủ lỗi, văn bản 32 trang. Bản 0.7.0: tự kiểm 14 nhóm và 64 khung, 27 văn bản lưu thành mẫu rồi tạo lại đúng từng chữ, tạo loạt từ Excel. Bản 0.6.5: 15 kiểu trình bày của file cũ. Bản 0.6.4: chín kiểu trình bày của file cũ, có văn bản dài 454 đoạn. Bản 0.6.3: 13 nhóm chức năng, 64 khung, sửa lỗi trên 7 file mẫu, so ảnh với mẫu của Nghị định 30. Bản 0.6.1: 24 công cụ trên hai file mẫu của Hộp công cụ. Bản 0.5.8: sửa chính tả trên file mẫu. Bản 0.5.7: chuẩn hóa các file mẫu |
 
 ## Giới hạn
 
+- Bộ chuẩn: chỉ học những gì đo được (cỡ chữ, lề, thụt, giãn, cách đoạn, các phần có mặt, người ký và nơi nhận lặp lại), không hiểu nội dung. File chuẩn sai thì quy tắc cũng sai theo, nên xem lại bảng quy tắc. Số đo nằm trong registry của máy, muốn đưa sang máy khác thì bấm Xuất bộ khung. File bộ khung có tên cơ quan và địa danh; mẫu gửi kèm còn nguyên chữ cố định trong mẫu.
 - Mẫu của tôi: ô điền chỉ đặt được trong phần thân, chưa đặt được ở đầu trang, chân trang và hộp chữ. Chữ không chọn thành ô vẫn nằm trong mẫu, đọc lại trước khi gửi mẫu cho người khác. Tạo hàng loạt cần Excel cài trên máy, mỗi lần tối đa 1000 hàng.
 - Mới thử trên một máy, Word 16.0 và Windows 11. Add-in không chạy trong WPS, chưa hỗ trợ Word trên Mac và Word trên web.
 - Không kiểm được thẩm quyền ký, căn cứ pháp lý và nội dung. Người soạn tự chịu trách nhiệm.

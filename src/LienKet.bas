@@ -3,7 +3,7 @@ Option Explicit
 ' Mọi thông tin lấy từ các đoạn đã nhận diện. Văn bản nguồn không bị sửa.
 
 ' Chữ của thành phần đầu tiên mang loại đó, nhiều đoạn liền nhau thì nối lại
-Private Function ChuCua(doc As Document, ByVal loai As String) As String
+Public Function ChuCua(doc As Document, ByVal loai As String) As String
     Dim p As Paragraph, s As String, dang As Boolean
     For Each p In doc.Paragraphs
         If Mid$(CStr(p.Style), 6) = loai Then
@@ -221,17 +221,24 @@ Private Sub ChenChu(doc As Document, ByVal s As String)
 End Sub
 
 Public Function VienDanTep(ByVal tep As String) As String
-    Dim d As Document, x As Document, n As Long, dangMo As Boolean, hong As String
-    For Each x In Documents
-        If LCase$(x.FullName) = LCase$(tep) Then
-            Set d = BanSao(x)
-            dangMo = True
-        End If
-    Next
-    If Not dangMo Then Set d = MoKin(tep, True)
+    Dim d As Document
+    Set d = MoDeDoc(tep)
     If d Is Nothing Then Exit Function
-    If HeCua(d) = "" Then hong = NhanDienVanBan(d, n)        ' làm trên bản mở kín, đóng lại không lưu
     VienDanTep = CauVienDan(d)
     d.Close SaveChanges:=wdDoNotSaveChanges
     DonTam
+End Function
+
+' Bản mở kín đã nhận diện, chỉ để đọc. Nơi gọi đóng lại không lưu rồi gọi DonTam. Nothing là không mở được.
+Public Function MoDeDoc(ByVal tep As String) As Document
+    Dim x As Document, n As Long, dangMo As Boolean, hong As String
+    For Each x In Documents
+        If LCase$(x.FullName) = LCase$(tep) Then
+            Set MoDeDoc = BanSao(x)
+            dangMo = True
+        End If
+    Next
+    If Not dangMo Then Set MoDeDoc = MoKin(tep, True)
+    If MoDeDoc Is Nothing Then Exit Function
+    If HeCua(MoDeDoc) = "" Then hong = NhanDienVanBan(MoDeDoc, n)
 End Function

@@ -40,6 +40,7 @@ Public Function TaoVanBan(kh() As String, ByVal trich As String, ByVal gui As St
     On Error Resume Next         ' đo không được thì giữ đường kẻ sẵn có trong khung
     DuyetKe doc, he, Nothing
     On Error GoTo 0
+    ApBo doc
     Set TaoVanBan = doc
 End Function
 

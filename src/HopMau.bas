@@ -384,7 +384,7 @@ Hong:
 End Function
 
 ' d: mẫu đang mở, xong thì đã đóng. Trả về mã, "" nếu người dùng bỏ qua.
-Private Function NhanMot(d As Document, ByVal tenPhu As String) As String
+Public Function NhanMot(d As Document, ByVal tenPhu As String) As String
     Dim ten As String, id As String, ghim As String
     ten = DocBien(d, "ND30_mau_ten")
     If ten = "" Then ten = tenPhu
@@ -404,7 +404,7 @@ Private Function NhanMot(d As Document, ByVal tenPhu As String) As String
     NhanMot = id
 End Function
 
-Private Function ChonThuMuc(ByVal tieuDe As String) As String
+Public Function ChonThuMuc(ByVal tieuDe As String) As String
     Dim d As Object
     Set d = Application.FileDialog(4)
     d.Title = tieuDe
@@ -414,7 +414,7 @@ Private Function ChonThuMuc(ByVal tieuDe As String) As String
 End Function
 
 ' Gắn giờ vào tên file để không bao giờ ghi đè file có sẵn
-Private Function DauGio() As String
+Public Function DauGio() As String
     DauGio = " " & Format$(Now, "yyyymmdd-hhnnss")
 End Function
 

@@ -8,8 +8,8 @@ collection contentcontrol contentcontrols createobject cstr date deletesetting d
 elseif end environ erase err error exit false field font for format freefile function getallsettings getsetting goto headerfooter
 hex hong if iif in inlineshape instr instrrev int integer is isempty isobject join kill lbound lcase left len like long loop ltrim
 me mid millimeterstopoints mod name new next not nothing now object on open options or pagesetup paragraph paragraphformat put
-range redim replace resume rgb right round rtrim savesetting section select selection set shape split static step string style sub
-table tableofcontents then timer to trim true typename ubound ucase unload val variable variant while with write year
+range redim replace resume rgb right round rtrim savesetting section select selection set shape split static step str string style sub
+table tableofcontents then timer to trim true typename ubound ucase unload until val variable variant while with write year
 """.split())
 
 

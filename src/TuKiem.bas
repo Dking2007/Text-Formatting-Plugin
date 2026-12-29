@@ -9,8 +9,8 @@ Public Sub ChayTuKiem()
     Dim i As Long, kq As String, s As String, hong As Long, x As Variant, kh() As String, n As Long, bd As Double
     bd = Timer
     dangThu = True
-    For i = 1 To 17
-        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 18"
+    For i = 1 To 19
+        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 20"
         s = ThuBuoc(i)
         If s <> "" Then hong = hong + 1
         kq = kq & IIf(s = "", "Đạt: ", "LỖI: ") & TenBuoc(i) & IIf(s = "", "", ". " & s) & vbCr
@@ -18,7 +18,7 @@ Public Sub ChayTuKiem()
     For Each x In Split(MoiKhung(), vbLf)
         kh = Split(x, "|")
         n = n + 1
-        Application.StatusBar = "ND30 đang tự kiểm, bước 18 trên 18, khung thứ " & n
+        Application.StatusBar = "ND30 đang tự kiểm, bước 20 trên 20, khung thứ " & n
         s = ThuKhung(kh)
         If s <> "" Then
             hong = hong + 1
@@ -34,7 +34,7 @@ End Sub
 
 Private Function TenBuoc(ByVal i As Long) As String
     TenBuoc = Choose(i, "mã hóa chữ Việt", "đọc số ra chữ", "hộp Tạo văn bản và Thông tin đơn vị", "chuẩn hóa và hoàn tác", _
-        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem", "hộp công cụ", "Mẫu của tôi", "chữ vỡ và các bảng mã", "xử lý một lượt", "nhân bản, viện dẫn")
+        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem", "hộp công cụ", "Mẫu của tôi", "chữ vỡ và các bảng mã", "xử lý một lượt", "nhân bản, viện dẫn", "bộ chuẩn tự học", "xuất, nhập bộ khung")
 End Function
 
 Private Sub Can(ByVal dung As Boolean, ByVal s As String)
@@ -99,6 +99,8 @@ Private Function ThuBuoc(ByVal i As Long) As String
         Case 15: ThuChuVo
         Case 16: ThuXuLy
         Case 17: ThuLienKet
+        Case 18: ThuHocLuat
+        Case 19: ThuChiaSe
     End Select
     kq = thuGhi
 Xong:
@@ -679,4 +681,159 @@ Private Sub ThuLienKet()
     Do While ActiveDocument.FullName <> tam.FullName
         ActiveDocument.Close SaveChanges:=wdDoNotSaveChanges
     Loop
+End Sub
+
+' Ba văn bản chuẩn: hai file lề 35, một file lề 30. Lời văn cỡ 13, thụt 10 mm, giãn 1,25 dòng là khác khung nhưng đúng Nghị định.
+Private Sub ThuHocLuat()
+    Dim i As Long, id As String, p As Paragraph, x As Variant, lan As Long, ghi As New Collection, truoc As String
+    boThu = "x"
+    On Error GoTo Hong
+    For i = 1 To 3
+        MoCongVan
+        For Each p In tam.Paragraphs
+            If CStr(p.Style) = "ND30 NoiDung" Then
+                tam.Range(p.Range.Start, p.Range.End - 1).Text = "Đoạn thứ nhất của văn bản chuẩn." & vbCr & "Đoạn thứ hai của văn bản chuẩn." & vbCr & "Đoạn thứ ba của văn bản chuẩn."
+                Exit For
+            End If
+        Next
+        For Each p In tam.Paragraphs
+            If CStr(p.Style) = "ND30 NoiDung" Then
+                p.Range.Font.Size = 13
+                p.FirstLineIndent = MillimetersToPoints(10)
+                p.LineSpacingRule = wdLineSpaceMultiple
+                p.LineSpacing = 15
+                p.SpaceBefore = 3
+                p.SpaceAfter = 6
+            End If
+        Next
+        tam.PageSetup.LeftMargin = MillimetersToPoints(IIf(i = 3, 30, 35))
+        tam.PageSetup.TopMargin = MillimetersToPoints(40)
+        id = HocTep(tam, "file " & i & ".docx")
+        Can id = boThu, "ba file không vào chung một bộ"
+        DongTam
+    Next
+    Can FileCuaBo(id).Count = 3, "bộ có " & FileCuaBo(id).Count & " file"
+    For Each x In LuatCua(id, "ND30")
+        Select Case x(0)
+            Case "le.trai": Can x(1) = "35" And x(2) = 2 And x(3) = 3 And x(5), "lề trái: " & x(1) & ", " & x(2) & "/" & x(3)
+            Case "le.tren": Can x(1) = "40" And Not x(4) And Not x(5), "lề trên 40 mm sai quy định mà vẫn dùng"
+            Case "NoiDung.co": Can x(1) = "13" And x(5), "cỡ chữ: " & x(1)
+            Case "NoiDung.thut": Can x(1) = "10" And x(5), "thụt dòng: " & x(1)
+            Case "NoiDung.dong": Can x(1) = "15" And x(5) And ChuLuat(x(0), x(1)) = CStr(1.25) & " dòng", "giãn dòng: " & ChuLuat(x(0), x(1))
+            Case "NoiDung.cach": Can x(1) = "3/6" And x(5), "cách đoạn: " & x(1)
+            Case "chu.KyTen": Can x(1) = "GIÁM ĐỐC: Nguyễn Văn A" And x(5), "người ký: " & x(1)
+        End Select
+        i = i + 1
+    Next
+    Can i > 20, "chỉ học được " & (i - 4) & " quy tắc"
+    Can ChuSan("ND30", "Công văn", "NoiNhan") = "Sở C; Sở D", "nơi nhận: " & ChuSan("ND30", "Công văn", "NoiNhan")
+    ' Tạo mới thì theo bộ, làm sai rồi xử lý cũng về đúng bộ
+    MoCongVan
+    Can Abs(Mm(tam.PageSetup.LeftMargin) - 35) < 0.3 And DoanCua("NoiDung").Range.Font.Size = 13, "văn bản mới chưa theo bộ chuẩn"
+    Can SoSai() = 0 And BoDangDung() <> "", "văn bản mới còn " & SoSai() & " lỗi"
+    LamSai
+    truoc = TatCaChu(tam)
+    XuLyHet tam, "", ghi, lan
+    Can SoSai() = 0, "xử lý xong còn " & SoSai() & " lỗi so với bộ chuẩn"
+    Can DoanCua("NoiDung").Range.Font.Size = 13 And Abs(DoanCua("NoiDung").FirstLineIndent - MillimetersToPoints(10)) < 1 And DoanCua("NoiDung").LineSpacing = 15, "lời văn chưa theo bộ chuẩn"
+    lan = 0
+    Set ghi = New Collection
+    XuLyHet tam, "", ghi, lan
+    Can lan = 0, "bấm lần hai vẫn đổi " & lan & " bước"
+    DongTam
+    MoBoChuan
+    MoCongVan
+    Can Abs(Mm(tam.PageSetup.LeftMargin) - 33.5) < 0.3, "chưa theo số người dùng tự đổi: " & SoGon(Mm(tam.PageSetup.LeftMargin))
+    BatTatBo id
+    Can SoSai() = 0 And BoDangDung() = "", "bộ đã tắt mà vẫn áp"
+    XoaBo id
+    Can DsBo().Count = 0, "xóa bộ chưa sạch"
+    boThu = ""
+    Exit Sub
+Hong:
+    truoc = Err.Description
+    If id <> "" Then XoaBo id
+    boThu = ""
+    Err.Raise 1000, , truoc
+End Sub
+
+Private Function ChupLuat(ByVal id As String) As String
+    Dim x As Variant
+    For Each x In LuatCua(id, "ND30")
+        If Not x(0) Like "nhan.*" And x(0) <> "chu.KyTen" Then ChupLuat = ChupLuat & x(0) & "=" & x(1) & " " & x(2) & "/" & x(3) & " " & x(5) & vbLf
+    Next
+End Function
+
+' Chữ lỗi khi đọc phần ẩn này, "" là đọc được
+Private Function LoiTach(ByVal s As String) As String
+    Dim d As Object
+    On Error Resume Next
+    Set d = TachKhung(s)
+    LoiTach = Err.Description
+End Function
+
+' Xuất, xóa, nhập lại phải ra đúng quy tắc cũ; file không lộ tên file gốc, người ký, nơi nhận; chữ lạ bị bỏ
+Private Sub ThuChiaSe()
+    Dim id As String, tep As String, truoc As String, s As String, x As Variant, d As Document, kq As Object, kem As New Collection, idMau As String, b As Variant
+    boThu = "x"
+    tep = Environ$("TEMP") & "\ND30thukhung.docx"
+    On Error GoTo Hong
+    MoCongVan
+    tam.PageSetup.LeftMargin = MillimetersToPoints(34)
+    tam.PageSetup.TopMargin = MillimetersToPoints(40)
+    id = HocTep(tam, "ho so rieng 1.docx")
+    HocTep tam, "ho so rieng 2.docx"
+    ChinhLuat id, "NoiDung.thut", True, "11"
+    ChinhLuat id, "NoiDung.can", False, ""
+    truoc = ChupLuat(id)
+    ChinhLuat id, "le.tren", True, "40"
+    idMau = MaMoi()
+    s = LuuMau(tam, New Collection, idMau, TEN_THU(), "", "")
+    Can s = "", s
+    kem.Add idMau
+    For Each x In DsBo()
+        b = x
+    Next
+    XuatKhung b, kem, tep
+    s = ChuKhung(b)
+    For Each x In Array("ho so rieng", "Nguyễn Văn A", "Sở C", "Sở D", "KyTen", "nhan.")
+        Can InStr(1, s, x, vbBinaryCompare) = 0, "file xuất còn chứa: " & x
+    Next
+    XoaBo id
+    XoaMau idMau
+    s = NhapKhung(tep, id)
+    Can id <> "" And DsBo().Count = 1, "không nhập lại được: " & s
+    Can ChupLuat(id) = truoc, "nhập lại ra quy tắc khác: " & ChupLuat(id) & " | " & truoc
+    Can NguonGoc(id) Like "*còn nguyên.", NguonGoc(id)
+    ChinhLuat id, "NoiDung.thut", True, "12"
+    Can NguonGoc(id) Like "*khác bản gốc.", NguonGoc(id)
+    Can MauTrungTen(TEN_THU()) <> "", "mẫu đi kèm không vào máy"
+    ' chữ lạ, số vô lý, bản mới hơn, chữ hỏng, file thường
+    s = "ND30-BO-KHUNG|1" & vbLf & "ten|T" & vbLf & "he|ND30" & vbLf & "loai|cong van" & vbLf & "do|" & vbLf & "-|le.trai=32" & vbLf & "-|le.trai=900" & vbLf & "-|la.lung=1" & vbLf & "-|NoiDung.co=abc" & _
+        vbLf & "-|chu.KyTen=X: Y" & vbLf & "chinh|NoiDung.co=1|999" & vbLf & "la|1"
+    Set kq = TachKhung(MaHoa(s))
+    Can kq("bo") = 6 And kq("do")(1) = "le.trai=32" And kq("chinh") = "", "lọc chữ lạ sai: bỏ " & kq("bo") & " dòng, còn " & kq("do")(1)
+    Can LoiTach(MaHoa(Replace(s, "KHUNG|1", "KHUNG|2"))) Like "*mới hơn*", "không chặn bản định dạng mới hơn"
+    Can LoiTach("ND30" & Chr$(126) & "zz") Like "*bị hỏng*", "không chặn chữ hỏng"
+    Can LoiTach(MaHoa(Replace(s, "he|ND30", "he|XXXX"))) Like "*thiếu thông tin*", "không chặn hệ lạ"
+    s = ""
+    On Error Resume Next
+    NhapKhung ThisDocument.FullName, s
+    s = Err.Description
+    On Error GoTo Hong
+    Can s Like "*macro*", "không chặn file có macro: " & s
+    Kill tep
+    XoaBo id
+    DonMauThu
+    boThu = ""
+    Exit Sub
+Hong:
+    s = Err.Description
+    On Error Resume Next
+    Kill tep
+    If id <> "" Then XoaBo id
+    DonMauThu
+    boThu = ""
+    On Error GoTo 0
+    Err.Raise 1000, , s
 End Sub

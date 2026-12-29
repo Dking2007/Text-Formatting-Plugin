@@ -24,6 +24,7 @@ End Function
 Public Function KiemTraVanBan(doc As Document) As Collection
     Dim kq As New Collection, he As String
     he = HeCua(doc)
+    ChonBo doc, he
     KiemTrang doc, IIf(he = "", "ND30", he), kq
     If he <> "" Then
         With doc.Content.Font
@@ -50,7 +51,7 @@ Public Sub ThemLoi(kq As Collection, ByVal loai As String, ByVal ma As String, B
     l.Vung.Add r
 End Sub
 
-Private Function Mm(ByVal pt As Double) As Double
+Public Function Mm(ByVal pt As Double) As Double
     Mm = pt / 72 * 25.4
 End Function
 
@@ -85,7 +86,7 @@ End Sub
 
 Private Sub KiemLe(kq As Collection, ByVal he As String, ByVal ma As String, ByVal ten As String, ByVal pt As Double, r As Range)
     Dim m() As String
-    m = Split(LeCuaHe(he, ma), "|")
+    m = Split(LeApDung(he, ma), "|")
     If Mm(pt) < Val(m(0)) - 0.2 Or Mm(pt) > Val(m(1)) + 0.2 Then
         ThemLoi kq, "sai", "le_" & ma, ten, So(Mm(pt)) & " mm", Khoang(Val(m(0)), Val(m(1)), " mm"), Val(m(2)), "than", r
     End If
@@ -149,7 +150,7 @@ Private Sub KiemDoan(doc As Document, ByVal he As String, kq As Collection)
     For Each p In DoanVan(doc)
         tenStyle = CStr(p.Style)
         If tenStyle <> truoc Then
-            q = QuyTacCua(tenStyle)
+            q = QuyTac(tenStyle)
             If q <> "" Then m = Split(q, "|")
             truoc = tenStyle
         End If
@@ -270,7 +271,7 @@ Private Function CoKhong(ByVal x As Long, ByVal co As String, ByVal khong As Str
     End If
 End Function
 
-Private Function TenCan(ByVal x As Long) As String
+Public Function TenCan(ByVal x As Long) As String
     Select Case x
         Case wdAlignParagraphLeft: TenCan = "Căn trái"
         Case wdAlignParagraphCenter: TenCan = "Căn giữa"
@@ -290,45 +291,38 @@ Private Function SatDuoi(p As Paragraph) As Boolean
 End Function
 
 Private Sub KiemDangDoan(kq As Collection, ByVal he As String, m() As String, p As Paragraph, r As Range)
-    Dim thut As Double, dongDat As Boolean, co As Double, tu As Double, den As Double
-    Dim f As ParagraphFormat
+    Dim thut As Double, dong As Double, f As ParagraphFormat, x As String, giua As Boolean, i As Long
     If p.Range.Tables.Count > 0 Then Exit Sub             ' chữ trong bảng không theo quy tắc của lời văn
     Set f = p.Format             ' lấy một lần rồi đọc: hỏi thẳng Paragraph từng thứ thì chậm gấp trăm lần
     thut = Mm(f.FirstLineIndent)
-    If thut < 9.8 Or thut > 12.9 Then
+    x = LuatGt("NoiDung.thut")
+    If x <> "" Then
+        If Abs(thut - Val(x)) > 0.3 Then ThemLoi kq, "sai", "thut", m(6) & ": thụt đầu dòng", So(thut) & " mm", So(Val(x)) & " mm", Val(x), m(7), r
+    ElseIf thut < 9.8 Or thut > 12.9 Then
         ThemLoi kq, "sai", "thut", m(6) & ": thụt đầu dòng", So(thut) & " mm", "10 đến 12,7 mm", _
             IIf(he = "DANG", 10, 12.7), m(7), r
     End If
-    If f.SpaceBefore > 14 Or f.SpaceAfter > 14 Then
+    x = LuatGt("NoiDung.cach")
+    If x <> "" Then giua = GiuaLoiVan(p)
+    If giua Then
+        i = InStr(1, x, "/", vbBinaryCompare)
+        If Abs(f.SpaceBefore - Val(x)) > 0.5 Or Abs(f.SpaceAfter - Val(Mid$(x, i + 1))) > 0.2 Then
+            ThemLoi kq, "sai", "cach_bo", m(6) & ": cách đoạn", ChuLuat("NoiDung.cach", CachCua(f)), ChuLuat("NoiDung.cach", x), 1000 * Val(x) + Val(Mid$(x, i + 1)), m(7), r
+        End If
+    ElseIf f.SpaceBefore > 14 Or f.SpaceAfter > 14 Then
         ThemLoi kq, "sai", "khoang", m(6) & ": khoảng trước sau quá rộng", So(IIf(f.SpaceBefore > f.SpaceAfter, f.SpaceBefore, f.SpaceAfter)) & " pt", "Khoảng 6 pt, đều nhau", 6, m(7), r
     ElseIf f.SpaceAfter < 5.9 And SatDuoi(p) Then
         ThemLoi kq, "sai", "cach", m(6) & ": cách đoạn", So(f.SpaceAfter) & " pt", "Từ 6 pt", 6, m(7), r
     End If
-    If he = "DANG" Then
-        tu = 18: den = 22
-        dongDat = (f.LineSpacingRule = wdLineSpaceExactly Or f.LineSpacingRule = wdLineSpaceAtLeast)
-    Else
-        dongDat = True
-        If f.LineSpacingRule = wdLineSpaceExactly Or f.LineSpacingRule = wdLineSpaceAtLeast Then
-            co = Val(m(5))
-            tu = co * 1.14: den = co * 1.74   ' một dòng đơn của Times New Roman cao khoảng 1,15 cỡ chữ
-        Else
-            tu = 12: den = 18                 ' Word tính dòng đơn là 12, dòng rưỡi là 18
-        End If
-    End If
-    If Not dongDat Or f.LineSpacing < tu - 0.1 Or f.LineSpacing > den + 0.1 Then
-        ThemLoi kq, "sai", IIf(he = "DANG", "dong_dang", "dong"), m(6) & ": giãn dòng", TenDong(p), _
+    dong = DongCua(f)
+    x = LuatGt("NoiDung.dong")
+    If x <> "" Then
+        If Abs(dong - Val(x)) > 0.2 Then ThemLoi kq, "sai", "dong", m(6) & ": giãn dòng", ChuLuat("NoiDung.dong", SoMay(dong)), ChuLuat("NoiDung.dong", x), Val(x), m(7), r
+    ElseIf Not DongDat(he, dong, Val(m(5))) Then
+        ThemLoi kq, "sai", IIf(he = "DANG", "dong_dang", "dong"), m(6) & ": giãn dòng", ChuLuat("NoiDung.dong", SoMay(dong)), _
             IIf(he = "DANG", "Chính xác 18 đến 22 pt", "Dòng đơn đến 1,5 dòng"), 0, m(7), r
     End If
 End Sub
-
-Private Function TenDong(p As Paragraph) As String
-    If p.LineSpacingRule = wdLineSpaceExactly Or p.LineSpacingRule = wdLineSpaceAtLeast Then
-        TenDong = So(p.LineSpacing) & " pt"
-    Else
-        TenDong = So(p.LineSpacing / 12) & " dòng"
-    End If
-End Function
 
 ' ---------- Những chỗ chỉ nhắc, không tự sửa ----------
 Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
@@ -568,6 +562,15 @@ Private Sub KiemThieu(kq As Collection, doc As Document, ByVal he As String)
         Else
             ThemLoi kq, "xem", "thieu", "Chưa thấy " & m(1), "Khung của loại văn bản này có " & m(1), _
                 "Thêm vào, hoặc bấm Gắn loại nếu đã có mà tool chưa nhận ra", 0, m(2), doc.Range(0, 0)
+        End If
+    Next
+    For Each x In PhanBatBuoc()
+        If InStr(1, coLoai, "," & x & ",", vbBinaryCompare) = 0 Then
+            ten = LCase$(Split(QuyTacCua(he & " " & x), "|")(6))
+            If Not CoMuc(kq, "thieu|Chưa thấy " & ten) And Not (x Like "TrichYeu*" And InStr(1, coLoai, ",TrichYeu", vbBinaryCompare) > 0) Then
+                ThemLoi kq, "xem", "thieu", "Chưa thấy " & ten, "Văn bản nào trong bộ chuẩn cũng có " & ten, _
+                    "Thêm vào, hoặc bấm Gắn loại nếu đã có mà tool chưa nhận ra", 0, "than", doc.Range(0, 0)
+            End If
         End If
     Next
 End Sub

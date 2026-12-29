@@ -10,6 +10,7 @@ Public Sub Lenh(control As Object)
         Case "tao": MoTao
         Case "mau": MoMau
         Case "doan": MoDoan
+        Case "bochuan": MoBoChuan
         Case "donvi": MoDonVi 0
         Case "tukiem": ChayTuKiem
         Case "congcu": MoCongCu

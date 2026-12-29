@@ -17,6 +17,10 @@ Tên cơ quan, người và số liệu đều bịa. Tạo lại bằng `python
 | [truoc-khi-gui.docx](truoc-khi-gui.docx) | Nhóm Hoàn tất: 2 sửa đổi, 2 ghi chú, chữ ẩn, chỗ tô sáng | Chấp nhận sửa đổi: "mời họp vào sáng thứ Ba", hết ghi chú. Hoàn tác thì trở lại đủ |
 | [tua-lua.docx](tua-lua.docx) | Dồn mọi loại lỗi vào một công văn: khối đầu và khối ký gõ bằng tab, ba loại phông, bảng và ảnh tràn lề, chính tả, sửa đổi đang theo dõi | Dùng để thử nặng, chạy theo thứ tự: Chấp nhận sửa đổi, Chuyển phông cũ, Đổi số tự động, Nhận diện, Chuẩn hóa, Soát chính tả |
 
+Hai file thử riêng cho bản 0.8.1 nằm trong [ban-0.8.1](ban-0.8.1/), có bảng việc cần xem.
+
+Bộ thử Bộ chuẩn nằm trong [bo-chuan](bo-chuan/), tạo lại bằng `python thu-nghiem/bo_chuan.py`: bốn công văn chuẩn để tool học, và `5-can-xu-ly.docx` để xem quy tắc được áp.
+
 Bộ thử Mẫu của tôi nằm trong [mau-cua-toi](mau-cua-toi/), tạo lại bằng `python thu-nghiem/mau_cua_toi.py`: giấy mời để tập lưu mẫu, một mẫu có sẵn 6 ô, và bảng Excel 5 khách.
 
 Ngày 29/12/2026 đã chạy cả chín văn bản trong Microsoft Word thật (16.0), bản ND30 0.5.7, kết quả đúng như bảng và Chuẩn hóa không đổi chữ.

@@ -22,7 +22,7 @@ import vba_bin  # noqa: E402
 MODULES = [("ThisDocument", "doc"), ("Chung", "bas"), ("DuLieu", "bas"), ("clsLoi", "cls"), ("clsNut", "cls"),
            ("frmHop", "frm"), ("KiemTra", "bas"), ("DuongKe", "bas"), ("BoCuc", "bas"), ("SuaChu", "bas"), ("ChuanHoa", "bas"), ("NhanDien", "bas"), ("DonDep", "bas"),
            ("CongCu", "bas"),
-           ("PhongCu", "bas"), ("ChinhTa", "bas"), ("TaoMoi", "bas"), ("MauRieng", "bas"), ("LienKet", "bas"), ("XuLy", "bas"), ("GiaoDien", "bas"), ("HopMau", "bas"), ("TuKiem", "bas"), ("Ribbon", "bas")]
+           ("PhongCu", "bas"), ("ChinhTa", "bas"), ("TaoMoi", "bas"), ("MauRieng", "bas"), ("LienKet", "bas"), ("HocLuat", "bas"), ("ChiaSe", "bas"), ("HopBo", "bas"), ("XuLy", "bas"), ("GiaoDien", "bas"), ("HopMau", "bas"), ("TuKiem", "bas"), ("Ribbon", "bas")]
 HAY_DUNG = {"18-cong-van", "02a-quyet-dinh-truc-tiep", "16-to-trinh", "14-bao-cao", "10-ke-hoach", "07-thong-bao", "15-bien-ban"}
 CAN = {"both": 3, "center": 1, "left": 0}
 # style -> (tên hiện ra, ô trên tờ giấy)

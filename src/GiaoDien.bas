@@ -42,15 +42,15 @@ Public Function MauNhan() As Long
     MauNhan = RGB(29, 75, 143)
 End Function
 
-Private Function MauSai() As Long
+Public Function MauSai() As Long
     MauSai = RGB(176, 35, 24)
 End Function
 
-Private Function MauXem() As Long
+Public Function MauXem() As Long
     MauXem = RGB(128, 83, 0)
 End Function
 
-Private Function MauDat() As Long
+Public Function MauDat() As Long
     MauDat = RGB(28, 102, 55)
 End Function
 
@@ -86,6 +86,9 @@ Public Sub SuKien(f As frmHop, ByVal ten As String, ByVal viec As String)
         Case "dienmau": SuKienDien f, ten
         Case "hoi": SuKienHoi f, ten
         Case "doan": SuKienDoan f, ten
+        Case "bochuan": SuKienBo f, ten
+        Case "luat": SuKienLuat f, ten
+        Case "xuatkhung": SuKienXuat f, ten
         Case "bao": If ten = "dong" Or ten = "huy" Then f.Hide
     End Select
     Exit Sub
@@ -317,9 +320,11 @@ Private Sub HienLoai(f As frmHop)
     XepO f, "ky", CoTruong("ho_ten_ky"), y
     XepO f, "nhan", CoTruong("noi_nhan_1"), y
     f.Controls("nhan").Text = DocDonVi(kh(0), "noi_nhan")
+    If f.Controls("nhan").Text = "" Then f.Controls("nhan").Text = ChuSan(kh(0), kh(2), "NoiNhan")
     Set c = f.Controls("ky")
     cu = c.Text
     c.Clear
+    If ChuSan(kh(0), kh(2), "KyTen") <> "" Then c.AddItem ChuSan(kh(0), kh(2), "KyTen")      ' người hay ký loại này đứng đầu
     For Each x In Split(DocDonVi(kh(0), "nguoi_ky"), vbCr)
         If Trim$(x) <> "" Then c.AddItem Trim$(x)
     Next
@@ -608,6 +613,7 @@ Private Sub VeKetQua()
         Else
             .Controls("phu").Caption = "Không có lỗi định dạng"
         End If
+        If BoDangDung() <> "" Then .Controls("phu").Caption = .Controls("phu").Caption & vbCrLf & "Bộ chuẩn: " & BoDangDung()
         .DatNut "het", IIf(HeCua(vb) = "" Or sai + viec > 0, "Xử lý hết", IIf(nghi > 0, "Xem " & nghi & " chữ nghi sai chính tả", IIf(nghi = 0, "Kiểm trước khi gửi", "Soát chính tả"))), True
         .DatNut "hoan", "", soHoan > 0
     End With
@@ -1346,6 +1352,7 @@ Public Sub ThuHop(f As frmHop)
     Dim c As Object, i As Long, x As Variant, cu As String
     Select Case f.Tag
         Case "luumau", "mau", "dienmau", "hoi", "doan": ThuHopMau f
+        Case "bochuan", "luat", "xuatkhung": ThuHopBo f
         Case "bao": thuGhi = thuGhi & f.Controls("chu").Caption & vbLf
         Case "tao"
             f.Controls("tim").Text = "quyết định"

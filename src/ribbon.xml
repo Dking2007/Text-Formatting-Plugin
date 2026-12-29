@@ -22,6 +22,7 @@
             <button id="nd30Mau" label="Mở Mẫu của tôi" imageMso="FileOpen" tag="mau" onAction="Lenh" screentip="Mẫu của tôi" supertip="Chọn một mẫu bạn đã lưu, điền các ô thay đổi rồi tạo văn bản mới. Tạo hàng loạt từ Excel, xuất và nhập mẫu bằng file cũng ở đây."/>
             <button id="nd30LuuMau" label="Lưu thành mẫu" imageMso="FileSaveAs" tag="luumau" onAction="Lenh" screentip="Lưu văn bản đang mở thành mẫu" supertip="Bôi đen những chỗ hay thay đổi để làm ô điền. Văn bản đang mở không bị đổi."/>
             <button id="nd30Doan" label="Đoạn hay dùng" imageMso="QuickPartsInsertGallery" tag="doan" onAction="Lenh" screentip="Đoạn hay dùng" supertip="Lưu căn cứ, câu kết, danh sách nơi nhận rồi chèn lại vào chỗ con trỏ bằng một lần bấm."/>
+            <button id="nd30Bo" label="Bộ chuẩn, tự học quy tắc" imageMso="ReviewAcceptChange" tag="bochuan" onAction="Lenh" screentip="Bộ chuẩn" supertip="Chọn vài văn bản đã đúng ý. Tool đo cỡ chữ, lề, thụt dòng, giãn dòng, bố cục rồi dùng làm quy tắc cho văn bản cùng loại."/>
           </menu>
         </group>
         <group id="nd30Cu" label="2. Xử lý" image="chuan">

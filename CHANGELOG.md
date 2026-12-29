@@ -1,5 +1,16 @@
 # Lịch sử thay đổi
 
+## 0.10.0, thử nghiệm, 29/12/2026
+
+- **Bộ chuẩn, tự học quy tắc** (trong Mẫu của tôi). Chọn vài văn bản đã đúng ý, tool tự xếp theo loại và cơ quan rồi đo cỡ chữ, đậm nghiêng, căn lề, thụt dòng, giãn dòng, cách đoạn, lề trang. Không dùng AI, không gửi gì ra ngoài.
+- Xử lý văn bản và Tạo văn bản tự theo bộ chuẩn của đúng loại đó. Văn bản thiếu phần mà file chuẩn nào cũng có thì được nhắc.
+- Quy tắc học được mà khác Nghị định 30 thì chưa dùng, chờ bạn bật. Quy tắc nào cũng tắt được, lề, cỡ chữ và thụt dòng đổi số được.
+- Người ký và nơi nhận lặp lại trong các file chuẩn được điền sẵn khi tạo văn bản.
+- Xuất và nhập bộ khung: gửi quy tắc của một Bộ chuẩn, kèm mẫu bạn chọn, sang máy khác bằng một file `.docx`. Vào Mẫu của tôi, Bộ chuẩn, bấm Xuất bộ khung hoặc Nhập bộ khung.
+- File xuất không chứa tên file gốc, người ký, nơi nhận. Chữ còn nằm trong mẫu được hiện ra để đọc lại trước khi gửi.
+- Khi nhập: từ chối file có macro và file hỏng, bỏ dòng lạ hoặc số vô lý, hỏi trước khi thay bộ cũ. Quy tắc khác Nghị định 30 luôn chờ bạn bật, kể cả khi người gửi đã bật.
+- Bộ nhập về ghi rõ còn nguyên hay đã sửa khác bản gốc.
+
 ## 0.8.1, thử nghiệm, 29/12/2026
 
 - Hết báo "Nội dung: cỡ chữ" mà bấm sửa không được: đoạn chỉ có ảnh, dấu cách hoặc dấu ghi chú không còn bị xét cỡ chữ.
