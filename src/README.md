@@ -6,7 +6,7 @@
 
 Cần Word trên Windows.
 
-1. Tải `ND30.zip` ở mục [Releases](https://github.com/Dking2007/Text-Formatting-Plugin/releases). Bấm chuột phải vào file, chọn **Giải nén tất cả**.
+1. Tải `ND30-day-du.zip` (có đọc ảnh) hoặc `ND30.zip` (gói nhẹ) ở mục [Releases](https://github.com/Dking2007/Text-Formatting-Plugin/releases). Bấm chuột phải vào file, chọn **Giải nén tất cả**.
 2. Đóng hết cửa sổ Word.
 3. Mở thư mục vừa giải nén, chạy `Cai-dat-ND30.cmd`. Đây là file chữ, mở bằng Notepad xem được nó làm gì. Nó chỉ chép file và đọc vài thông tin về Word, không sửa cài đặt nào.
 4. Mở Microsoft Word. Tab **Thể thức** nằm sau tab Xem lại.
@@ -23,7 +23,9 @@ Nếu máy không cho chạy file `.cmd` thì cài tay: nhấn `Windows + R`, d�
 3. **Xem Word có báo lỗi gì:** Tùy chọn, Nâng cao, mục Chung, đánh dấu "Hiển thị lỗi giao diện người dùng của bổ trợ" (Show add-in user interface errors), rồi mở lại Word.
 4. Vẫn không được thì mở Issue, kèm ảnh cửa sổ cài, ảnh trang Phần bổ trợ và phiên bản Word.
 
-Gỡ: đóng Word, xóa `ND30.dotm` và thư mục `ND30-khung` trong Startup, xóa các file `ND30-*.dotx` trong Templates.
+Gỡ phần đọc ảnh: xóa thư mục `%LOCALAPPDATA%\ND30-docanh` và biểu tượng Ảnh thành văn bản trên màn hình nền.
+
+Gỡ add-in: đóng Word, xóa `ND30.dotm` và thư mục `ND30-khung` trong Startup, xóa các file `ND30-*.dotx` trong Templates.
 
 Đừng bật "Enable all macros" hay tắt phần mềm diệt virus để cài. Nếu máy cơ quan chặn, hãy hỏi bộ phận CNTT. Nếu Word báo lỗi, mở Issue kèm ảnh chụp thông báo và phiên bản Word. Đừng gửi công văn thật.
 
@@ -31,6 +33,7 @@ Gỡ: đóng Word, xóa `ND30.dotm` và thư mục `ND30-khung` trong Startup, x
 
 - **Tạo văn bản:** chọn trong 64 khung, điền thông tin, kể cả Kính gửi và Nơi nhận. Lần đầu tool hỏi tên đơn vị, chỉ lưu trên máy.
 - **Gợi ý khi soạn** (từ bản 0.11.0): nhắc cách soạn phần đang đặt con trỏ. Gõ xong một đoạn rồi bấm Enter thì báo chỗ sai của đoạn đó, bấm **Sửa** để sửa, **Bỏ qua** để không nhắc nữa. Bấm nút để bật tắt cho văn bản đang mở, bấm mũi tên cạnh nút để chọn chế độ chung.
+- **Ảnh thành văn bản** (gói đầy đủ, từ bản 0.12.0): mở biểu tượng trên màn hình nền, hoặc kéo ảnh thả vào biểu tượng đó. Nhiều trang thì đặt tên file theo thứ tự. Dò từng dòng với ảnh, sửa ngay trong ô, rồi bấm **Mở trong Word**. File Word nằm cạnh ảnh đầu tiên, không ghi đè file có sẵn. Trong Word bấm **Xử lý văn bản**.
 - **Chuyển phông cũ:** cho file gõ bằng `.VnTime`, `VNI-Times`. Làm trước Nhận diện, rồi đọc lại một lượt.
 - **Đổi số tự động:** cho file có số thứ tự do Word tự đánh. Làm trước Nhận diện.
 - **Nhận diện (file cũ):** tìm từng thành phần của văn bản để kiểm được đủ. Đoạn không chắc thì báo, bạn bấm **Gắn loại** để chọn. Hãy làm trên bản sao.
@@ -71,6 +74,13 @@ python src/dong_goi.py
 Thêm cụm hay viết nhầm: sửa `NHAM` trong `src/chinh_ta.py`, chạy `thu.py` rồi đóng gói lại.
 
 Sửa số trong `khung/tao_khung.py` hoặc `khung/kiem_tra.py` rồi đóng gói lại, add-in tự lấy số mới. Thêm khung vào bộ chung cũng vậy: khai báo trong `tao_khung.py`, không chỉ chép file vào thư mục.
+
+Gói có phần đọc ảnh do GitHub dựng ([day-du.yml](../.github/workflows/day-du.yml)). Dựng trên máy mình, cần Windows và Tesseract 5.5.6 đã cài:
+
+```
+python -X utf8 doc-anh/goi.py "C:\Program Files\Tesseract-OCR" ra/ND30-docanh
+python -X utf8 doc-anh/thu.py ra/ND30-docanh
+```
 
 ## Phát hành
 

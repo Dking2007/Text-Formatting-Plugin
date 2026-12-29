@@ -10,6 +10,7 @@ Public Sub Lenh(control As Object)
     t = control.Tag
     Select Case t
         Case "tao": MoTao
+        Case "docanh": Bao "Ra màn hình nền, mở biểu tượng Ảnh thành văn bản rồi chọn ảnh. Dò lại chữ, bấm Mở trong Word, sau đó bấm Xử lý văn bản. Chưa có biểu tượng thì tải gói ND30-day-du.zip và cài lại."
         Case "mau": MoMau
         Case "doan": MoDoan
         Case "bochuan": MoBoChuan
@@ -17,7 +18,7 @@ Public Sub Lenh(control As Object)
         Case "tukiem": ChayTuKiem
         Case "congcu": MoCongCu
         Case "huongdan": ThisDocument.FollowHyperlink TRANG
-        Case "kiem", "chuan", "nhan", "don", "noi", "so", "chinhta", "suact", "phong", "sotd", "luumau", "xuly"
+        Case "kiem", "chuan", "nhan", "don", "noi", "so", "chinhta", "suact", "phong", "sotd", "luumau", "xuly", "bia"
             LenhVanBan t
         Case Else
             If Left$(t, 4) = "gan:" Or Left$(t, 3) = "lk:" Then
@@ -51,6 +52,7 @@ Private Sub LenhVanBan(ByVal t As String)
         Case "phong": ChuyenPhongRoiBao
         Case "sotd": DoiSoRoiBao
         Case "luumau": MoLuuMau
+        Case "bia": GanBiaDangMo ActiveDocument
         Case "so": ChenSoBangChu
         Case "chinhta": MoChinhTa False
         Case "suact": MoChinhTa True

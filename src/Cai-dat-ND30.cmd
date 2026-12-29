@@ -44,6 +44,15 @@ copy /y "%GOC%ND30-khung\ND30-*.dotx" "%MAU%\" >nul || goto loi_chep
 fc /b "%GOC%ND30.dotm" "%KHO%\ND30.dotm" >nul || goto loi_chep
 echo  [OK] Da chep vao: %KHO%
 echo  [OK] Da chep khung vao: %MAU%
+rem Bo doc anh chi co trong goi day du
+set "DOC=%LOCALAPPDATA%\ND30-docanh"
+if not exist "%GOC%ND30-docanh\" goto xong_doc
+set "KHO=%DOC%"
+xcopy "%GOC%ND30-docanh" "%DOC%" /e /i /y /q >nul || goto loi_chep
+fc /b "%GOC%ND30-docanh\DocAnh.exe" "%DOC%\DocAnh.exe" >nul || goto loi_chep
+echo  [OK] Da chep bo doc anh vao: %DOC%
+"%DOC%\DocAnh.exe" --loi-tat && echo  [OK] Da dat bieu tuong doc anh len man hinh nen || echo  [!] Chua dat duoc bieu tuong. Mo thang file DocAnh.exe trong thu muc tren.
+:xong_doc
 
 if not defined WORD (
   echo.

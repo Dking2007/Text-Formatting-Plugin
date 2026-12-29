@@ -1,0 +1,165 @@
+"""Đọc thử trang giả bằng DocAnh.exe trong thư mục đã đóng gói: python -X utf8 doc-anh/thu.py <thư mục ND30-docanh>"""
+import pathlib, shutil, re, subprocess, sys, tempfile, time, unicodedata, zipfile
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+
+D = 300
+pt, mm = (lambda x: int(x * D / 72)), (lambda x: int(x * D / 25.4))
+TRANG = [
+    dict(dau=(["UBND TỈNH MẪU", "SỞ NỘI VỤ", "Số: 125/SNV-VP", "V/v rà soát, chuẩn hóa thể thức", "văn bản hành chính năm 2026"],
+              ["CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "Độc lập - Tự do - Hạnh phúc", "Tỉnh Mẫu, ngày 05 tháng 3 năm 2026"]), giua=[],
+         than=["Kính gửi: Các phòng, đơn vị trực thuộc Sở.",
+               "Thực hiện Nghị định số 30/2020/NĐ-CP ngày 05 tháng 3 năm 2020 của Chính phủ về công tác văn thư, Sở Nội vụ đề nghị các phòng, đơn vị trực thuộc triển khai một số nội dung như sau:",
+               "1. Tổ chức rà soát toàn bộ văn bản đã ban hành từ ngày 01/01/2025 đến ngày 31/12/2025, lập danh mục văn bản có sai sót về thể thức và kỹ thuật trình bày.",
+               "2. Phân công cán bộ phụ trách kiểm tra lỗi chính tả, viết hoa, số trang và nơi nhận trước khi trình ký. Trưởng phòng chịu trách nhiệm về chất lượng văn bản của đơn vị mình.",
+               "3. Gửi báo cáo kết quả về Văn phòng Sở trước 16 giờ 30 phút ngày 20/3/2026 để tổng hợp, báo cáo Ủy ban nhân dân tỉnh.",
+               "Trong quá trình thực hiện, nếu có khó khăn, vướng mắc, đề nghị liên hệ Văn phòng Sở để được hướng dẫn giải quyết kịp thời./."],
+         cuoi=(["Nơi nhận:", "- Như trên;", "- Lưu: VT, HC."], ["GIÁM ĐỐC", "Nguyễn Văn Mẫu"])),
+    dict(dau=(["UBND HUYỆN THỬ", "PHÒNG GIÁO DỤC", "Số: 48/QĐ-PGD"],
+              ["CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "Độc lập - Tự do - Hạnh phúc", "Huyện Thử, ngày 17 tháng 9 năm 2026"]),
+         giua=["QUYẾT ĐỊNH", "Về việc thành lập Tổ kiểm tra công tác lưu trữ hồ sơ"],
+         than=["Căn cứ Luật Lưu trữ ngày 21 tháng 6 năm 2024;", "Xét đề nghị của Tổ trưởng Tổ Hành chính - Tổng hợp.",
+               "Điều 1. Thành lập Tổ kiểm tra công tác lưu trữ hồ sơ gồm 07 thành viên, do ông Trần Quốc Thử, Phó Trưởng phòng, làm Tổ trưởng.",
+               "Điều 2. Tổ kiểm tra có nhiệm vụ xây dựng kế hoạch, hướng dẫn nghiệp vụ, đối chiếu hồ sơ gốc với bản sao và kiến nghị xử lý những trường hợp lưu giữ không đúng quy định.",
+               "Điều 3. Kinh phí hoạt động là 12.500.000 đồng, trích từ nguồn chi thường xuyên năm 2026. Tổ tự giải thể sau khi hoàn thành nhiệm vụ.",
+               "Điều 4. Quyết định này có hiệu lực kể từ ngày ký. Các bộ phận chuyên môn và những người có tên tại Điều 1 chịu trách nhiệm thi hành Quyết định này./."],
+         cuoi=(["Nơi nhận:", "- Như Điều 4;", "- Lưu: VT, HC."], ["TRƯỞNG PHÒNG", "Lê Thị Ví Dụ"])),
+]
+
+
+def phong(co, dam=False):
+    return ImageFont.truetype(r"C:\Windows\Fonts" + ("\\timesbd.ttf" if dam else "\\times.ttf"), pt(co))
+
+
+def ve(t):
+    im = Image.new("L", (mm(210), mm(297)), 255)
+    d = ImageDraw.Draw(im)
+
+    def giua(x, y, s, f):
+        d.text((x - d.textlength(s, font=f) / 2, y), s, font=f, fill=20)
+
+    y = mm(20)
+    for x, cot in ((mm(62), t["dau"][0]), (mm(142), t["dau"][1])):
+        for i, s in enumerate(cot):
+            giua(x, y + pt((0, 16, 42, 62, 77)[i]), s, phong(12 if i < 1 or i > 2 else 13, i < 2))
+    y += pt(108)
+    for s in t["giua"]:
+        giua(mm(111), y, s, phong(14, True)); y += pt(20)
+    y += pt(8)
+    f = phong(14)
+    for s in t["than"]:
+        x, dong = mm(40), ""
+        for w in s.split():
+            if dong and x + d.textlength(dong + " " + w, font=f) > mm(192):
+                d.text((x, y), dong, font=f, fill=20); y += pt(20); x, dong = mm(30), w
+            else:
+                dong = (dong + " " + w).strip()
+        d.text((x, y), dong, font=f, fill=20); y += pt(26)
+    y += pt(8)
+    for i, s in enumerate(t["cuoi"][1]):
+        giua(mm(150), y + pt(75 * i), s, phong(14, True))
+    for i, s in enumerate(t["cuoi"][0]):
+        d.text((mm(30), y + pt(15 * i)), s, font=phong(11 if i else 12, not i), fill=20)
+    return im
+
+
+def nhieu(im, s):
+    return ImageChops.add(im, Image.effect_noise(im.size, s), 1, -128)
+
+
+def scan(im):
+    x = im.resize((im.width * 2 // 3, im.height * 2 // 3), Image.LANCZOS)
+    return nhieu(x.rotate(0.5, fillcolor=250, resample=Image.BICUBIC), 12)
+
+
+def chup(im, goc=3):
+    w, h = im.width * 62 // 100, im.height * 62 // 100
+    x = im.resize((w, h), Image.LANCZOS).transform((w, h), Image.PERSPECTIVE, (1.02, .03, -w * .02, .01, 1.02, -h * .01, 2e-5, 1e-5), Image.BICUBIC, fillcolor=235)
+    x = x.rotate(goc, fillcolor=225, resample=Image.BICUBIC, expand=True)
+    bong = Image.linear_gradient("L").rotate(90).resize(x.size).point(lambda v: 150 + v * 105 // 255)
+    return nhieu(ImageChops.multiply(x, bong).filter(ImageFilter.GaussianBlur(1)), 16)
+
+
+def doc(tep):
+    """[(chữ, ô thứ mấy trong bảng hoặc None)] theo thứ tự trong file."""
+    x = zipfile.ZipFile(tep).read("word/document.xml").decode()
+    kq, o = [], None
+    for m in re.finditer(r"<w:tbl>|</w:tbl>|<w:tc>|<w:p>.*?</w:p>", x):
+        s = m[0]
+        if s == "<w:tbl>": o = -1
+        elif s == "</w:tbl>": o = None
+        elif s == "<w:tc>": o += 1
+        else:
+            chu = re.sub("<[^>]+>", "", s).replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').replace("&apos;", "'")
+            if chu: kq.append((chu, o))
+    return kq
+
+
+def sai(dung, ra):
+    """Số từ sai hoặc thiếu, bỏ qua khác biệt chỉ do dính dấu cách sau dấu câu."""
+    tach = lambda ds: Counter(re.findall(r"[\w/]+(?:[.,]\d+)*", unicodedata.normalize("NFC", " ".join(ds))))
+    a, b = tach(dung), tach(ra)
+    return sum((a - b).values()), sum(a.values()), list((a - b).elements())
+
+
+def chay(exe, ra, *anh):
+    t = time.time()
+    p = subprocess.run([str(exe), "--ra", str(ra), *map(str, anh)], timeout=100)
+    return p.returncode, time.time() - t
+
+
+def main():
+    hong = []
+    with tempfile.TemporaryDirectory() as tam:
+        # Tên người dùng Windows có dấu thì mọi đường dẫn đều có dấu
+        tam = pathlib.Path(tam) / "Nguyễn Thị Thử"
+        shutil.copytree(sys.argv[1], tam / "bộ đọc")
+        exe, RA = tam / "bộ đọc" / "DocAnh.exe", tam
+        MUC = {"ro": (lambda x: x, 3), "scan": (scan, 3), "chup": (chup, 8), "chup-nghieng-trai": (lambda x: chup(x, -6), 8)}
+
+        def mot(v):
+            ten, i = v
+            t, (bien, toi_da), loi = TRANG[i], MUC[ten], []
+            anh, kq = tam / f"ảnh {ten} {i}.jpg", RA / f"{ten}-{i}.docx"
+            bien(ve(t)).convert("RGB").save(anh, quality=80)
+            ma, giay = chay(exe, kq, anh)
+            if ma:
+                return "", [f"{ten} {i}: " + pathlib.Path(f"{kq}.loi.txt").read_text("utf-8-sig")]
+            ra = doc(kq)
+            n, tong, ds = sai([*t["dau"][0], *t["dau"][1], *t["giua"], *t["than"], *t["cuoi"][0], *t["cuoi"][1]], [s for s, _ in ra])
+            bo_cuc = [sum(o == k for _, o in ra) for k in (0, 1, None)]
+            can = [len(t["dau"][0]) + len(t["cuoi"][0]), len(t["dau"][1]) + len(t["cuoi"][1]), len(t["giua"]) + len(t["than"])]
+            if n / tong * 100 > toi_da: loi.append(f"{ten} {i}: sai quá {toi_da}%")
+            if bo_cuc != can: loi.append(f"{ten} {i}: bố cục {bo_cuc}, cần {can}")
+            return f"{ten:18} trang {i}: sai {n}/{tong} = {n / tong * 100:.1f}%, {giay:.1f} giây {ds[:10]}", loi
+
+        with ThreadPoolExecutor(3) as p:
+            for dong, loi in p.map(mot, [(k, i) for k in MUC for i in (0, 1)]):
+                print(dong); hong += loi
+        # Hai trang vào một file, đúng thứ tự
+        ma, giay = chay(exe, RA / "hai-trang.docx", tam / "ảnh ro 0.jpg", tam / "ảnh ro 1.jpg")
+        chu = " ".join(s for s, _ in doc(RA / "hai-trang.docx")) if not ma else ""
+        if not 0 <= chu.find("125/SNV") < chu.find("48/QĐ"): hong.append("hai trang: sai thứ tự")
+        print(f"hai trang: {giay:.1f} giây")
+        # Ảnh chụp dọc bằng điện thoại: điểm ảnh nằm ngang, hướng ghi trong EXIF
+        ex = Image.Exif(); ex[0x112] = 6
+        ve(TRANG[0]).rotate(90, expand=True).convert("RGB").save(tam / "exif.jpg", exif=ex)
+        ma, _ = chay(exe, RA / "exif.docx", tam / "exif.jpg")
+        if ma or "Nghị định số 30/2020" not in " ".join(s for s, _ in doc(RA / "exif.docx")): hong.append("không xoay theo EXIF")
+        # File xấu phải báo lỗi, không ra file Word
+        (tam / "gia.jpg").write_text("không phải ảnh", "utf8")
+        Image.new("RGB", (1700, 2300), "white").save(tam / "trang.png")
+        Image.new("RGB", (300, 300), "white").save(tam / "nho.png")
+        for ten in ("gia.jpg", "trang.png", "nho.png", "khong-co.png"):
+            kq = tam / (ten + ".docx")
+            ma, _ = chay(exe, kq, tam / ten)
+            loi = pathlib.Path(str(kq) + ".loi.txt")
+            print(f"{ten}: {loi.read_text('utf-8-sig') if loi.exists() else 'KHÔNG BÁO'}")
+            if ma != 1 or kq.exists() or not loi.exists(): hong.append(f"{ten}: không chặn")
+    print("Đạt" if not hong else "HỎNG:\n" + "\n".join(hong))
+    sys.exit(bool(hong))
+
+
+if __name__ == "__main__":
+    main()

@@ -4,7 +4,7 @@ Option Explicit
 ' Không bao giờ ghi tên file gốc, người ký, nơi nhận. Khi nhập chỉ nhận khóa tool biết và số hợp lý.
 Private Const KG_KHUNG As String = "urn:nd30:bo-khung"
 Private Const DAU_FILE As String = "ND30-BO-KHUNG"
-Private Const BAN_DINH_DANG As Long = 1
+Private Const BAN_DINH_DANG As Long = 2            ' 2: có trang bìa. Bộ hành chính, Đảng vẫn ghi 1 để bản cũ đọc được
 
 ' ---------- Lọc ----------
 Private Function LaSo(ByVal s As String, ByVal tu As Double, ByVal den As Double) As Boolean
@@ -20,6 +20,14 @@ Public Function KhoaHopLe(ByVal he As String, ByVal k As String, ByVal gt As Str
     If i < 2 Or Len(k) > 60 Or Len(gt) > 200 Then Exit Function
     loai = Left$(k, i - 1)
     duoi = Mid$(k, i + 1)
+    If gt <> ChuSach(gt) Then Exit Function
+    If loai = "id" Then
+        KhoaHopLe = (duoi = "file" And Len(gt) >= 2 And Len(gt) <= 20 And Not gt Like "*[!a-z0-9]*")
+        Exit Function
+    ElseIf he = "KHAC" And loai <> "le" Then
+        KhoaHopLe = KhoaBia(loai, duoi, gt)
+        Exit Function
+    End If
     Select Case loai
         Case "le": KhoaHopLe = InStr(1, ",tren,duoi,trai,phai,", "," & duoi & ",", vbBinaryCompare) > 0 And LaSo(gt, 1, 80)
         Case "phan": KhoaHopLe = (QuyTacCua(he & " " & duoi) <> "" And gt = "1")
@@ -50,17 +58,36 @@ End Function
 ' ---------- Xuất ----------
 ' Nội dung phần ẩn: mỗi dòng "tên|giá trị", "do|" mở số đo của một văn bản, "-|" là một số đo, "chinh|" là quy tắc người dùng tự đổi
 Public Function ChuKhung(b As Variant) As String
-    Dim x As Variant, y As Variant, i As Long, m() As String
-    ChuKhung = DAU_FILE & "|" & BAN_DINH_DANG & vbLf & "ten|" & b(1) & vbLf & "he|" & b(2) & vbLf & "loai|" & b(3) & vbLf & "cq|" & b(4) & _
+    Dim x As Variant, y As Variant, i As Long, m() As String, k As String, gt As String, chung As Object
+    Set chung = CreateObject("Scripting.Dictionary")
+    For Each x In LuatCua(b(0), b(2))             ' chữ cố định chỉ gửi khi đang là quy tắc, tên người và tên đề tài thì không
+        If x(5) And x(0) Like "neo#.*" Then
+            If GuiDuoc(Mid$(x(0), 6), x(1)) Then chung(x(0)) = x(1)
+        End If
+    Next
+    ChuKhung = DAU_FILE & "|" & IIf(b(2) = "KHAC", 2, 1) & vbLf & "ten|" & b(1) & vbLf & "he|" & b(2) & vbLf & "loai|" & b(3) & vbLf & "cq|" & b(4) & _
         vbLf & "ngay|" & Format$(Date, "yyyy-mm-dd")
+    For Each x In DsTp(b(0))
+        ChuKhung = ChuKhung & vbLf & "tp|" & Join(x, "|")
+    Next
     For Each x In FileCuaBo(b(0))
         ChuKhung = ChuKhung & vbLf & "do|"
         For Each y In Split(x(1), vbLf)
             i = InStr(1, y, "=", vbBinaryCompare)
             If i > 1 Then
-                If KhoaHopLe(b(2), Left$(y, i - 1), Mid$(y, i + 1)) Then ChuKhung = ChuKhung & vbLf & "-|" & y
+                k = Left$(y, i - 1)
+                gt = Mid$(y, i + 1)
+                If k Like "neo#.*" Then
+                    If Not chung.Exists(k) Then
+                        gt = "?"
+                    ElseIf chung(k) <> gt Then
+                        gt = "?"
+                    End If
+                End If
+                If k <> "id.file" And KhoaHopLe(b(2), k, gt) Then ChuKhung = ChuKhung & vbLf & "-|" & k & "=" & gt
             End If
         Next
+        ChuKhung = ChuKhung & vbLf & "-|id.file=" & MaFile(x(0), x(1))
     Next
     For Each y In Split(DocO(b(0), "chinh"), vbLf)
         i = InStr(1, y, "=", vbBinaryCompare)
@@ -118,7 +145,7 @@ Public Function DocKhung(d As Document) As Object
 End Function
 
 Public Function TachKhung(ByVal maHoaChu As String) As Object
-    Dim kq As Object, x As Variant, i As Long, ten As String, gt As String, s As String, mot As String, dangDo As Boolean, cacDo As New Collection, bo As Long, chinh As String, m() As String
+    Dim kq As Object, x As Variant, i As Long, ten As String, gt As String, s As String, mot As String, dangDo As Boolean, cacDo As New Collection, cacTp As New Collection, bo As Long, chinh As String, m() As String
     On Error Resume Next             ' chữ bị sửa tay thì V báo lỗi kiểu
     s = V(maHoaChu)
     On Error GoTo 0
@@ -136,6 +163,13 @@ Public Function TachKhung(ByVal maHoaChu As String) As Object
             Select Case ten
                 Case DAU_FILE
                 Case "ten", "he", "loai", "cq", "ngay": kq(ten) = Left$(ChuSach(gt), 100)
+                Case "tp"
+                    m = Split(ChuSach(gt) & "|||", "|")
+                    If kq("he") = "KHAC" And MaDung(m(0)) And m(1) <> "" And Len(gt) <= 500 And Not CoMuc(cacTp, m(0)) And cacTp.Count < 60 Then
+                        cacTp.Add Array(m(0), Left$(m(1), 60), Left$(m(2), 200), Left$(m(3), 200)), m(0)
+                    Else
+                        bo = bo + 1
+                    End If
                 Case "do"
                     If dangDo Then cacDo.Add mot
                     dangDo = True
@@ -162,10 +196,11 @@ Public Function TachKhung(ByVal maHoaChu As String) As Object
         End If
     Next
     If dangDo Then cacDo.Add mot
-    If (kq("he") <> "ND30" And kq("he") <> "DANG") Or kq("loai") = "" Or kq("ten") = "" Or cacDo.Count = 0 Or cacDo.Count > 500 Then Err.Raise 1000, , "Bộ khung thiếu thông tin nên không nhập được."
+    If (kq("he") <> "ND30" And kq("he") <> "DANG" And Not (kq("he") = "KHAC" And cacTp.Count > 0)) Or kq("loai") = "" Or kq("ten") = "" Or cacDo.Count = 0 Or cacDo.Count > 500 Then Err.Raise 1000, , "Bộ khung thiếu thông tin nên không nhập được."
     kq("chinh") = chinh
     kq("bo") = bo
     kq.Add "do", cacDo
+    kq.Add "tp", cacTp
     Set TachKhung = kq
 End Function
 
@@ -178,12 +213,32 @@ Public Function GhiKhung(kq As Object, ByVal ten As String, ByVal tat As Boolean
         i = i + 1
         GhiO id, "f_Văn bản " & Format$(i, "000") & " của bộ khung", x
     Next
+    If kq("tp").Count > 0 Then GhiTp id, kq("tp")
     If kq("chinh") <> "" Then GhiO id, "chinh", kq("chinh")
     For Each x In LuatCua(id, kq("he"))
         If x(5) And Not x(4) Then ChinhLuat id, x(0), False, IIf(DoiDuocSo(x(0)), x(1), "")
     Next
     GhiO id, "goc", kq("ngay") & vbLf & i & vbLf & DocO(id, "chinh")
     GhiKhung = id
+End Function
+
+' Gộp số đo của người khác vào bộ đang có, như thể mọi file được học trên một máy. File đã có thì bỏ qua.
+' Quy tắc người dùng máy này tự bật, tắt, đổi số thì giữ, của người gửi thì không lấy. Trả về số file vừa thêm.
+Public Function GopKhung(kq As Object, ByVal id As String) As Long
+    Dim x As Variant, co As Object, ma As String
+    Set co = CreateObject("Scripting.Dictionary")
+    For Each x In FileCuaBo(id)
+        co(MaFile(x(0), x(1))) = 1
+    Next
+    For Each x In kq("do")
+        ma = MaFile("", x)
+        If Not co.Exists(ma) Then
+            co(ma) = 1
+            GhiO id, "f_Gộp " & ma, x
+            GopKhung = GopKhung + 1
+        End If
+    Next
+    If kq("tp").Count > 0 Then GhiTp id, GopTp(DsTp(id), kq("tp"), False)
 End Function
 
 ' "" là bộ tự học. Bộ nhập từ file thì cho biết còn nguyên hay đã sửa.

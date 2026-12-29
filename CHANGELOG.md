@@ -1,5 +1,19 @@
 # Lịch sử thay đổi
 
+## 0.12.0, thử nghiệm, 30/12/2026
+
+- **Ảnh thành văn bản.** Chọn ảnh chụp hoặc ảnh scan, tool đọc chữ ngay trên máy, không gửi ảnh đi đâu. Ảnh gốc nằm cạnh chữ để dò và sửa từng dòng, chỗ cần xem kỹ được tô vàng. Bấm Mở trong Word rồi Xử lý văn bản. Tự xoay thẳng, khử bóng, nhận nhiều trang một lần.
+- Phần đọc ảnh là chương trình riêng, mở bằng biểu tượng trên màn hình nền. Add-in không tự chạy nó, vì macro chạy chương trình khác thì phần mềm diệt virus chặn cả add-in.
+- Từ bản này có **hai gói tải**: `ND30-day-du.zip` có phần đọc ảnh, `ND30.zip` là gói nhẹ như trước. Phần đọc ảnh dùng Tesseract, phần mềm mã nguồn mở, kèm đủ giấy phép.
+- **Trang bìa.** Bộ chuẩn học được trang bìa báo cáo, đồ án, là loại không theo Nghị định 30. Vào Bộ chuẩn, bấm Thêm trang bìa chuẩn, chọn vài bìa đã đúng. Tool đoán sẵn tên từng dòng, bạn xem lại ở bìa đầu, các bìa sau tự nhận.
+- Xử lý văn bản, Chỉ kiểm tra và Gợi ý khi soạn dùng được với bìa. Chỉ trang bìa được sửa, phần bài phía sau giữ nguyên. Số dòng trống, khung viền, cỡ ảnh, phần bị thiếu thì chỉ báo.
+- Cỡ chữ khác nhau giữa các bìa chuẩn thành một khoảng, ví dụ tên đề tài cỡ 20 đến 24.
+- **Lời hướng dẫn riêng** cho từng phần của bìa, hiện trong Gợi ý khi soạn và đi theo file bộ khung.
+- **Gộp bộ khung của nhiều người.** Nhập một bộ trùng loại, trùng cơ quan thì chọn được Gộp vào bộ cũ. Quy tắc tính lại như thể học tất cả trên một máy, văn bản đã có thì không tính hai lần.
+- File xuất của trang bìa chỉ kèm những câu lặp lại ở các bìa. Tên người và tên đề tài không được gửi đi.
+- **Kho bộ khung chung** `bo-khung/`, có bước kiểm tự động cho mỗi đóng góp.
+- File bộ khung của trang bìa cần bản 0.12.0 trở lên. Bộ của văn bản hành chính và Đảng vẫn đọc được bằng bản 0.10.0.
+
 ## 0.11.0, thử nghiệm, 29/12/2026
 
 - **Gợi ý khi soạn.** Con trỏ ở phần nào thì một hộp nhỏ nhắc cách soạn phần đó, kèm ví dụ. Gõ xong một đoạn rồi sang đoạn khác thì tool báo ngay chỗ sai định dạng và chính tả của đoạn vừa gõ.

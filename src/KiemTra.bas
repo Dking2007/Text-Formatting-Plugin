@@ -15,7 +15,7 @@ Public Function HeCua(doc As Document) As String
     Dim p As Paragraph, s As String
     For Each p In doc.Paragraphs
         s = Left$(CStr(p.Style), 5)
-        If s = "ND30 " Or s = "DANG " Then
+        If s = "ND30 " Or s = "DANG " Or s = "KHAC " Then
             HeCua = Left$(s, 4)
             Exit Function
         End If
@@ -26,6 +26,11 @@ Public Function KiemTraVanBan(doc As Document) As Collection
     Dim kq As New Collection, he As String
     he = HeCua(doc)
     ChonBo doc, he
+    If he = "KHAC" Then
+        KiemBia doc, kq
+        Set KiemTraVanBan = kq
+        Exit Function
+    End If
     KiemTrang doc, IIf(he = "", "ND30", he), kq
     If he <> "" Then
         With doc.Content.Font
@@ -201,6 +206,11 @@ Public Function KiemDoanNay(p As Paragraph) As Collection
     Dim kq As New Collection, ten As String, he As String, m() As String, s As String, q As Paragraph, l As clsLoi, i As Long
     ten = CStr(p.Style)
     he = Left$(ten, 4)
+    If he = "KHAC" Then
+        KiemDongBia kq, p
+        Set KiemDoanNay = kq
+        Exit Function
+    End If
     s = ChuTrong(p.Range.Text)
     If QuyTac(ten) <> "" And s <> "" And Not KhongCoChu(p) Then
         m = Split(QuyTac(ten), "|")

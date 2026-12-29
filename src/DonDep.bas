@@ -6,6 +6,7 @@ Public Function DonVanBan(doc As Document, n As Long) As String
     Dim p As Paragraph, he As String, s As String, trong As Collection, xoa As New Collection, van As New Collection
     Dim truocOk As Boolean, ok As Boolean, q As Paragraph, loi As String, thongMinh As Boolean
     he = HeCua(doc)
+    If he = "KHAC" Then Exit Function          ' dòng trống trên bìa là cách trình bày
     Set trong = New Collection
     For Each p In doc.Paragraphs
         s = CStr(p.Style)

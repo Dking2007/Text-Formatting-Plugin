@@ -6,6 +6,8 @@ on:
 permissions:
   contents: read
 jobs:
+  day-du:
+    uses: ./.github/workflows/day-du.yml
   kiem-tra:
     runs-on: ubuntu-latest
     steps:
@@ -17,4 +19,5 @@ jobs:
       - run: python khung/kiem_tra.py
       - run: python src/thu.py
       - run: python src/dong_goi.py
+      - run: python bo-khung/kiem.py
       - run: python thu-nghiem/tao.py

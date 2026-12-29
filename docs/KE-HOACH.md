@@ -112,6 +112,7 @@ Dấu [x] là đã viết mã và chạy đúng trên văn bản giả. Từ b�
 - [ ] Thay các khung tự chọn (hợp đồng, bản ghi nhớ, bản thỏa thuận, thư công, giấy tờ của Đảng) khi có mẫu thật
 - [ ] Bộ thông số riêng cho từng trường hoặc đơn vị, gồm cả bỏ số trang ở bìa
 - [x] Cảnh báo phông cũ TCVN3, VNI
+- [x] Đọc ảnh chụp, ảnh scan thành văn bản (v0.12). Còn PDF scan, bảng kẻ khung, chữ viết tay
 
 ## Cách cập nhật
 

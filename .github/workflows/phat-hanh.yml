@@ -6,7 +6,10 @@ on:
 permissions:
   contents: write
 jobs:
+  day-du:
+    uses: ./.github/workflows/day-du.yml
   phat-hanh:
+    needs: day-du
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,6 +19,10 @@ jobs:
       - run: pip install python-docx==1.2.0
       - run: python khung/kiem_tra.py
       - run: python src/thu.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: day-du
+          path: phat-hanh
       - name: Tạo Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -30,8 +37,10 @@ jobs:
             fi
             printf '## Có gì mới\n'
             cat muc.md
-            printf '\n## Cài\n\nCần Word trên Windows. Tải `ND30.zip` ở dưới, rồi làm theo [hướng dẫn](https://github.com/%s/blob/%s/src/README.md).\n' "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
-            printf '\nSHA-256 của `ND30.zip`: `%s`\n' "$(sha256sum phat-hanh/ND30.zip | cut -d' ' -f1)"
+            printf '\n## Cài\n\nCần Word trên Windows. Tải một trong hai file ở dưới:\n\n- `ND30-day-du.zip`: có nút Ảnh thành văn bản\n- `ND30.zip`: gói nhẹ, không đọc được ảnh, các nút khác giống hệt\n\nRồi làm theo [hướng dẫn](https://github.com/%s/blob/%s/src/README.md).\n' "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
+            for f in ND30-day-du.zip ND30.zip; do
+              printf '\nSHA-256 của `%s`: `%s`\n' "$f" "$(sha256sum phat-hanh/$f | cut -d' ' -f1)"
+            done
           } > ghi-chu.md
           if [[ "$so" == 0.* ]]; then thu=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" phat-hanh/ND30.zip --verify-tag --title "ND30 $so" --notes-file ghi-chu.md "${thu[@]}"
+          gh release create "$GITHUB_REF_NAME" phat-hanh/ND30-day-du.zip phat-hanh/ND30.zip --verify-tag --title "ND30 $so" --notes-file ghi-chu.md "${thu[@]}"

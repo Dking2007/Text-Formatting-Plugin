@@ -231,6 +231,10 @@ End Function
 Public Function NhanDienVanBan(doc As Document, n As Long) As String
     Dim p As Paragraph, he As String, loai As String, cot As Long, s As String, loi As String, dai As Long, ma As Double, theo As Boolean
     Dim dsDoan As New Collection, dsLoai As New Collection, coQuan As New Collection
+    If LaBia(doc) Then
+        NhanDienVanBan = NhanDienBia(doc, n)
+        Exit Function
+    End If
     MoDau doc, "Nhận diện file cũ"
     On Error GoTo Hong
     s = ChiChu(TatCaChu(doc))
@@ -627,6 +631,10 @@ End Sub
 Public Function GanTay(doc As Document, ds As Paragraphs, ByVal ngan As String) As String
     Dim p As Paragraph, he As String, loi As String
     he = HeTheoChu(doc)
+    If he = "KHAC" Then
+        GanTay = "Đây là trang bìa. Bấm Gắn loại, chọn Các phần của trang bìa."
+        Exit Function
+    End If
     If QuyTacCua(he & " " & ngan) = "" Then
         GanTay = "Văn bản " & IIf(he = "DANG", "Đảng", "hành chính") & " không có loại này."
         Exit Function
@@ -648,17 +656,23 @@ Hong:
     GanTay = KetThuc(doc, loi, False)
 End Function
 
-Private Sub GanStyle(doc As Document, p As Paragraph, ByVal ten As String)
+Public Sub GanStyle(doc As Document, p As Paragraph, ByVal ten As String)
     Dim f As Font, can As Long, thut As Double, tr As Double, sa As Double, kieu As Long, dong As Double
-    Dim phong As String, co As Double, dam As Long, ng As Long, gach As Long, cum As Collection, x As Variant
-    TaoStyle doc, ten
+    Dim phong As String, co As Double, dam As Long, ng As Long, gach As Long, cum As Collection, x As Variant, trai As Double, phai As Double, bia As Boolean, giu As Collection
+    bia = (Left$(ten, 5) = "KHAC ")
+    TaoStyle doc, ten, CStr(p.Style)
+    If bia Then Set giu = GiuKieuChu(p.Range)
     Set f = p.Range.Font
     phong = f.Name: co = f.Size: dam = f.Bold: ng = f.Italic: gach = f.Underline
     If phong = "" Or co = TRON Or dam = TRON Or ng = TRON Or gach = TRON Then Set cum = GhiCum(p.Range)
     can = p.Alignment: thut = p.FirstLineIndent: tr = p.SpaceBefore: sa = p.SpaceAfter
     kieu = p.LineSpacingRule: dong = p.LineSpacing
+    trai = p.LeftIndent: phai = p.RightIndent
     p.Style = ten
     daDoi = True
+    If bia Then
+        p.LeftIndent = trai: p.RightIndent = phai
+    End If
     p.Alignment = can: p.FirstLineIndent = thut: p.SpaceBefore = tr: p.SpaceAfter = sa
     p.LineSpacingRule = kieu
     If kieu > 2 Then p.LineSpacing = dong
@@ -668,6 +682,15 @@ Private Sub GanStyle(doc As Document, p As Paragraph, ByVal ten As String)
     If dam <> TRON Then f.Bold = dam
     If ng <> TRON Then f.Italic = ng
     If gach <> TRON Then f.Underline = gach
+    If bia Then
+        For Each x In giu
+            Set f = doc.Range(x(0), x(1)).Font
+            If f.Color <> x(2) Then f.Color = x(2)
+            If f.AllCaps <> x(3) Then f.AllCaps = x(3)
+            If f.SmallCaps <> x(4) Then f.SmallCaps = x(4)
+            If f.Spacing <> x(5) Then f.Spacing = x(5)
+        Next
+    End If
     If cum Is Nothing Then Exit Sub
     For Each x In cum                    ' gắn style xong Word tự bỏ kiểu chữ chiếm quá nửa đoạn, nên trả lại từng cụm
         Set f = doc.Range(x(0), x(1)).Font
@@ -697,15 +720,34 @@ Private Function GhiCum(r As Range) As Collection
 End Function
 
 ' Số liệu style sinh từ khung/tao_khung.py: cỡ|đậm|nghiêng|gạch|hoa|căn|thụt|trái|trước|sau|dòng chính xác|đi liền
-Private Sub TaoStyle(doc As Document, ByVal ten As String)
+' Bộ chuẩn trang bìa không học màu, chữ hoa kiểu Word và giãn chữ, nên gắn style xong phải trả lại đúng như cũ
+Private Function GiuKieuChu(r As Range) As Collection
+    Dim c As Range, f As Font
+    Set GiuKieuChu = New Collection
+    Set f = r.Font
+    If f.Color <> TRON And f.AllCaps <> TRON And f.SmallCaps <> TRON And f.Spacing <> TRON Then
+        GiuKieuChu.Add Array(r.Start, r.End, f.Color, f.AllCaps, f.SmallCaps, f.Spacing)
+        Exit Function
+    End If
+    For Each c In r.Characters
+        Set f = c.Font
+        GiuKieuChu.Add Array(c.Start, c.End, f.Color, f.AllCaps, f.SmallCaps, f.Spacing)
+    Next
+End Function
+
+Private Sub TaoStyle(doc As Document, ByVal ten As String, ByVal goc As String)
     Dim s As Style, m() As String
     On Error Resume Next         ' tra thẳng theo tên: duyệt hết style cho từng đoạn làm văn bản dài mất cả phút
     Set s = doc.Styles(ten)
     On Error GoTo 0
     If Not s Is Nothing Then Exit Sub
-    m = Split(DinhDangCua(ten), "|")
     Set s = doc.Styles.Add(ten, wdStyleTypeParagraph)
     daDoi = True
+    If Left$(ten, 5) = "KHAC " Then          ' dựa trên style cũ của dòng nên không mất định dạng nào
+        s.BaseStyle = goc
+        Exit Sub
+    End If
+    m = Split(DinhDangCua(ten), "|")
     s.BaseStyle = ""
     s.QuickStyle = True
     With s.Font

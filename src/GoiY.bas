@@ -67,7 +67,7 @@ End Function
 Private Function CoLoai(doc As Document) As Boolean
     Dim x As Variant, s As Style
     On Error Resume Next
-    For Each x In Array("ND30 NoiDung", "DANG NoiDung", "ND30 QuocHieu", "DANG QuocHieu")
+    For Each x In Array("ND30 NoiDung", "DANG NoiDung", "ND30 QuocHieu", "DANG QuocHieu", "KHAC DonVi", "KHAC TenDeTai", "KHAC LoaiTaiLieu")
         Set s = Nothing
         Set s = doc.Styles(x)
         If Not s Is Nothing Then CoLoai = True
@@ -186,7 +186,7 @@ Public Function XetDoan(p As Paragraph) As Collection
     Dim kq As New Collection, l As clsLoi, he As String, doc As Document
     Set doc = p.Range.Document
     he = Left$(CStr(p.Style), 4)
-    If CoOTrong(p) Or Not (he = "ND30" Or he = "DANG") Then
+    If CoOTrong(p) Or Not (he = "ND30" Or he = "DANG" Or he = "KHAC") Then
         Set XetDoan = kq
         Exit Function
     End If
@@ -232,6 +232,10 @@ End Function
 Public Function LoiSo(ByVal tenStyle As String) As String
     Dim m() As String, s As String, x As String
     m = Split(QuyTac(tenStyle), "|")
+    If Left$(tenStyle, 5) = "KHAC " And m(1) = "72" Then
+        LoiSo = "Bộ khung chưa có quy tắc cỡ chữ cho dòng này."
+        Exit Function
+    End If
     s = "Cỡ " & ChuSo(m(0)) & IIf(m(0) = m(1), "", " đến " & ChuSo(m(1)))
     If Val(m(2)) >= 0 Then s = s & IIf(Val(m(2)) = 1, ", đậm", ", không đậm")
     If Val(m(3)) >= 0 Then s = s & IIf(Val(m(3)) = 1, ", nghiêng", ", đứng")
@@ -246,6 +250,10 @@ End Function
 ' Cách viết và ví dụ, ngăn bằng dấu |. Soạn từ docs/QUY-TAC.md và docs/QUY-TAC-DANG.md, ví dụ là tên giả.
 Public Function CachViet(ByVal tenStyle As String) As String
     Dim dang As Boolean
+    If Left$(tenStyle, 5) = "KHAC " Then
+        CachViet = CachVietBia(Mid$(tenStyle, 6))
+        Exit Function
+    End If
     dang = (Left$(tenStyle, 4) = "DANG")
     Select Case Mid$(tenStyle, 6)
         Case "QuocHieu": CachViet = IIf(dang, "Viết in hoa, góc phải trang đầu.|ĐẢNG CỘNG SẢN VIỆT NAM", "Viết in hoa, góc phải trang đầu.|CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM")

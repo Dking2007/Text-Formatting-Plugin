@@ -1,0 +1,14 @@
+Thu muc nay gom phan mem cua ben khac, giu nguyen nhu ban goc:
+
+- Tesseract OCR 5.5.6, giay phep Apache License 2.0. Toan van: tesseract/LICENSE
+  Nguon: https://github.com/tesseract-ocr/tesseract
+  Lay tu bo cai chinh thuc tesseract-ocr-w64-setup-5.5.6.20261219.exe tai trang Releases cua du an do.
+- Du lieu tieng Viet vie.traineddata (tessdata_best), giay phep Apache License 2.0
+  Nguon: https://github.com/tesseract-ocr/tessdata_best
+- Cac thu vien .dll di kem Tesseract. Ten, phien ban va giay phep tung thu vien: tesseract/sbom.spdx.json
+  libiconv, libintl, libidn2, libunistring theo giay phep LGPL. Chung la file .dll rieng,
+  ban co the thay bang ban khac. Ma nguon va cach dung cua dung cac ban nay (goi mingw-w64-clang-x86_64-*):
+  https://packages.msys2.org va https://repo.msys2.org/mingw/sources/
+
+DocAnh.exe la cua du an ND30, giay phep MIT. Ma nguon: doc-anh/DocAnh.cs
+https://github.com/Dking2007/Text-Formatting-Plugin

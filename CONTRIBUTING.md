@@ -19,8 +19,11 @@
    python khung/kiem_tra.py
    python src/thu.py
    python src/dong_goi.py
+   python bo-khung/kiem.py
    ```
 
 4. Ghi thay đổi vào [CHANGELOG.md](CHANGELOG.md) rồi mở pull request. Nói rõ đã thử trên Word phiên bản nào, hoặc chưa thử.
+
+Muốn góp quy tắc của một loại giấy tờ mà không viết mã thì xem [kho bộ khung chung](bo-khung/README.md).
 
 Trao đổi lịch sự, góp ý vào việc chứ không vào người.

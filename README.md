@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/github/license/Dking2007/Text-Formatting-Plugin?label=gi%E1%BA%A5y%20ph%C3%A9p"></a>
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Phiên bản 0.11.0 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.11.0%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
+  <a href="CHANGELOG.md"><img alt="Phiên bản 0.12.0 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.12.0%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
   <img alt="Word trên Windows" src="https://img.shields.io/badge/Word-Windows-1D4B8F">
 </p>
 
@@ -60,6 +60,20 @@ Con trỏ ở phần nào thì hộp **Gợi ý khi soạn** nhắc cách soạn
 Chọn vài văn bản của cơ quan đã đúng ý. **Bộ chuẩn** đo cỡ chữ, lề, giãn dòng, người ký, nơi nhận rồi tự áp khi xử lý và khi tạo văn bản. Chỗ nào khác Nghị định 30 thì chờ bạn bật.
 
 <img src="docs/images/bo-chuan.png" width="100%" alt="Bộ chuẩn học từ bốn công văn, bảng quy tắc cho biết quy tắc nào đang dùng, quy tắc nào khác luật">
+
+Dùng được cả với **trang bìa báo cáo, đồ án**, là loại không theo Nghị định 30. Học từ vài bìa đúng, rồi bấm Xử lý văn bản ở bìa đang làm. Bộ học được gửi cho người khác bằng một file, hoặc lấy sẵn ở [kho bộ khung chung](bo-khung/README.md).
+
+<img src="docs/images/trang-bia.png" width="100%" alt="Trang bìa sai cỡ chữ, căn lề và lề trang ở bên trái, sau khi bấm Xử lý văn bản ở bên phải">
+
+*Trang bìa có từ bản 0.12.0.*
+
+### Ảnh chụp thành văn bản
+
+Mở biểu tượng **Ảnh thành văn bản** trên màn hình nền, chọn ảnh. Tool đọc chữ ngay trên máy, đặt ảnh gốc cạnh chữ để bạn dò và sửa từng dòng. Bấm **Mở trong Word**, rồi bấm **Xử lý văn bản**.
+
+<img src="docs/images/anh-thanh-van-ban.png" width="100%" alt="Cửa sổ Ảnh thành văn bản: cột trái là ảnh từng dòng, cột giữa là chữ đọc được sửa ngay trong ô, cột phải nêu chữ và số cần xem kỹ">
+
+*Có từ bản 0.12.0, nằm trong gói `ND30-day-du.zip`. Máy đọc vẫn nhầm vài từ mỗi trang, nên phải dò lại.*
 
 ### Cứu công văn cũ bị vỡ chữ
 
@@ -108,6 +122,7 @@ Soát chính tả không cần mạng. Hộp công cụ có 24 việc lặt vặ
 | | Từ văn bản này, Chèn viện dẫn từ file khác | Chọn file văn bản khác, tool đọc số, ngày, cơ quan, trích yếu rồi viết thành câu viện dẫn hoặc dòng Căn cứ |
 | | Mẫu của tôi | Biến văn bản của cơ quan thành mẫu có ô điền, tạo hàng loạt từ Excel, lưu đoạn hay dùng |
 | | Bộ chuẩn | Chọn vài văn bản đã đúng ý, tool đo và rút ra quy tắc cho loại văn bản đó, rồi tự áp khi Xử lý và khi Tạo văn bản. Chỗ khác Nghị định 30 thì chờ bạn bật |
+| | Bộ chuẩn, Thêm trang bìa chuẩn | Học trang bìa từ vài file đúng, đặt tên và viết lời hướng dẫn cho từng phần (từ bản 0.12.0) |
 | | Gợi ý khi soạn | Nhắc cách soạn theo vị trí con trỏ và báo lỗi của đoạn vừa gõ. Có ba chế độ: tự động, luôn bật, luôn tắt (từ bản 0.11.0) |
 | **2. Xử lý** | **Xử lý văn bản** | Một nút làm hết: chấp nhận sửa đổi, chuyển phông cũ và chữ vỡ, nhận diện, về một phông, dọn khoảng trắng, sửa chính tả, sửa thể thức, kiểm lại. Xong thì kể đã sửa gì và còn gì cần bạn quyết. Hoàn tác được cả lượt |
 | | Chỉ kiểm tra | Liệt kê lỗi mà không sửa, bấm từng mục để tới đúng chỗ |
@@ -156,7 +171,9 @@ ND30 không dùng AI và không gửi gì ra ngoài. Mỗi kết luận đều t
 
 Cần Word trên Windows.
 
-1. Tải `ND30.zip` ở mục [Releases](https://github.com/Dking2007/Text-Formatting-Plugin/releases) rồi giải nén hết ra một thư mục.
+1. Vào mục [Releases](https://github.com/Dking2007/Text-Formatting-Plugin/releases), tải một trong hai gói rồi giải nén hết ra một thư mục:
+   - `ND30-day-du.zip`, khoảng 23 MB, có thêm phần đọc ảnh.
+   - `ND30.zip`, khoảng 2 MB, không đọc được ảnh, các nút khác giống hệt.
 2. Đóng Word, chạy `Cai-dat-ND30.cmd` trong thư mục đó và đọc các dòng nó báo.
 3. Mở Microsoft Word. Tab **Thể thức** nằm sau tab Xem lại. [Không thấy tab?](src/README.md#không-thấy-tab-thể-thức)
 
@@ -184,7 +201,7 @@ python src/thu.py              # bộ đóng gói và luật chính tả
 python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 ```
 
-| Đã kiểm ngày 29/12/2026 | Kết quả |
+| Đã kiểm ngày 30/12/2026 | Kết quả |
 |---|---|
 | 64 khung theo khoảng cho phép | Đạt |
 | Nạp và biên dịch mã VBA bằng LibreOffice | Đạt |
@@ -195,15 +212,20 @@ python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 | Bộ cài: 5 tình huống trong môi trường giả | Đạt |
 | Tab hiện trong Word thật | Đạt, bản 0.5.1 |
 | Hộp thoại trong Word thật | Đạt, bản 0.5.4 |
-| Tự kiểm trong Word thật, mã 0.11.0 | Đạt 20 nhóm chức năng và 64 khung |
+| Tự kiểm trong Word thật, mã 0.12.0 | Đạt 21 nhóm chức năng và 64 khung |
 | 64 văn bản bị làm hỏng ngẫu nhiên phông, bảng mã, cỡ chữ, lề | Cả 64 về đúng từng chữ, bấm Xử lý lần hai không đổi gì thêm |
 | Gợi ý khi soạn: gõ phím thật, bấm Sửa, đóng văn bản | Đạt. Xét một đoạn trong văn bản 32 trang mất trung bình 0,02 giây |
+| Ảnh thành văn bản: 24 ảnh giả nghiêng tới 9 độ, bóng tối, mờ; ảnh xoay theo EXIF, file hỏng, thư mục có dấu | Đạt, bố cục đúng cả 24 |
 | Bộ chuẩn: học từ văn bản mẫu, xuất, xóa rồi nhập lại | Đạt, bản 0.10.0. Chưa thử giữa hai máy |
+| Trang bìa: học 5 bìa giả, xử lý bìa thứ sáu bị sai | Nhận đúng các dòng, chữ và màu chữ giữ nguyên. Chưa thử với bìa thật của trường nào |
+| Gộp hai bộ khung học riêng | Ra đúng quy tắc như học tất cả một chỗ: 86 quy tắc của bìa, 72 của công văn |
 | 15 kiểu trình bày của file cũ, 8 file lỗi, tạo hàng loạt từ Excel | Đạt, chi tiết từng bản ở [lịch sử thay đổi](CHANGELOG.md) |
 
 ## Giới hạn
 
+- Ảnh thành văn bản: chỉ nhận ảnh chữ in (JPG, PNG, BMP, TIFF). Chưa đọc được PDF scan, bảng kẻ khung, con dấu đè lên chữ, chữ viết tay. Trên ảnh giả, từ sai chiếm 1,4 đến 2,2% với ảnh rõ và ảnh scan, 2,2 đến 6,1% với ảnh kiểu điện thoại; chưa đo trên ảnh chụp thật. Hay nhầm dấu, và có chỗ sai mà không được tô vàng. Chương trình chưa ký số nên Windows hoặc phần mềm diệt virus có thể cảnh báo; máy cơ quan thì hỏi bộ phận CNTT, đừng tắt phần bảo vệ. Cần Windows 10 bản 1903 trở lên.
 - Bộ chuẩn: chỉ học những gì đo được (cỡ chữ, lề, thụt, giãn, cách đoạn, các phần có mặt, người ký và nơi nhận lặp lại), không hiểu nội dung. File chuẩn sai thì quy tắc cũng sai theo, nên xem lại bảng quy tắc. Số đo nằm trong registry của máy, muốn đưa sang máy khác thì bấm Xuất bộ khung. File bộ khung có tên cơ quan và địa danh; mẫu gửi kèm còn nguyên chữ cố định trong mẫu.
+- Trang bìa: chỉ sửa phông, cỡ, đậm, nghiêng, căn, thụt và lề trang. Dòng trống, khung viền, cỡ ảnh, phần bị thiếu, tràn sang trang 2 thì chỉ báo. Không so vị trí dòng với đáy trang. Bìa làm bằng hộp chữ chưa đọc được.
 - Gợi ý khi soạn: chỉ xét khi rời đoạn (Enter, mũi tên, bấm chuột), không xét từng chữ đang gõ.
 - Mẫu của tôi: ô điền chỉ đặt được trong phần thân, chưa đặt được ở đầu trang, chân trang và hộp chữ. Chữ không chọn thành ô vẫn nằm trong mẫu, đọc lại trước khi gửi mẫu cho người khác. Tạo hàng loạt cần Excel cài trên máy, mỗi lần tối đa 1000 hàng.
 - Mới thử trên một máy, Word 16.0 và Windows 11. Add-in không chạy trong WPS, chưa hỗ trợ Word trên Mac và Word trên web.

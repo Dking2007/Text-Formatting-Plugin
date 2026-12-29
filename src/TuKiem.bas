@@ -9,8 +9,8 @@ Public Sub ChayTuKiem()
     Dim i As Long, kq As String, s As String, hong As Long, x As Variant, kh() As String, n As Long, bd As Double
     bd = Timer
     dangThu = True
-    For i = 1 To 20
-        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 21"
+    For i = 1 To 21
+        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 22"
         s = ThuBuoc(i)
         If s <> "" Then hong = hong + 1
         kq = kq & IIf(s = "", "Đạt: ", "LỖI: ") & TenBuoc(i) & IIf(s = "", "", ". " & s) & vbCr
@@ -18,7 +18,7 @@ Public Sub ChayTuKiem()
     For Each x In Split(MoiKhung(), vbLf)
         kh = Split(x, "|")
         n = n + 1
-        Application.StatusBar = "ND30 đang tự kiểm, bước 21 trên 21, khung thứ " & n
+        Application.StatusBar = "ND30 đang tự kiểm, bước 22 trên 22, khung thứ " & n
         s = ThuKhung(kh)
         If s <> "" Then
             hong = hong + 1
@@ -34,7 +34,7 @@ End Sub
 
 Private Function TenBuoc(ByVal i As Long) As String
     TenBuoc = Choose(i, "mã hóa chữ Việt", "đọc số ra chữ", "hộp Tạo văn bản và Thông tin đơn vị", "chuẩn hóa và hoàn tác", _
-        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem", "hộp công cụ", "Mẫu của tôi", "chữ vỡ và các bảng mã", "xử lý một lượt", "nhân bản, viện dẫn", "bộ chuẩn tự học", "xuất, nhập bộ khung", "gợi ý khi soạn")
+        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem", "hộp công cụ", "Mẫu của tôi", "chữ vỡ và các bảng mã", "xử lý một lượt", "nhân bản, viện dẫn", "bộ chuẩn tự học", "xuất, nhập bộ khung", "gợi ý khi soạn", "trang bìa, gộp số đo")
 End Function
 
 Private Sub Can(ByVal dung As Boolean, ByVal s As String)
@@ -102,6 +102,7 @@ Private Function ThuBuoc(ByVal i As Long) As String
         Case 18: ThuHocLuat
         Case 19: ThuChiaSe
         Case 20: ThuGoiY
+        Case 21: ThuBia
     End Select
     kq = thuGhi
 Xong:
@@ -760,9 +761,9 @@ Hong:
     Err.Raise 1000, , truoc
 End Sub
 
-Private Function ChupLuat(ByVal id As String) As String
+Private Function ChupLuat(ByVal id As String, Optional ByVal he As String = "ND30") As String
     Dim x As Variant
-    For Each x In LuatCua(id, "ND30")
+    For Each x In LuatCua(id, he)
         If Not x(0) Like "nhan.*" And x(0) <> "chu.KyTen" Then ChupLuat = ChupLuat & x(0) & "=" & x(1) & " " & x(2) & "/" & x(3) & " " & x(5) & vbLf
     Next
 End Function
@@ -816,7 +817,7 @@ Private Sub ThuChiaSe()
         vbLf & "-|chu.KyTen=X: Y" & vbLf & "chinh|NoiDung.co=1|999" & vbLf & "la|1"
     Set kq = TachKhung(MaHoa(s))
     Can kq("bo") = 6 And kq("do")(1) = "le.trai=32" And kq("chinh") = "", "lọc chữ lạ sai: bỏ " & kq("bo") & " dòng, còn " & kq("do")(1)
-    Can LoiTach(MaHoa(Replace(s, "KHUNG|1", "KHUNG|2"))) Like "*mới hơn*", "không chặn bản định dạng mới hơn"
+    Can LoiTach(MaHoa(Replace(s, "KHUNG|1", "KHUNG|3"))) Like "*mới hơn*", "không chặn bản định dạng mới hơn"
     Can LoiTach("ND30" & Chr$(126) & "zz") Like "*bị hỏng*", "không chặn chữ hỏng"
     Can LoiTach(MaHoa(Replace(s, "he|ND30", "he|XXXX"))) Like "*thiếu thông tin*", "không chặn hệ lạ"
     s = ""
@@ -836,6 +837,163 @@ Hong:
     Kill tep
     If id <> "" Then XoaBo id
     DonMauThu
+    boThu = ""
+    On Error GoTo 0
+    Err.Raise 1000, , s
+End Sub
+
+' Trang bìa giả. sai: sai cỡ, sai căn, có phần bài ở section sau.
+Private Sub DungBia(ByVal khoa As String, ByVal deTai As String, ByVal co As Double, ByVal gv As String, ByVal sv As String, ByVal thang As String, ByVal sai As Boolean)
+    Dim i As Long, r As Range, t As Table
+    MoTam "BỘ THÍ DỤ" & vbCr & "TRƯỜNG ĐẠI HỌC MẪU" & vbCr & khoa & vbCr & vbCr & "BÁO CÁO TỐT NGHIỆP" & vbCr & vbCr & deTai & vbCr & vbCr & vbCr & "x" & vbCr & vbCr & "Thành phố Mẫu, tháng " & thang & " năm 2026"
+    With tam.Content
+        .Font.Name = "Times New Roman"
+        .Font.Size = 14
+        .Font.Bold = True
+        .ParagraphFormat.Alignment = wdAlignParagraphCenter
+        .ParagraphFormat.SpaceAfter = 0
+    End With
+    tam.Paragraphs(1).Range.Font.Bold = False
+    tam.Paragraphs(5).Range.Font.Size = IIf(sai, 13, 18)
+    If sai Then tam.Paragraphs(5).Alignment = wdAlignParagraphLeft
+    tam.Paragraphs(7).Range.Font.Size = IIf(sai, 15, co)
+    tam.Paragraphs(7).Range.Font.Bold = Not sai
+    tam.PageSetup.LeftMargin = MillimetersToPoints(IIf(sai, 25, 35))
+    If sai Then
+        tam.Content.InsertAfter vbCr
+        tam.Range(tam.Content.End - 1, tam.Content.End - 1).InsertBreak wdSectionBreakNextPage
+        tam.Content.InsertAfter "Phần bài phía sau."
+        tam.Sections(2).Range.Font.Size = 11
+        tam.Sections(2).PageSetup.LeftMargin = MillimetersToPoints(28)
+    End If
+    Set r = tam.Paragraphs(10).Range
+    r.MoveEnd wdCharacter, -1
+    r.Text = ""
+    Set t = tam.Tables.Add(r, 1, 2)
+    t.Cell(1, 1).Range.Text = "GIẢNG VIÊN HƯỚNG DẪN" & vbCr & gv
+    t.Cell(1, 2).Range.Text = "SINH VIÊN THỰC HIỆN" & vbCr & sv & " (MSSV: B001)"
+    t.Range.ParagraphFormat.Alignment = wdAlignParagraphLeft
+    i = InStr(1, t.Cell(1, 2).Range.Text, " (MSSV", vbBinaryCompare) - 1 + t.Cell(1, 2).Range.Start
+    tam.Range(i, t.Cell(1, 2).Range.End - 1).Font.Bold = False
+End Sub
+
+Private Function TenCacDong(ma() As String) As String
+    TenCacDong = Join(ma, ",")
+End Function
+
+' Học năm bìa giả, nhận đúng ở bìa thứ sáu, sửa xong không đổi chữ; gộp hai phần số đo ra đúng quy tắc như học một chỗ
+Private Sub ThuBia()
+    Dim i As Long, id As String, ids(1 To 3) As String, ds As Collection, ten() As String, ma() As String, tp As Collection, chu As String, sau As String, x As Variant, y As Variant, lan As Long, ghi As New Collection, n As Long
+    Dim l As clsLoi, p As Paragraph, a As Long, b As Long, trong As Long, s As String, bo As Variant, kq As Object, dayDu As String
+    boThu = "x"
+    On Error GoTo Hong
+    For i = 1 To 5
+        DungBia Choose(i, "KHOA CÔNG NGHỆ", "KHOA KINH TẾ", "KHOA CÔNG NGHỆ", "KHOA LUẬT", "KHOA CÔNG NGHỆ"), "ĐỀ TÀI RIÊNG SỐ " & Choose(i, "MỘT", "HAI", "BA", "BỐN", "NĂM"), Choose(i, 24, 24, 20, 24, 22), "ThS. Trần Văn Mẫu", "Người Riêng " & Choose(i, "Một", "Hai", "Ba", "Bốn", "Năm"), Choose(i, "5", "12", "5", "6", "7"), False
+        Set ds = DongBia(tam)
+        Can ds.Count = 10, "bìa có " & ds.Count & " dòng"
+        If i = 1 Then
+            ten = DoanTenBia(ds)
+            Can Join(ten, ",") = ",Cơ quan chủ quản,Đơn vị,Đơn vị,Loại tài liệu,Tên đề tài,Nhãn hướng dẫn,Người hướng dẫn,Nhãn thực hiện,Người thực hiện,Nơi và năm", "đoán tên dòng: " & Join(ten, ",")
+            Set tp = New Collection
+            ReDim ma(0 To ds.Count)
+            For n = 1 To ds.Count
+                ma(n) = MaTp(ten(n))
+                If Not CoMuc(tp, ma(n)) Then tp.Add Array(ma(n), ten(n), IIf(ma(n) = "TenDeTai", "Viết in hoa.", ""), ""), ma(n)
+            Next
+            dayDu = TenCacDong(ma)
+        Else
+            Can TenCacDong(KhopBia(ds, id)) = dayDu, "bìa " & i & " nhận ra: " & TenCacDong(KhopBia(ds, id))
+            Set tp = New Collection
+        End If
+        id = HocBia(tam, ds, ma, tp, "bia " & i & ".docx", id, "Trang bìa thử")
+        DongTam
+    Next
+    For Each x In LuatCua(id, "KHAC")
+        Select Case x(0)
+            Case "TenDeTai.co": Can x(1) = "20-24" And x(5), "cỡ tên đề tài: " & x(1)
+            Case "LoaiTaiLieu.co": Can x(1) = "18" And x(5), "cỡ loại tài liệu: " & x(1)
+            Case "neo1.TenDeTai": Can Not x(5), "coi tên đề tài là câu cố định"
+        End Select
+    Next
+    ' văn bản hành chính không bị coi là bìa
+    MoCongVan
+    Can Not LaBia(tam) And HeCua(tam) = "ND30", "coi công văn là trang bìa"
+    DongTam
+    DungBia "KHOA NGOẠI NGỮ", "XÂY DỰNG TỪ ĐIỂN", 24, "TS. Đinh Thị Tượng", "Lý Văn Hình", "11", True
+    tam.Paragraphs(7).Range.Font.Color = RGB(31, 58, 110)
+    tam.Paragraphs(5).Range.Words(1).Font.Color = RGB(200, 0, 0)
+    chu = tam.Content.Text
+    trong = tam.Paragraphs.Count
+    Can LaBia(tam), "không nhận ra bìa thứ sáu"
+    s = NhanDienVanBan(tam, n)
+    Can s = "" And n = 10, "bìa thứ sáu gắn được " & n & " dòng. " & s
+    Can TenCacDong(KhopBia(DongBia(tam), id)) = dayDu, "bìa thứ sáu: " & TenCacDong(KhopBia(DongBia(tam), id))
+    Can SoSai() >= 5, "chỉ thấy " & SoSai() & " lỗi cài sẵn"
+    For Each l In KiemTraVanBan(tam)
+        If l.Loai = "sai" And Not l.Ma Like "le_*" Then a = a + l.Vung.Count
+    Next
+    For Each p In DongBia(tam)
+        For Each l In KiemDoanNay(p)
+            If l.Loai = "sai" Then b = b + l.Vung.Count
+        Next
+    Next
+    Can a = b And a > 0, "gợi ý khi soạn thấy " & b & " lỗi, nút kiểm tra thấy " & a
+    XuLyHet tam, "", ghi, lan
+    s = ""
+    For Each l In KiemTraVanBan(tam)
+        s = s & l.Ten & "; "
+    Next
+    Can s = "", "xử lý xong còn: " & s
+    Can tam.Content.Text = chu And tam.Paragraphs.Count = trong, "chữ hoặc dòng trống trên bìa bị đổi"
+    Can tam.Paragraphs(7).Range.Font.Color = RGB(31, 58, 110) And tam.Paragraphs(5).Range.Words(1).Font.Color = RGB(200, 0, 0) And tam.Paragraphs(5).Range.Words(2).Font.Color <> RGB(200, 0, 0), "màu chữ trên bìa bị đổi"
+    Can Abs(Mm(tam.Sections(1).PageSetup.LeftMargin) - 35) < 0.3 And Abs(Mm(tam.Sections(2).PageSetup.LeftMargin) - 28) < 0.3 And tam.Sections(2).Range.Font.Size = 11, "đụng tới phần bài phía sau"
+    Can tam.Paragraphs(5).Alignment = wdAlignParagraphCenter And tam.Paragraphs(5).Range.Font.Size = 18, "loại tài liệu chưa đúng"
+    lan = 0
+    XuLyHet tam, "", ghi, lan
+    Can lan = 0, "bấm lần hai vẫn đổi " & lan & " bước"
+    Can CachViet("KHAC TenDeTai") = "Viết in hoa.|" And LoiSo("KHAC TenDeTai") = "Cỡ 20 đến 24, đậm, đứng, căn giữa.", "lời nhắc: " & CachViet("KHAC TenDeTai") & LoiSo("KHAC TenDeTai")
+    DongTam
+    MoLoiBia id
+    Can DsTp(id)(1)(2) = "Lời thử.", "không lưu được lời hướng dẫn"
+    ' Hai người học riêng: ba file và hai file, gộp lại phải như học cả năm
+    chu = ChupLuat(id, "KHAC")
+    ids(1) = id
+    For i = 2 To 3
+        ids(i) = MaBoMoi()
+        GhiBo ids(i), "Trang bìa thử", "KHAC", LOAI_BIA, "Trang bìa thử", ""
+        n = 0
+        For Each x In FileCuaBo(id)
+            n = n + 1
+            If (n <= 3) = (i = 2) Then GhiO ids(i), "f_" & x(0), x(1)
+        Next
+        GhiTp ids(i), DsTp(id)
+    Next
+    boThu = ids(3)
+    bo = Array(ids(3), "Trang bìa thử", "KHAC", LOAI_BIA, "Trang bìa thử", "")
+    sau = ChuKhung(bo)
+    For Each y In Array("bia 4", "bia 5", "RIÊNG", "Riêng", "Trần Văn Mẫu")
+        Can InStr(1, sau, "GIẢNG VIÊN HƯỚNG DẪN", vbBinaryCompare) > 0, "file xuất thiếu câu cố định"
+        Can InStr(1, sau, y, vbBinaryCompare) = 0, "file xuất còn chứa: " & y
+    Next
+    Set kq = TachKhung(MaHoa(sau))
+    Can kq("bo") = 0 And kq("do").Count = 2 And kq("tp").Count = DsTp(id).Count, "đọc lại bộ khung bìa: bỏ " & kq("bo") & " dòng"
+    Can GopKhung(kq, ids(2)) = 2 And GopKhung(kq, ids(2)) = 0, "gộp sai số file"
+    s = ChupLuat(ids(2), "KHAC")
+    For Each x In Split(chu, vbLf)
+        If Not x Like "neo*" Then Can InStr(1, vbLf & s, vbLf & x & vbLf, vbBinaryCompare) > 0 Or x = "", "gộp ra quy tắc khác ở: " & x
+    Next
+    For i = 1 To 3
+        XoaBo ids(i)
+    Next
+    boThu = ""
+    Exit Sub
+Hong:
+    s = Err.Description
+    On Error Resume Next
+    XoaBo id
+    For i = 1 To 3
+        If ids(i) <> "" Then XoaBo ids(i)
+    Next
     boThu = ""
     On Error GoTo 0
     Err.Raise 1000, , s

@@ -148,6 +148,35 @@ Public Function LoaiCuaVb(doc As Document) As String
 End Function
 
 ' ---------- Kho ----------
+' Mỗi file đã học có một mã riêng đi theo số đo, để gộp kết quả của nhiều người mà không đếm một file hai lần
+Public Function MaFile(ByVal ten As String, ByVal soDo As String) As String
+    Dim x As Variant, i As Long, a As Double
+    For Each x In Split(soDo, vbLf)
+        If Left$(x, 8) = "id.file=" Then MaFile = Mid$(x, 9)
+    Next
+    If MaFile <> "" Then Exit Function
+    For i = 1 To Len(ten & soDo)         ' học từ bản cũ chưa có mã: tính từ tên và số đo, lần nào cũng ra một mã
+        a = a * 31 + (AscW(Mid$(ten & soDo, i, 1)) And &HFFFF&)
+        a = a - Int(a / 999999999989#) * 999999999989#
+    Next
+    MaFile = "h" & Format$(a, "0")
+End Function
+
+' Học lại cùng tên file thì giữ mã cũ
+Public Sub GhiSoDo(ByVal id As String, ByVal tepGoc As String, ByVal soDo As String)
+    Dim x As Variant, ma As String, i As Long
+    For Each x In FileCuaBo(id)
+        If x(0) = tepGoc Then ma = MaFile(x(0), x(1))
+    Next
+    If ma = "" Then
+        Randomize
+        For i = 1 To 16
+            ma = ma & Mid$("abcdefghijkmnpqrstuvwxyz23456789", Int(Rnd * 32) + 1, 1)
+        Next
+    End If
+    GhiO id, "f_" & tepGoc, soDo & vbLf & "id.file=" & ma
+End Sub
+
 Public Function DocO(ByVal id As String, ByVal o As String) As String
     DocO = V(GetSetting(UNGDUNG, "bo_" & id, MaHoa(o), ""))
 End Function
@@ -184,6 +213,7 @@ Public Sub XoaBo(ByVal id As String)
     On Error Resume Next             ' chưa có khóa nào thì lệnh này báo lỗi
     DeleteSetting UNGDUNG, "bochuan", id
     DeleteSetting UNGDUNG, "bo_" & id
+    QuenBia
 End Sub
 
 ' Các file của bộ, mỗi mục là Array(tên file, số đo)
@@ -213,7 +243,7 @@ Public Function HocTep(doc As Document, ByVal tenTep As String) As String
     Dim he As String, loai As String, cq As String, x As Variant, id As String, ten As String
     he = HeCua(doc)
     loai = LoaiCuaVb(doc)
-    If he = "" Or loai = "" Then Exit Function
+    If he = "" Or he = "KHAC" Or loai = "" Then Exit Function
     cq = ChuCua(doc, "CoQuanBanHanh")
     For Each x In DsBo()
         If x(2) = he And x(3) = loai And KhongDau(x(4)) = KhongDau(cq) Then id = x(0)
@@ -224,7 +254,7 @@ Public Function HocTep(doc As Document, ByVal tenTep As String) As String
         If ten = "" Then ten = "Công văn" Else ten = UCase$(Left$(ten, 1)) & LCase$(Mid$(ten, 2))
         GhiBo id, Left$(ten, 40) & IIf(cq = "", "", " của " & TenThuong(cq)), he, loai, cq, ""
     End If
-    GhiO id, "f_" & tenTep, DoVanBan(doc)
+    GhiSoDo id, tenTep, DoVanBan(doc)
     HocTep = id
 End Function
 
@@ -256,10 +286,15 @@ Public Function LuatCua(ByVal id As String, ByVal he As String) As Collection
             gt = chot(k)
             i = d(k & "=" & gt)
             tong = dem(k)
-            If k Like "phan.*" Or k Like "nhan.*" Then tong = soFile      ' file không có phần này cũng là một ý kiến
+            If k Like "phan.*" Or k Like "nhan.*" Or k Like "neo#.*" Then tong = soFile      ' file không có phần này cũng là một ý kiến
             du = (i * 3 >= tong * 2)
             If k Like "phan.*" Then du = (i = soFile)
-            If k Like "phan.*" Or k Like "nhan.*" Or k Like "chu.*" Then du = du And soFile > 1
+            If k Like "phan.*" Or k Like "nhan.*" Or k Like "chu.*" Or k Like "neo#.*" Then du = du And soFile > 1
+            If gt = "?" Then du = False                   ' chữ người gửi bộ khung không gửi kèm
+            If he = "KHAC" And k Like "*.co" And i < tong Then
+                gt = KhoangCo(d, k)
+                du = True
+            End If
             dung = du
             If chinh.Exists(k) Then
                 m = Split(chinh(k), "|")
@@ -278,6 +313,11 @@ End Function
 Private Function DangXet(ByVal he As String, ByVal k As String) As Boolean
     Dim loai As String, q As String
     loai = Left$(k, InStr(1, k, ".", vbBinaryCompare) - 1)
+    If loai = "id" Then Exit Function
+    If he = "KHAC" Then
+        DangXet = Not (k Like "*.cot" Or k Like "*.nhieu" Or k Like "*.cao")
+        Exit Function
+    End If
     Select Case loai
         Case "le", "nhan", "chu": DangXet = True
         Case "phan": DangXet = InStr(1, TUY_CO, "," & Mid$(k, 6) & ",", vbBinaryCompare) = 0 And QuyTacCua(he & " " & Mid$(k, 6)) <> ""
@@ -292,6 +332,10 @@ End Function
 ' gt có nằm trong khoảng Nghị định 30 hay Hướng dẫn 05 cho phép không
 Public Function HopNghiDinh(ByVal he As String, ByVal k As String, ByVal gt As String, ByVal co As Double) As Boolean
     Dim m() As String, loai As String, x As Double, y As Double, i As Long
+    If he = "KHAC" Then                  ' ngoài Nghị định 30, không có khoảng nào để so
+        HopNghiDinh = True
+        Exit Function
+    End If
     i = InStr(1, k, ".", vbBinaryCompare)
     loai = Left$(k, i - 1)
     x = Val(gt)
@@ -356,22 +400,37 @@ Private Function TimBo(ByVal he As String, ByVal loai As String, ByVal cq As Str
 End Function
 
 Private Sub DatBo(ByVal he As String, ByVal loai As String, ByVal cq As String)
-    Dim b As Variant, x As Variant
+    Dim b As Variant
     Set luat = Nothing
     tenBo = ""
     If he = "" Or loai = "" Then Exit Sub
     b = TimBo(he, loai, cq)
-    If IsEmpty(b) Then Exit Sub
+    If Not IsEmpty(b) Then NapBo b
+End Sub
+
+Private Sub NapBo(b As Variant)
+    Dim x As Variant
     tenBo = b(1)
     Set luat = CreateObject("Scripting.Dictionary")
-    For Each x In LuatCua(b(0), he)
+    For Each x In LuatCua(b(0), b(2))
         If x(5) Then luat(x(0)) = x(1)
     Next
 End Sub
 
 ' KiemTraVanBan gọi trước khi xét, nên mọi lệnh kiểm và sửa đều theo đúng bộ của văn bản đó
 Public Sub ChonBo(doc As Document, ByVal he As String)
-    If he = "" Or DsBo().Count = 0 Then DatBo "", "", "" Else DatBo he, LoaiCuaVb(doc), ChuCua(doc, "CoQuanBanHanh")
+    Dim id As String, x As Variant
+    If he = "KHAC" Then
+        DatBo "", "", ""
+        id = BoCuaBia(doc)
+        For Each x In DsBo()
+            If x(0) = id Then NapBo x
+        Next
+    ElseIf he = "" Or DsBo().Count = 0 Then
+        DatBo "", "", ""
+    Else
+        DatBo he, LoaiCuaVb(doc), ChuCua(doc, "CoQuanBanHanh")
+    End If
 End Sub
 
 Public Function BoDangDung() As String
@@ -385,14 +444,15 @@ End Function
 
 ' Như QuyTacCua nhưng số của bộ chuẩn đè lên khoảng của Nghị định
 Public Function QuyTac(ByVal tenStyle As String) As String
-    Dim m() As String, loai As String, x As String
+    Dim m() As String, n() As String, loai As String, x As String
     QuyTac = QuyTacCua(tenStyle)
     If QuyTac = "" Or luat Is Nothing Then Exit Function
     m = Split(QuyTac, "|")
     loai = Mid$(tenStyle, 6)
     x = LuatGt(IIf(InStr(1, LOI_5, "," & loai & ",", vbBinaryCompare) > 0, "NoiDung", loai) & ".co")
     If x <> "" Then
-        m(0) = x: m(1) = x: m(5) = x
+        n = Split(x & "-" & x, "-")          ' bìa có thể cho một khoảng "20-24"
+        m(0) = n(0): m(1) = n(1): m(5) = n(0)
     End If
     x = LuatGt(loai & ".dam")
     If x <> "" Then m(2) = x
@@ -457,6 +517,8 @@ Public Function TenLuat(ByVal he As String, ByVal k As String) As String
             End Select
         Case "phan": TenLuat = "Phải có: " & Split(QuyTacCua(he & " " & duoi), "|")(6)
         Case "nhan": TenLuat = "Nơi nhận điền sẵn"
+        Case "vien": TenLuat = IIf(duoi = "kieu", "Khung viền trang", "Độ dày khung viền")
+        Case "neo1", "neo2", "neo3", "neo4", "neo5", "neo6", "neo7", "neo8", "neo9": TenLuat = "Chữ cố định, " & Split(QuyTacCua(he & " " & duoi), "|")(6)
         Case "chu"
             Select Case duoi
                 Case "KyTen": TenLuat = "Người ký điền sẵn"
@@ -474,6 +536,11 @@ Public Function TenLuat(ByVal he As String, ByVal k As String) As String
                 Case "thut": TenLuat = TenLuat & ": thụt đầu dòng"
                 Case "dong": TenLuat = TenLuat & ": giãn dòng"
                 Case "cach": TenLuat = TenLuat & ": cách đoạn"
+                Case "phong": TenLuat = TenLuat & ": phông chữ"
+                Case "trai": TenLuat = TenLuat & ": thụt lề"
+                Case "truoc": TenLuat = TenLuat & ": khoảng cách trên"
+                Case "trong": TenLuat = TenLuat & ": dòng trống ở trên"
+                Case "rong": TenLuat = TenLuat & ": chiều rộng"
             End Select
     End Select
 End Function
@@ -483,17 +550,23 @@ Public Function ChuLuat(ByVal k As String, ByVal gt As String) As String
     i = InStr(1, k, ".", vbBinaryCompare)
     x = Val(gt)
     ChuLuat = gt
-    If k Like "le.*" Or k Like "*.thut" Then
+    If k Like "le.*" Or k Like "*.thut" Or k Like "*.trai" Or k Like "*.rong" Then
         ChuLuat = SoGon(x) & " mm"
     ElseIf k Like "phan.*" Then
         ChuLuat = "Có"
     ElseIf k Like "nhan.*" Then
         ChuLuat = Mid$(k, 6)
-    ElseIf k Like "chu.*" Then
+    ElseIf k = "vien.kieu" Then
+        ChuLuat = IIf(gt = "0", "Không có", "Có")
+    ElseIf k = "vien.day" Then
+        ChuLuat = SoGon(x / 8) & " pt"
+    ElseIf k Like "chu.*" Or k Like "neo#.*" Then
         ' giữ nguyên chữ
     Else
         Select Case Mid$(k, i + 1)
-            Case "co": ChuLuat = "Cỡ " & SoGon(x)
+            Case "co": ChuLuat = "Cỡ " & SoGon(x) & IIf(InStr(2, gt, "-", vbBinaryCompare) > 0, " đến " & SoGon(Val(Mid$(gt, InStr(2, gt, "-", vbBinaryCompare) + 1))), "")
+            Case "truoc": ChuLuat = SoGon(x) & " pt"
+            Case "trong": ChuLuat = gt & " dòng"
             Case "dam": ChuLuat = IIf(x = 1, "Đậm", "Không đậm")
             Case "ng": ChuLuat = IIf(x = 1, "Nghiêng", "Đứng")
             Case "can": ChuLuat = TenCan(x)
@@ -506,7 +579,7 @@ End Function
 ' Đúng quy định và quy định không cho chọn khác: hiện ra chỉ thêm rối
 Public Function HienNhien(ByVal he As String, ByVal k As String, ByVal hop As Boolean) As Boolean
     Dim m() As String, i As Long
-    If Not hop Or k Like "phan.*" Or k Like "nhan.*" Or k Like "chu.*" Then Exit Function
+    If he = "KHAC" Or Not hop Or k Like "phan.*" Or k Like "nhan.*" Or k Like "chu.*" Then Exit Function
     i = InStr(1, k, ".", vbBinaryCompare)
     If k Like "le.*" Then
         m = Split(LeCuaHe(he, Mid$(k, 4)), "|")

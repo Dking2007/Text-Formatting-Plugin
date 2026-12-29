@@ -7,6 +7,7 @@ Private viecB As String
 Private dsX As Collection               ' các mẫu ở hộp Xuất bộ khung
 Private kemX As Object                 ' mã mẫu -> True nếu gửi kèm
 Private dongYX As Boolean
+Private cauX As String                 ' trang bìa: các câu cố định sẽ gửi đi
 
 ' ---------- Kho ----------
 Public Sub MoBoChuan()
@@ -14,7 +15,7 @@ Public Sub MoBoChuan()
     Do
         Set f = New frmHop
         f.Tag = "bochuan"
-        f.DatKho 380, 462
+        f.DatKho 380, 492
         Set c = f.Them("Label", "tong", 12, 10, 350, 24, "Bộ chuẩn")
         c.Font.Size = 15
         c.Font.Bold = True
@@ -31,6 +32,8 @@ Public Sub MoBoChuan()
         f.Nut "dong", 254, y + 116, 114, 24, "Đóng"
         f.Nut "nhap", 12, y + 146, 174, 24, "Nhập bộ khung"
         f.Nut "xuat", 194, y + 146, 174, 24, "Xuất bộ khung"
+        f.Nut "bia", 12, y + 176, 174, 24, "Thêm trang bìa chuẩn"
+        f.Nut "huong", 194, y + 176, 174, 24, "Sửa lời hướng dẫn"
         NutEsc f
         viecB = ""
         VeBo f, chon
@@ -38,8 +41,8 @@ Public Sub MoBoChuan()
         If f.MucChon > 0 And f.MucChon <= dsB.Count Then chon = dsB(f.MucChon)(0)
         f.Thao
         Unload f
-        If viecB <> "xem" Or chon = "" Then Exit Do
-        MoLuat chon
+        If (viecB <> "xem" And viecB <> "huong") Or chon = "" Then Exit Do
+        If viecB = "huong" Then MoLoiBia chon Else MoLuat chon
     Loop Until dangThu
 End Sub
 
@@ -61,7 +64,7 @@ End Sub
 Private Sub HienBo(f As frmHop)
     Dim x As Variant, b As Variant, s As String, co As Boolean, n As Long, ngoai As Long
     co = f.MucChon > 0
-    For Each x In Array("xem", "tat", "xoa", "xuat")
+    For Each x In Array("xem", "tat", "xoa", "xuat", "huong")
         f.DatNut x, "", co
     Next
     If Not co Then
@@ -69,6 +72,7 @@ Private Sub HienBo(f As frmHop)
         Exit Sub
     End If
     b = dsB(f.MucChon)
+    f.DatNut "huong", "", b(2) = "KHAC"
     f.DatNut "tat", IIf(b(5) = "1", "Bật lại", "Tạm tắt"), True
     For Each x In LuatCua(b(0), b(2))
         If x(5) And Not HienNhien(b(2), x(0), x(4)) Then n = n + 1
@@ -104,6 +108,12 @@ Public Sub SuKienBo(f As frmHop, ByVal ten As String)
             MoXuat f, b
         Case "nhap"
             HoiNhap f
+        Case "bia"
+            ChonBia f
+        Case "huong"
+            If IsEmpty(b) Then Exit Sub
+            viecB = "huong"
+            f.Hide
     End Select
 End Sub
 
@@ -122,6 +132,25 @@ Private Sub ChonFile(f As frmHop)
     f.Repaint
     s = HocCacFile(tep, id)
     f.DatNut "them", "Thêm văn bản chuẩn", True
+    VeBo f, id
+    If s <> "" Then f.Controls("ct").Caption = s
+End Sub
+
+Private Sub ChonBia(f As frmHop)
+    Dim h As Object, tep As New Collection, x As Variant, s As String, id As String
+    Set h = Application.FileDialog(3)
+    h.Title = "Chọn các trang bìa đã đúng ý, giữ Ctrl để chọn nhiều file"
+    h.AllowMultiSelect = True
+    h.Filters.Clear
+    h.Filters.Add "Văn bản Word", "*.docx;*.doc;*.docm"
+    If h.Show <> -1 Then Exit Sub
+    For Each x In h.SelectedItems
+        tep.Add CStr(x)
+    Next
+    f.DatNut "bia", "Đang đọc " & tep.Count & " file...", False
+    f.Repaint
+    s = HocCacBia(tep, id)
+    f.DatNut "bia", "Thêm trang bìa chuẩn", True
     VeBo f, id
     If s <> "" Then f.Controls("ct").Caption = s
 End Sub
@@ -191,6 +220,19 @@ End Sub
 ' ---------- Xuất, nhập bộ khung ----------
 Private Sub MoXuat(cha As frmHop, b As Variant)
     Dim f As New frmHop, c As Object, y As Double, x As Variant, kem As New Collection, duong As String
+    cauX = ""
+    If b(2) = "KHAC" Then
+        If FileCuaBo(b(0)).Count < 2 And Not dangThu Then
+            cha.Controls("ct").Caption = "Mới học một trang bìa nên chưa biết câu nào cố định. Thêm ít nhất một bìa nữa rồi hãy xuất."
+            Exit Sub
+        End If
+        For Each x In LuatCua(b(0), b(2))
+            If x(5) And x(0) Like "neo#.*" Then
+                If GuiDuoc(Mid$(x(0), 6), x(1)) Then cauX = cauX & vbCrLf & "- " & x(1)
+            End If
+        Next
+        cauX = "Câu giống nhau ở các bìa, sẽ gửi kèm:" & cauX & vbCrLf & vbCrLf
+    End If
     Set dsX = DsMau()
     Set kemX = CreateObject("Scripting.Dictionary")
     f.Tag = "xuatkhung"
@@ -243,11 +285,11 @@ End Sub
 
 Private Sub HienXuat(f As frmHop)
     If f.MucChon = 0 Then
-        f.Controls("chu").Text = "Chưa có mẫu nào, bộ khung chỉ gồm quy tắc."
+        f.Controls("chu").Text = cauX & "Chưa có mẫu nào, bộ khung chỉ gồm quy tắc."
         f.DatNut "kem", "", False
         Exit Sub
     End If
-    f.Controls("chu").Text = ChuTrongMau(dsX(f.MucChon)(0))
+    f.Controls("chu").Text = cauX & ChuTrongMau(dsX(f.MucChon)(0))
     f.DatNut "kem", IIf(kemX.Exists(dsX(f.MucChon)(0)), "Không gửi kèm mẫu này", "Gửi kèm mẫu này"), True
 End Sub
 
@@ -282,7 +324,7 @@ End Sub
 
 ' Hỏi trước rồi mới ghi. idMoi: bộ vừa thêm, "" là người dùng bấm Thôi. Trả về lời báo.
 Public Function NhapKhung(ByVal duong As String, idMoi As String) As String
-    Dim d As Document, kq As Object, mau As Collection, x As Variant, ten As String, cu As Collection, soMau As Long, hong As String, loi As String, tra As String, cho As Long, t As Document
+    Dim d As Document, kq As Object, mau As Collection, x As Variant, ten As String, cu As Collection, soMau As Long, hong As String, loi As String, tra As String, cho As Long, t As Document, gop As String, soThem As Long, viec As String
     idMoi = ""
     Set d = MoTepMau(duong)
     On Error GoTo Hong
@@ -294,17 +336,29 @@ Public Function NhapKhung(ByVal duong As String, idMoi As String) As String
     Set cu = New Collection
     For Each x In DsBo()
         If LCase$(x(1)) = LCase$(ten) Or (x(2) = kq("he") And x(3) = kq("loai") And KhongDau(x(4)) = KhongDau(kq("cq"))) Then cu.Add x(0)
+        If x(2) = kq("he") And x(3) = kq("loai") And (KhongDau(x(4)) = KhongDau(kq("cq")) Or LCase$(x(1)) = LCase$(ten)) Then gop = x(0)
     Next
     loi = "Bộ khung " & ten & ", ngày " & kq("ngay") & ". Học từ " & kq("do").Count & " văn bản, kèm " & mau.Count & " mẫu." & IIf(kq("bo") > 0, " Đã bỏ " & kq("bo") & " dòng không hợp lệ.", "")
-    If cu.Count > 0 Then
+    If gop <> "" Then
+        tra = Hoi(loi & " Máy này đã có bộ cùng loại, cùng cơ quan. Gộp thì quy tắc tính lại từ văn bản của cả hai bên, file trùng chỉ tính một lần.", "Gộp vào bộ cũ", "Cách khác", "Thôi")
+        If tra = "n1" Then viec = "gop"
+    End If
+    If viec = "" And tra <> "n3" And cu.Count > 0 Then
         tra = Hoi(loi & " Máy này đã có bộ cùng tên hoặc cùng loại, cùng cơ quan. Giữ cả hai thì bộ mới ở trạng thái tạm tắt.", "Thay bộ cũ", "Giữ cả hai", "Thôi")
+    ElseIf gop <> "" Then
+        ' đã trả lời ở trên
     Else
         tra = Hoi(loi, "Thêm", "", "Thôi")
     End If
     If tra = "n3" Then Exit Function
-    If tra = "n2" Then ten = ten & " (nhập " & Format$(Now, "dd/mm hh:nn") & ")"
-    idMoi = GhiKhung(kq, ten, tra = "n2")
-    If tra = "n1" Then                    ' ghi xong bộ mới rồi mới bỏ bộ cũ
+    If viec = "gop" Then
+        idMoi = gop
+        soThem = GopKhung(kq, gop)
+    Else
+        If tra = "n2" Then ten = ten & " (nhập " & Format$(Now, "dd/mm hh:nn") & ")"
+        idMoi = GhiKhung(kq, ten, tra = "n2")
+    End If
+    If tra = "n1" And viec = "" Then                    ' ghi xong bộ mới rồi mới bỏ bộ cũ
         For Each x In cu
             XoaBo x
         Next
@@ -326,7 +380,7 @@ Public Function NhapKhung(ByVal duong As String, idMoi As String) As String
     For Each x In LuatCua(idMoi, kq("he"))
         If Not x(4) Then cho = cho + 1
     Next
-    NhapKhung = "Đã nhập bộ " & ten & IIf(soMau > 0, " và " & soMau & " mẫu", "") & "." & IIf(cho > 0, " " & cho & " quy tắc khác quy định đang chờ bạn bật.", "") & hong
+    NhapKhung = IIf(viec = "gop", "Đã gộp thêm " & soThem & " văn bản, bỏ qua " & (kq("do").Count - soThem) & " văn bản đã có, vào bộ ", "Đã nhập bộ ") & ten & IIf(soMau > 0, " và " & soMau & " mẫu", "") & "." & IIf(cho > 0, " " & cho & " quy tắc khác quy định đang chờ bạn bật.", "") & hong
     Exit Function
 Hong:
     loi = Err.Description

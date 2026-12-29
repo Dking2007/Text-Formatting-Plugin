@@ -17,6 +17,10 @@ Public Function XuLyHet(doc As Document, ByVal tuDien As String, ghi As Collecti
         daDoi = False
         Xong ChapNhanSua(doc), "Chấp nhận các sửa đổi đang theo dõi", ghi, lan
     End If
+    If LaBia(doc) Then
+        Set XuLyHet = XuLyBia(doc, ghi, lan)
+        Exit Function
+    End If
     BaoBuoc "Đang đọc phông chữ..."
     daDoi = False
     s = ChuyenPhong(doc, n)
@@ -83,6 +87,33 @@ Public Function XuLyHet(doc As Document, ByVal tuDien As String, ghi As Collecti
     GhepTen thay, kq, ghi
     BaoBuoc ""
     Set XuLyHet = kq
+End Function
+
+' Chỉ sửa định dạng các dòng của trang bìa. Không soát chữ, không dọn dòng trống, không đụng tới phần bài phía sau.
+Private Function XuLyBia(doc As Document, ghi As Collection, lan As Long) As Collection
+    Dim n As Long, vong As Long, truoc As Long, kq As Collection, ds As Collection, l As clsLoi, thay As New Collection, s As String
+    BaoBuoc "Đang xử lý trang bìa..."
+    daDoi = False
+    s = NhanDienBia(doc, n)
+    Xong s, "Nhận ra " & n & " dòng của trang bìa", ghi, lan
+    For vong = 1 To 3
+        Set kq = KiemTraVanBan(doc)
+        Set ds = New Collection
+        For Each l In kq
+            If l.Loai = "sai" Then ds.Add l
+        Next
+        If ds.Count = 0 Then Exit For
+        daDoi = False
+        truoc = lan
+        Xong SuaLoi(doc, ds), "", ghi, lan
+        If lan = truoc Then Exit For
+        GhiThay thay, ds
+    Next
+    Set kq = KiemTraVanBan(doc)
+    GhepTen thay, kq, ghi
+    If doc.Content.Information(wdNumberOfPagesInDocument) > 1 And s = "" Then ghi.Add "Chỉ xử lý trang bìa, các trang sau giữ nguyên"
+    BaoBuoc ""
+    Set XuLyBia = kq
 End Function
 
 ' Chỉ kể là đã sửa khi kiểm lại không còn thấy. "Nội dung: cỡ chữ", "Nội dung: căn lề" gộp thành một dòng.

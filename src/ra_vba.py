@@ -7,7 +7,7 @@ abs access activedocument activewindow and application array as ascw binary bool
 collection contentcontrol contentcontrols createobject cstr date deletesetting dim dir do document documents double each else
 elseif end environ erase err error exit false field font for format freefile function getallsettings getsetting goto headerfooter
 hex hong if iif in inlineshape instr instrrev int integer is isempty isobject join kill lbound lcase left len like long loop ltrim
-me mid millimeterstopoints mod name new next not nothing now object on open options or pagesetup paragraph paragraphformat put
+me mid millimeterstopoints mod name new next not nothing now object on open options or pagesetup paragraph paragraphformat put randomize rnd tiep
 range redim replace resume rgb right round rtrim savesetting section select selection set shape split static step str string style sub
 table tableofcontents then timer to trim true typename ubound ucase unload until val variable variant while with write year
 """.split())
@@ -44,7 +44,7 @@ def tham_so(s):
 
 def bien(s):
     kq = {}
-    for x in re.findall(r"(?:Dim|Private|Public|Static) (?!Function|Sub|Const|WithEvents)(.*)", s):
+    for x in re.findall(r"(?:(?<!Re)Dim|Private|Public|Static) (?!Function|Sub|Const|WithEvents)(.*)", s):
         for a in tach(x):
             k = re.match(r"(\w+)(\([^)]*\))?(?: As (?:New )?([\w.]+))?", a)
             if k:
@@ -60,7 +60,7 @@ def ra(modules):
         if re.search(r"(?: _\r?\n.*){25}", m):
             loi.append(f"{t}: nối quá 24 dòng")
         ma[t] = "\n".join(map(bo_chu, gop(m).splitlines()))
-        for k in re.finditer(r"^(Private |Public )?(Function|Sub) (\w+)\((.*?)\)(?: As \w+)?\s*$(.*?)^End \2", ma[t], re.M | re.S):
+        for k in re.finditer(r"^(Private |Public )?(Function|Sub) (\w+)\((.*?)\)(?: As \w+(?:\(\))?)?\s*$(.*?)^End \2", ma[t], re.M | re.S):
             ham.append((t, k[3], k[1] != "Private ", tham_so(k[4]), k[5]))
     chung = {t.lower() for t, _, _ in modules} | {x[1].lower() for x in ham}
     for m in ma.values():

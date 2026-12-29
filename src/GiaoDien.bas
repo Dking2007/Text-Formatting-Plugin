@@ -95,6 +95,7 @@ Public Sub SuKien(f As frmHop, ByVal ten As String, ByVal viec As String)
         Case "bochuan": SuKienBo f, ten
         Case "luat": SuKienLuat f, ten
         Case "xuatkhung": SuKienXuat f, ten
+        Case "bia": SuKienBia f, ten
         Case "bao": If ten = "dong" Or ten = "huy" Then f.Hide
     End Select
     Exit Sub
@@ -834,7 +835,7 @@ Private Sub SuKienKiem(f As frmHop, ByVal ten As String, ByVal viec As String)
 End Sub
 
 ' ---------- File cũ ----------
-Private Function BiKhoa(doc As Document) As Boolean
+Public Function BiKhoa(doc As Document) As Boolean
     BiKhoa = doc.ProtectionType <> wdNoProtection
     If BiKhoa Then Bao "Văn bản đang bị khóa chỉnh sửa. Vào tab Xem lại, bấm Hạn chế chỉnh sửa để mở khóa rồi thử lại."
 End Function
@@ -1366,6 +1367,7 @@ Public Sub ThuHop(f As frmHop)
     Select Case f.Tag
         Case "luumau", "mau", "dienmau", "hoi", "doan": ThuHopMau f
         Case "bochuan", "luat", "xuatkhung": ThuHopBo f
+        Case "bia": ThuHopBia f
         Case "bao": thuGhi = thuGhi & f.Controls("chu").Caption & vbLf
         Case "tao"
             f.Controls("tim").Text = "quyết định"

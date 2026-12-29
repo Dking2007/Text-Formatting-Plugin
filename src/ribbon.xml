@@ -12,6 +12,7 @@
             <button id="nd30Kh" label="Kế hoạch" imageMso="CalendarInsert" tag="10-ke-hoach" onAction="Lenh"/>
             <button id="nd30Tb" label="Thông báo" imageMso="NewMailMessage" tag="07-thong-bao" onAction="Lenh"/>
           </menu>
+          <button id="nd30Da" label="Ảnh thành văn bản" imageMso="PictureInsertFromFile" tag="docanh" onAction="Lenh" screentip="Ảnh thành văn bản" supertip="Đọc ảnh chụp hoặc ảnh scan thành văn bản Word, ngay trên máy. Dùng biểu tượng riêng trên màn hình nền, có trong gói đầy đủ."/>
           <menu id="nd30Lk" label="Từ văn bản này" imageMso="Copy" screentip="Từ văn bản này" supertip="Nhân bản, trả lời, soạn tiếp hoặc viện dẫn. Số, ngày, cơ quan, trích yếu được lấy tự động.">
             <button id="nd30LkNhan" label="Nhân bản thành văn bản mới" imageMso="Copy" tag="lk:nhan" onAction="Lenh" screentip="Nhân bản thành văn bản mới" supertip="Bản mới giống hệt, để trống số và ngày ban hành. Bản gốc giữ nguyên."/>
             <button id="nd30LkTl" label="Soạn công văn trả lời" imageMso="Reply" tag="lk:traloi" onAction="Lenh" screentip="Soạn công văn trả lời" supertip="Điền sẵn nơi nhận và câu “trả lời Công văn số... ngày... của...”."/>
@@ -48,6 +49,8 @@
             <button id="nd30Sct" label="Tự sửa chính tả" imageMso="AutoCorrect" tag="suact" onAction="Lenh" screentip="Tự sửa chính tả" supertip="Sửa ngay mọi chữ có gợi ý chắc rồi liệt kê những chữ đã sửa. Chữ không chắc thì để bạn quyết. Ctrl+Z một lần để hoàn tác."/>
           </menu>
           <menu id="nd30Gan" label="Gắn loại" imageMso="StylesPane" screentip="Gắn loại cho đoạn đang chọn" supertip="Dùng cho đoạn mà Nhận diện không chắc.">
+            <menuSeparator id="nd30GsB" title="Ngoài Nghị định 30"/>
+            <button id="nd30GBia" label="Các phần của trang bìa" imageMso="CoverPageInsertGallery" tag="bia" onAction="Lenh" screentip="Các phần của trang bìa" supertip="Mở danh sách các dòng trên trang bìa để bạn chọn tên cho dòng tool chưa chắc."/>
             <menuSeparator id="nd30Gs0" title="Đầu văn bản"/>
             <button id="nd30GQuocHieu" label="Quốc hiệu" tag="gan:QuocHieu" onAction="Lenh"/>
             <button id="nd30GTieuNgu" label="Tiêu ngữ" tag="gan:TieuNgu" onAction="Lenh"/>

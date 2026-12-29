@@ -21,6 +21,8 @@ Hai file thử riêng cho bản 0.8.1 nằm trong [ban-0.8.1](ban-0.8.1/), có b
 
 Bộ thử Bộ chuẩn nằm trong [bo-chuan](bo-chuan/), tạo lại bằng `python thu-nghiem/bo_chuan.py`: bốn công văn chuẩn để tool học, và `5-can-xu-ly.docx` để xem quy tắc được áp.
 
+Bộ thử trang bìa nằm trong [bia](bia/), tạo lại bằng `python thu-nghiem/bia/tao_bia.py`: cho Bộ chuẩn học `bia-1` đến `bia-5`, rồi mở `bia-6.docx` bấm Xử lý văn bản. Mong đợi: lề, cỡ chữ, chữ đậm, căn lề về đúng; còn báo thiếu một dòng trống trên "BÁO CÁO TỐT NGHIỆP"; phần bài ở trang 2 giữ nguyên.
+
 Bộ thử Mẫu của tôi nằm trong [mau-cua-toi](mau-cua-toi/), tạo lại bằng `python thu-nghiem/mau_cua_toi.py`: giấy mời để tập lưu mẫu, một mẫu có sẵn 6 ô, và bảng Excel 5 khách.
 
 Ngày 29/12/2026 đã chạy cả chín văn bản trong Microsoft Word thật (16.0), bản ND30 0.5.7, kết quả đúng như bảng và Chuẩn hóa không đổi chữ.

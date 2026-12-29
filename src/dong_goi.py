@@ -22,7 +22,7 @@ import vba_bin  # noqa: E402
 MODULES = [("ThisDocument", "doc"), ("Chung", "bas"), ("DuLieu", "bas"), ("clsLoi", "cls"), ("clsNut", "cls"), ("clsTheoDoi", "cls"),
            ("frmHop", "frm"), ("KiemTra", "bas"), ("DuongKe", "bas"), ("BoCuc", "bas"), ("SuaChu", "bas"), ("ChuanHoa", "bas"), ("NhanDien", "bas"), ("DonDep", "bas"),
            ("CongCu", "bas"),
-           ("PhongCu", "bas"), ("ChinhTa", "bas"), ("TaoMoi", "bas"), ("MauRieng", "bas"), ("LienKet", "bas"), ("HocLuat", "bas"), ("ChiaSe", "bas"), ("HopBo", "bas"), ("XuLy", "bas"), ("GoiY", "bas"), ("GiaoDien", "bas"), ("HopMau", "bas"), ("TuKiem", "bas"), ("Ribbon", "bas")]
+           ("PhongCu", "bas"), ("ChinhTa", "bas"), ("TaoMoi", "bas"), ("MauRieng", "bas"), ("LienKet", "bas"), ("HocLuat", "bas"), ("Bia", "bas"), ("ChiaSe", "bas"), ("HopBo", "bas"), ("HopBia", "bas"), ("XuLy", "bas"), ("GoiY", "bas"), ("GiaoDien", "bas"), ("HopMau", "bas"), ("TuKiem", "bas"), ("Ribbon", "bas")]
 HAY_DUNG = {"18-cong-van", "02a-quyet-dinh-truc-tiep", "16-to-trinh", "14-bao-cao", "10-ke-hoach", "07-thong-bao", "15-bien-ban"}
 CAN = {"both": 3, "center": 1, "left": 0}
 # style -> (tên hiện ra, ô trên tờ giấy)
@@ -132,6 +132,7 @@ def du_lieu():
             if he is tk.DANG and k == "QuocHieu":
                 ten = "Tiêu đề Đảng"
             dong.append(f'        Case "{he["ten"]} {k}": QuyTacCua = "{a}|{b}|{dam}|{ng}|{CAN.get(can, -1)}|{s["co"]}|{ten}|{o}"')
+    dong.append('        Case Else: If Left$(tenStyle, 5) = "KHAC " Then QuyTacCua = QuyTacBia(Mid$(tenStyle, 6))')
     dong += ["    End Select", "End Function", "", "Public Function DinhDangCua(ByVal tenStyle As String) As String",
              "    Select Case tenStyle"]
     for he in (tk.HANH_CHINH, tk.DANG):

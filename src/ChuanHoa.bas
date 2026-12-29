@@ -113,7 +113,8 @@ Public Function SuaLoi(doc As Document, ds As Collection, Optional ByVal motDoan
             If l.Ma = "bang_rong" Or l.Ma = "kho" Or l.Ma Like "le_*" Then rong = True      ' đổi lề xong bảng đang vừa có thể thành tràn
         End If
     Next
-    If motDoan Then
+    he = HeCua(doc)
+    If motDoan Or he = "KHAC" Then         ' bìa không có đường kẻ, khối ký để căn lại, bảng của bài thì không đụng tới
         ke = False
         bo = False
         rong = False
@@ -125,7 +126,6 @@ Public Function SuaLoi(doc As Document, ds As Collection, Optional ByVal motDoan
             End If
         Next
     End If
-    he = HeCua(doc)
     If (ke Or bo) And he <> "" Then DuyetKe doc, he, Nothing, bo
     SuaLoi = KetThuc(doc, "", False)
     Exit Function
@@ -139,6 +139,13 @@ Private Sub SuaMot(l As clsLoi)
     For Each r In l.Vung
         Select Case l.Ma
             Case "phong": r.Font.Name = "Times New Roman"
+            Case "phong_bia": r.Font.Name = l.Dung
+            Case "truoc_bia"
+                r.ParagraphFormat.SpaceBeforeAuto = False
+                r.ParagraphFormat.SpaceBefore = l.GiaTri
+            Case "trai_doan"
+                r.ParagraphFormat.FirstLineIndent = 0
+                r.ParagraphFormat.LeftIndent = MillimetersToPoints(l.GiaTri)
             Case "co": r.Font.Size = l.GiaTri
             Case "dam": r.Font.Bold = (l.GiaTri = 1)
             Case "nghieng": r.Font.Italic = (l.GiaTri = 1)
