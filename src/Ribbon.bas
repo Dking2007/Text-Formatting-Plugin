@@ -10,7 +10,7 @@ Public Sub Lenh(control As Object)
     t = control.Tag
     Select Case t
         Case "tao": MoTao
-        Case "docanh": Bao "Ra màn hình nền, mở biểu tượng Ảnh thành văn bản rồi chọn ảnh. Dò lại chữ, bấm Mở trong Word, sau đó bấm Xử lý văn bản. Chưa có biểu tượng thì tải gói ND30-day-du.zip và cài lại."
+        Case "docanh": MoDocAnh
         Case "mau": MoMau
         Case "doan": MoDoan
         Case "bochuan": MoBoChuan
@@ -35,6 +35,34 @@ Public Sub Lenh(control As Object)
 Hong:
     BatVe True
     Bao "Có lỗi ở lệnh " & t & ", chưa làm xong. Word báo: " & Err.Description & " (ND30 " & PhienBan() & ")"
+End Sub
+
+' Khung đọc ảnh là add-in COM riêng (doc-anh/), chỉ có trong gói đầy đủ. Word chỉ nạp nó từ lần bấm đầu tiên.
+Public Function DocAnhCom() As Object
+    Dim a As Object
+    For Each a In Application.COMAddIns
+        If a.ProgID = "ND30.DocAnh" Then
+            If Not a.Connect Then a.Connect = True
+            Set DocAnhCom = a.Object
+            Exit Function
+        End If
+    Next
+End Function
+
+Private Sub MoDocAnh()
+    Dim k As Object, s As String
+    Set k = DocAnhCom()
+    If k Is Nothing Then
+        Bao "Máy này chưa có phần đọc ảnh. Tải gói ND30-day-du.zip, đóng Word rồi chạy lại Cai-dat-ND30.cmd."
+        Exit Sub
+    End If
+    s = k.Mo()
+    If s <> "" Then Bao s
+End Sub
+
+' Khung đọc ảnh gọi về sau khi đưa chữ vào văn bản mới
+Public Sub XuLyTuAnh()
+    LenhVanBan "xuly"
 End Sub
 
 ' Các lệnh cần có văn bản đang mở

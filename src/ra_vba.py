@@ -3,7 +3,7 @@ import re
 
 # Từ khóa của VBA và tên có sẵn trong Word mà mã đang dùng. Dùng thêm tên nào thì ghi thêm vào đây.
 CO_SAN = set("""
-abs access activedocument activewindow and application array as ascw binary boolean byte case cell choose chr chrw clng close
+abs access activedocument activewindow and application array as ascw binary boolean byte case cdbl cell choose chr chrw clng close
 collection contentcontrol contentcontrols createobject cstr date deletesetting dim dir do document documents double each else
 elseif end environ erase err error exit false field font for format freefile function getallsettings getsetting goto headerfooter
 hex hong if iif in inlineshape instr instrrev int integer is isempty isobject join kill lbound lcase left len like long loop ltrim

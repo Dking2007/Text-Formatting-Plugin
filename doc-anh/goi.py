@@ -1,4 +1,4 @@
-"""Dựng thư mục ND30-docanh: DocAnh.exe, Tesseract, dữ liệu tiếng Việt, giấy phép. Rồi ghép với phat-hanh/ND30.zip
+"""Dựng thư mục ND30-docanh: ND30.DocAnh.dll (khung trong Word), Tesseract, dữ liệu tiếng Việt, giấy phép. Rồi ghép với phat-hanh/ND30.zip
 thành ND30-day-du.zip cạnh thư mục đó. Chỉ chạy trên Windows.
 
 python -X utf8 doc-anh/goi.py <thư mục Tesseract đã cài hoặc đã bung> <thư mục ra> [vie.traineddata]
@@ -7,7 +7,9 @@ Không đưa vie.traineddata thì tải từ kho chính thức. Mọi file tải
 import hashlib, pathlib, shutil, subprocess, sys, urllib.request, zipfile
 
 DAY = pathlib.Path(__file__).resolve().parent
-CSC = r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+NET = r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319" + "\\"
+WINMD = r"C:\Windows\System32\WinMetadata" + "\\"
+LOI = ["Nan.cs", "BoCuc.cs", "VePdf.cs", "BoDoc.cs", "DocAnh.cs"]
 VIE = ("https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/vie.traineddata",
        "b6b49293d95d0b6dbd8780174627e82c75be957b6f4ed9862155540d6b00bb45")
 # tesseract.exe và đúng những thư viện nó cần, không lấy công cụ huấn luyện
@@ -21,6 +23,15 @@ UTF8 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0"><application xmlns="urn:schemas-microsoft-com:asm.v3"><windowsSettings>
 <activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage></windowsSettings></application></assembly>
 """
+
+
+def bien_dich(ra, them, kieu, may="anycpu"):
+    """Biên dịch lõi đọc ảnh cùng các file trong "them" bằng csc có sẵn trong Windows."""
+    lib = [NET + f"System.Runtime{x}.dll" for x in ("", ".WindowsRuntime", ".InteropServices.WindowsRuntime")] + [WINMD + f"Windows.{x}.winmd" for x in ("Foundation", "Storage", "Data")]
+    r = subprocess.run([NET + "csc.exe", "/nologo", f"/target:{kieu}", f"/platform:{may}", "/optimize", "/codepage:65001", f"/out:{ra}", *("/r:" + x for x in lib),
+                        "/r:System.IO.Compression.dll", "/r:System.Drawing.dll", "/r:System.Windows.Forms.dll", "/r:Microsoft.CSharp.dll", *(str(DAY / f) for f in LOI + them)], capture_output=True)
+    if r.returncode:
+        sys.exit(r.stdout.decode("utf8", "replace"))
 
 
 def main():
@@ -39,10 +50,7 @@ def main():
     if hashlib.sha256(b).hexdigest() != VIE[1]:
         sys.exit("vie.traineddata không đúng mã SHA-256")
     (ra / "tessdata/vie.traineddata").write_bytes(b)
-    r = subprocess.run([CSC, "/nologo", "/target:winexe", "/optimize", "/codepage:65001", f"/out:{ra / 'DocAnh.exe'}", "/r:System.IO.Compression.dll",
-                        "/r:System.Drawing.dll", "/r:System.Windows.Forms.dll", str(DAY / "DocAnh.cs")], capture_output=True)
-    if r.returncode:
-        sys.exit(r.stdout.decode("utf8", "replace"))
+    bien_dich(ra / "ND30.DocAnh.dll", ["Khung.cs"], "library")
     with zipfile.ZipFile(DAY.parent / "phat-hanh/ND30.zip") as nhe, zipfile.ZipFile(ra.parent / "ND30-day-du.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for x in nhe.infolist():
             z.writestr(x, nhe.read(x), zipfile.ZIP_DEFLATED)

@@ -1,5 +1,16 @@
 # Lịch sử thay đổi
 
+## 0.13.0, thử nghiệm, 31/12/2026
+
+- **Ảnh thành văn bản nằm hẳn trong Word.** Bấm nút trên tab Thể thức, khung mở ngay bên phải trang. Chọn ảnh, dò lại, bấm Đưa vào Word là xong, tự xử lý thể thức luôn. Không còn cửa sổ và biểu tượng riêng.
+- **Đọc được PDF scan** và TIFF nhiều trang, tối đa 50 trang một lần. Trang nằm ngang, lộn ngược tự xoay lại.
+- **Nắn ảnh cong, méo.** Tự tìm tờ giấy trên mặt bàn, bỏ phần thừa, kéo phẳng trang bị cong và lề bị xiên do chụp chéo.
+- **Tiêu đề hai cột không còn trộn dòng.** Tool tự chia cột, chia dòng rồi mới đọc.
+- **Bảng kẻ khung** ra đúng bảng trong Word, kể cả ô gộp. Cột số thứ tự đọc sót thì điền theo thứ tự.
+- **Chữ viết tay, chữ ký, dấu đỏ** được tách khỏi chữ in. Chỗ điền tay để “……” kèm ảnh để bạn gõ vào. Máy không đọc được chữ viết tay nên không ghi chữ đoán bừa vào văn bản.
+- **Soát mâu thuẫn trong văn bản:** số tiền bằng số khác bằng chữ, ngày không có thật, thứ lệch ngày, ngày kết thúc trước ngày bắt đầu, dẫn tới Điều hoặc Phụ lục không có. Chỉ báo, không tự sửa.
+- Sửa lỗi nhầm dấu ở các cụm quen thuộc như "TRƯỚNG PHÒNG", "GIÁM ĐÓC", và ghi rõ đã sửa từ chữ nào.
+
 ## 0.12.0, thử nghiệm, 30/12/2026
 
 - **Ảnh thành văn bản.** Chọn ảnh chụp hoặc ảnh scan, tool đọc chữ ngay trên máy, không gửi ảnh đi đâu. Ảnh gốc nằm cạnh chữ để dò và sửa từng dòng, chỗ cần xem kỹ được tô vàng. Bấm Mở trong Word rồi Xử lý văn bản. Tự xoay thẳng, khử bóng, nhận nhiều trang một lần.

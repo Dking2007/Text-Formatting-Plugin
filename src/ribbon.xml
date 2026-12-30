@@ -12,7 +12,7 @@
             <button id="nd30Kh" label="Kế hoạch" imageMso="CalendarInsert" tag="10-ke-hoach" onAction="Lenh"/>
             <button id="nd30Tb" label="Thông báo" imageMso="NewMailMessage" tag="07-thong-bao" onAction="Lenh"/>
           </menu>
-          <button id="nd30Da" label="Ảnh thành văn bản" imageMso="PictureInsertFromFile" tag="docanh" onAction="Lenh" screentip="Ảnh thành văn bản" supertip="Đọc ảnh chụp hoặc ảnh scan thành văn bản Word, ngay trên máy. Dùng biểu tượng riêng trên màn hình nền, có trong gói đầy đủ."/>
+          <button id="nd30Da" label="Ảnh thành văn bản" imageMso="PictureInsertFromFile" tag="docanh" onAction="Lenh" screentip="Ảnh thành văn bản" supertip="Đọc ảnh chụp, ảnh scan hoặc PDF thành văn bản Word, ngay trên máy. Khung mở bên phải trang. Có trong gói đầy đủ."/>
           <menu id="nd30Lk" label="Từ văn bản này" imageMso="Copy" screentip="Từ văn bản này" supertip="Nhân bản, trả lời, soạn tiếp hoặc viện dẫn. Số, ngày, cơ quan, trích yếu được lấy tự động.">
             <button id="nd30LkNhan" label="Nhân bản thành văn bản mới" imageMso="Copy" tag="lk:nhan" onAction="Lenh" screentip="Nhân bản thành văn bản mới" supertip="Bản mới giống hệt, để trống số và ngày ban hành. Bản gốc giữ nguyên."/>
             <button id="nd30LkTl" label="Soạn công văn trả lời" imageMso="Reply" tag="lk:traloi" onAction="Lenh" screentip="Soạn công văn trả lời" supertip="Điền sẵn nơi nhận và câu “trả lời Công văn số... ngày... của...”."/>

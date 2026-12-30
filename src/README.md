@@ -23,7 +23,12 @@ Nếu máy không cho chạy file `.cmd` thì cài tay: nhấn `Windows + R`, d�
 3. **Xem Word có báo lỗi gì:** Tùy chọn, Nâng cao, mục Chung, đánh dấu "Hiển thị lỗi giao diện người dùng của bổ trợ" (Show add-in user interface errors), rồi mở lại Word.
 4. Vẫn không được thì mở Issue, kèm ảnh cửa sổ cài, ảnh trang Phần bổ trợ và phiên bản Word.
 
-Gỡ phần đọc ảnh: xóa thư mục `%LOCALAPPDATA%\ND30-docanh` và biểu tượng Ảnh thành văn bản trên màn hình nền.
+Bộ cài gói đầy đủ làm thêm hai việc, chỉ cho tài khoản Windows đang dùng: khai báo khung đọc ảnh trong registry, và gỡ dấu "tải từ mạng" khỏi `ND30.DocAnh.dll`, vì Word không nạp file DLL còn dấu đó. File này chưa ký số, chỉ cài khi bạn tải từ trang Releases của dự án. Phần mềm diệt virus có thể hỏi hoặc chặn bước khai báo.
+
+Gỡ phần đọc ảnh: đóng Word, xóa thư mục `%LOCALAPPDATA%\ND30-docanh`, rồi xóa các khóa registry sau trong `HKEY_CURRENT_USER\Software`:
+
+- `Microsoft\Office\Word\Addins\ND30.DocAnh`
+- Trong `Classes` và cả trong `Classes\Wow6432Node`: `ND30.DocAnh`, `ND30.KhungDocAnh`, `CLSID\{6D8F3C52-0E0B-4C56-9A53-2D1F7C3B3001}`, `CLSID\{6D8F3C52-0E0B-4C56-9A53-2D1F7C3B3002}`
 
 Gỡ add-in: đóng Word, xóa `ND30.dotm` và thư mục `ND30-khung` trong Startup, xóa các file `ND30-*.dotx` trong Templates.
 
@@ -33,7 +38,7 @@ Gỡ add-in: đóng Word, xóa `ND30.dotm` và thư mục `ND30-khung` trong Sta
 
 - **Tạo văn bản:** chọn trong 64 khung, điền thông tin, kể cả Kính gửi và Nơi nhận. Lần đầu tool hỏi tên đơn vị, chỉ lưu trên máy.
 - **Gợi ý khi soạn** (từ bản 0.11.0): nhắc cách soạn phần đang đặt con trỏ. Gõ xong một đoạn rồi bấm Enter thì báo chỗ sai của đoạn đó, bấm **Sửa** để sửa, **Bỏ qua** để không nhắc nữa. Bấm nút để bật tắt cho văn bản đang mở, bấm mũi tên cạnh nút để chọn chế độ chung.
-- **Ảnh thành văn bản** (gói đầy đủ, từ bản 0.12.0): mở biểu tượng trên màn hình nền, hoặc kéo ảnh thả vào biểu tượng đó. Nhiều trang thì đặt tên file theo thứ tự. Dò từng dòng với ảnh, sửa ngay trong ô, rồi bấm **Mở trong Word**. File Word nằm cạnh ảnh đầu tiên, không ghi đè file có sẵn. Trong Word bấm **Xử lý văn bản**.
+- **Ảnh thành văn bản** (gói đầy đủ, trong Word từ bản 0.13.0): khung mở bên phải trang, nhận JPG, PNG, BMP, TIFF, PDF. Nhiều trang thì đặt tên file theo thứ tự. Trong lúc đọc vẫn soạn thảo được, muốn thôi thì bấm **Dừng**. Dò từng dòng với ảnh, sửa ngay trong ô; dòng có “……” là chỗ viết tay hoặc bỏ trống. Bấm **Đưa vào Word** thì chữ mở thành văn bản mới chưa đặt tên. Bỏ dấu ở **Xử lý thể thức luôn** nếu chỉ muốn lấy chữ.
 - **Chuyển phông cũ:** cho file gõ bằng `.VnTime`, `VNI-Times`. Làm trước Nhận diện, rồi đọc lại một lượt.
 - **Đổi số tự động:** cho file có số thứ tự do Word tự đánh. Làm trước Nhận diện.
 - **Nhận diện (file cũ):** tìm từng thành phần của văn bản để kiểm được đủ. Đoạn không chắc thì báo, bạn bấm **Gắn loại** để chọn. Hãy làm trên bản sao.

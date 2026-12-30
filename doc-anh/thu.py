@@ -1,8 +1,11 @@
-"""Đọc thử trang giả bằng DocAnh.exe trong thư mục đã đóng gói: python -X utf8 doc-anh/thu.py <thư mục ND30-docanh>"""
+"""Đọc thử trang giả bằng bộ đọc trong thư mục đã đóng gói: python -X utf8 doc-anh/thu.py <thư mục ND30-docanh>"""
 import pathlib, shutil, re, subprocess, sys, tempfile, time, unicodedata, zipfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+
+import goi
+import trang_gia as tg
 
 D = 300
 pt, mm = (lambda x: int(x * D / 72)), (lambda x: int(x * D / 25.4))
@@ -26,6 +29,11 @@ TRANG = [
                "Điều 4. Quyết định này có hiệu lực kể từ ngày ký. Các bộ phận chuyên môn và những người có tên tại Điều 1 chịu trách nhiệm thi hành Quyết định này./."],
          cuoi=(["Nơi nhận:", "- Như Điều 4;", "- Lưu: VT, HC."], ["TRƯỞNG PHÒNG", "Lê Thị Ví Dụ"])),
 ]
+
+
+DUNG = ["văn bản hành chính", "Nhà trường ban hành quy chế", "nhà trường phòng chống dịch", "trường khoa học", "đăng ký lưu trú", "vấn đề được nêu", "chủ đề các bài viết", "đổi chiều gió", "cần bỏ quy định cũ",
+        "đề nghị các đơn vị", "trình bày thể thức văn bản", "TRƯỜNG PHÒNG CHÁY", "Bản hành khúc", "chi, bộ phận", "số đề để thực hiện"]
+SAI = [("TRƯỚNG PHÒNG", "TRƯỞNG PHÒNG"), ("ĐƠN ĐÈ XUẤT", "ĐƠN ĐỀ XUẤT"), ("GIÁM ĐÓC", "GIÁM ĐỐC"), ("trước ngày 20 đề tổng hợp, báo cáo", "trước ngày 20 để tổng hợp, báo cáo"), ("Huân luyện viên", "Huấn luyện viên")]
 
 
 def phong(co, dam=False):
@@ -81,6 +89,14 @@ def chup(im, goc=3):
     return nhieu(ImageChops.multiply(x, bong).filter(ImageFilter.GaussianBlur(1)), 16)
 
 
+def scan_mau(im):
+    return im.resize((im.width * 2 // 3, im.height * 2 // 3), Image.LANCZOS).rotate(0.6, fillcolor="white", resample=Image.BICUBIC)
+
+
+def than(tep):
+    return zipfile.ZipFile(tep).read("word/document.xml").decode()
+
+
 def doc(tep):
     """[(chữ, ô thứ mấy trong bảng hoặc None)] theo thứ tự trong file."""
     x = zipfile.ZipFile(tep).read("word/document.xml").decode()
@@ -105,7 +121,7 @@ def sai(dung, ra):
 
 def chay(exe, ra, *anh):
     t = time.time()
-    p = subprocess.run([str(exe), "--ra", str(ra), *map(str, anh)], timeout=100)
+    p = subprocess.run([str(exe), str(ra), *map(str, anh)], timeout=100)
     return p.returncode, time.time() - t
 
 
@@ -115,8 +131,15 @@ def main():
         # Tên người dùng Windows có dấu thì mọi đường dẫn đều có dấu
         tam = pathlib.Path(tam) / "Nguyễn Thị Thử"
         shutil.copytree(sys.argv[1], tam / "bộ đọc")
-        exe, RA = tam / "bộ đọc" / "DocAnh.exe", tam
-        MUC = {"ro": (lambda x: x, 3), "scan": (scan, 3), "chup": (chup, 8), "chup-nghieng-trai": (lambda x: chup(x, -6), 8)}
+        exe, RA = tam / "bộ đọc" / "Chay.exe", tam
+        goi.bien_dich(exe, ["Chay.cs"], "exe", "x64")
+        # Phần sửa dấu: câu đúng phải giữ nguyên từng chữ, câu sai một dấu thì sửa
+        for moi, cu in ((DUNG, DUNG), ([b for _, b in SAI], [a for a, _ in SAI])):
+            (tam / "dau.txt").write_text("\n".join(cu), "utf8")
+            subprocess.run([str(exe), "--dau", str(tam / "dau.txt"), str(tam / "dau-ra.txt")], timeout=30, check=True)
+            for a, b in zip(moi, (tam / "dau-ra.txt").read_text("utf-8-sig").splitlines(), strict=True):
+                if a != b: hong.append(f"sửa dấu: cần “{a}”, ra “{b}”")
+        MUC = {"ro": (lambda x: x, 3), "scan": (scan, 3), "chup": (chup, 8), "chup-nghieng-trai": (lambda x: chup(x, -6), 8), "cong": (tg.cong, 8), "cong-manh": (lambda x: tg.cong(x, .03, (.06, .05)), 9)}
 
         def mot(v):
             ten, i = v
@@ -131,11 +154,42 @@ def main():
             bo_cuc = [sum(o == k for _, o in ra) for k in (0, 1, None)]
             can = [len(t["dau"][0]) + len(t["cuoi"][0]), len(t["dau"][1]) + len(t["cuoi"][1]), len(t["giua"]) + len(t["than"])]
             if n / tong * 100 > toi_da: loi.append(f"{ten} {i}: sai quá {toi_da}%")
-            if bo_cuc != can: loi.append(f"{ten} {i}: bố cục {bo_cuc}, cần {can}")
+            if bo_cuc != can: loi.append(f"{ten} {i}: bố cục {bo_cuc}, cần {can}: {[(s[:30], o) for s, o in ra]}")
             return f"{ten:18} trang {i}: sai {n}/{tong} = {n / tong * 100:.1f}%, {giay:.1f} giây {ds[:10]}", loi
 
         with ThreadPoolExecutor(3) as p:
             for dong, loi in p.map(mot, [(k, i) for k in MUC for i in (0, 1)]):
+                print(dong); hong += loi
+        # Danh sách có bảng: chữ phải vào đúng ô. Đơn điền tay: chữ in đủ, chỗ điền là "……", không lẫn chữ đoán bừa
+        BIEN = {"scan": scan_mau, "cong": tg.cong, "cong-manh": lambda x: tg.cong(x, .03, (.06, .05))}
+
+        def bang(ten):
+            anh, kq, loi = tam / f"bảng {ten}.jpg", RA / f"bang-{ten}.docx", []
+            BIEN[ten](tg.danh_sach()).save(anh, quality=82)
+            ma, giay = chay(exe, kq, anh)
+            if ma: return "", [f"bảng {ten}: " + pathlib.Path(f"{kq}.loi.txt").read_text("utf-8-sig")]
+            o = [[" ".join(re.findall(r"<w:t(?: [^>]*)?>([^<]*)", c)) for c in re.findall(r"<w:tc>.*?</w:tc>", h)] for h in re.findall(r"<w:tr>.*?</w:tr>", [b for b in re.findall(r"<w:tbl>.*?</w:tbl>", than(kq)) if "tblBorders" in b][0])]
+            if [len(h) for h in o] != [4] * 7: return f"bảng {ten}: {o}", [f"bảng {ten}: sai số hàng cột"]
+            lech = [(a, b) for x, y in zip(tg.DS_BANG, o) for a, b in zip(x, y) if a != b]
+            n, tong, ds = sai([*tg.DS_DAU[0], *tg.DS_DAU[1], *tg.DS_GIUA, *tg.DS_THAN, *sum(tg.DS_BANG, [])], [s for s, _ in doc(kq)])
+            if len(lech) > 3 or n / tong > .08: loi.append(f"bảng {ten}: sai {len(lech)} ô, {n}/{tong} từ")
+            return f"bảng {ten:13}: lệch {len(lech)}/28 ô, sai {n}/{tong} từ, {giay:.1f} giây {lech} {ds}", loi
+
+        def dien(v):
+            ten, muc = v
+            anh, kq, loi = tam / f"đơn {ten} {muc[2]}.jpg", RA / f"don-{ten}-{muc[2]}.docx", []
+            BIEN[ten](tg.don(muc)).save(anh, quality=82)
+            ma, giay = chay(exe, kq, anh)
+            if ma: return "", [f"đơn {ten}: " + pathlib.Path(f"{kq}.loi.txt").read_text("utf-8-sig")]
+            ra = [s for s, _ in doc(kq)]
+            in_ra = [*tg.DON_DAU[0], *tg.DON_DAU[1], "ĐƠN ĐỀ XUẤT", *(s for d in tg.DON for s, _ in d), *tg.DON_CUOI, "Đại tá Trần Văn Mẫu"]
+            n, tong, ds = sai(in_ra, ra); thua, _, dt = sai(ra, in_ra)
+            xanh = muc == tg.XANH; cho = " ".join(ra).count("……")
+            if n / tong > (.06 if xanh else .12) or thua > (6 if xanh else 12) or cho < 8: loi.append(f"đơn {ten}: sai {n}/{tong}, thừa {thua}, {cho} chỗ điền")
+            return f"đơn {ten:10} mực {'xanh' if xanh else 'đen '}: sai {n}/{tong} từ in, thừa {thua}, {cho} chỗ điền, {giay:.1f} giây {ds} {dt}", loi
+
+        with ThreadPoolExecutor(3) as p:
+            for dong, loi in [*p.map(bang, BIEN), *p.map(dien, [(k, m) for k in BIEN for m in (tg.XANH, tg.DEN)])]:
                 print(dong); hong += loi
         # Hai trang vào một file, đúng thứ tự
         ma, giay = chay(exe, RA / "hai-trang.docx", tam / "ảnh ro 0.jpg", tam / "ảnh ro 1.jpg")
@@ -147,11 +201,23 @@ def main():
         ve(TRANG[0]).rotate(90, expand=True).convert("RGB").save(tam / "exif.jpg", exif=ex)
         ma, _ = chay(exe, RA / "exif.docx", tam / "exif.jpg")
         if ma or "Nghị định số 30/2020" not in " ".join(s for s, _ in doc(RA / "exif.docx")): hong.append("không xoay theo EXIF")
+        # PDF scan hai trang, TIFF nhiều trang, trang nằm ngang không có EXIF
+        a, b = (scan(ve(x)).convert("RGB") for x in TRANG)
+        a.save(tam / "hai trang.pdf", save_all=True, append_images=[b], resolution=200)
+        a, b = a.copy(), b.copy()                             # lưu PDF để lại thông số nén trong ảnh, TIFF không nhận
+        a.save(tam / "hai trang.tif", save_all=True, append_images=[b])
+        a.rotate(90, expand=True).save(tam / "ngang.png")
+        for ten, can in (("hai trang.pdf", ["125/SNV", "48/QĐ"]), ("hai trang.tif", ["125/SNV", "48/QĐ"]), ("ngang.png", ["125/SNV", "Nghị định số 30/2020"])):
+            ma, giay = chay(exe, RA / (ten + ".docx"), tam / ten)
+            chu = " ".join(s for s, _ in doc(RA / (ten + ".docx"))) if not ma else ""
+            print(f"{ten}: {giay:.1f} giây")
+            if not 0 <= chu.find(can[0]) < chu.find(can[1]): hong.append(f"{ten}: đọc sai")
         # File xấu phải báo lỗi, không ra file Word
         (tam / "gia.jpg").write_text("không phải ảnh", "utf8")
+        (tam / "gia.pdf").write_text("không phải pdf", "utf8")
         Image.new("RGB", (1700, 2300), "white").save(tam / "trang.png")
         Image.new("RGB", (300, 300), "white").save(tam / "nho.png")
-        for ten in ("gia.jpg", "trang.png", "nho.png", "khong-co.png"):
+        for ten in ("gia.jpg", "gia.pdf", "trang.png", "nho.png", "khong-co.png"):
             kq = tam / (ten + ".docx")
             ma, _ = chay(exe, kq, tam / ten)
             loi = pathlib.Path(str(kq) + ".loi.txt")

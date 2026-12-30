@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/github/license/Dking2007/Text-Formatting-Plugin?label=gi%E1%BA%A5y%20ph%C3%A9p"></a>
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Phiên bản 0.12.0 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.12.0%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
+  <a href="CHANGELOG.md"><img alt="Phiên bản 0.13.0 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.13.0%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
   <img alt="Word trên Windows" src="https://img.shields.io/badge/Word-Windows-1D4B8F">
 </p>
 
@@ -69,11 +69,11 @@ Dùng được cả với **trang bìa báo cáo, đồ án**, là loại không
 
 ### Ảnh chụp thành văn bản
 
-Mở biểu tượng **Ảnh thành văn bản** trên màn hình nền, chọn ảnh. Tool đọc chữ ngay trên máy, đặt ảnh gốc cạnh chữ để bạn dò và sửa từng dòng. Bấm **Mở trong Word**, rồi bấm **Xử lý văn bản**.
+Bấm **Ảnh thành văn bản** trên tab Thể thức, khung mở bên phải trang. Chọn ảnh hoặc PDF scan. Tool đọc ngay trên máy, tự nắn ảnh cong, méo, giữ đúng bảng và tiêu đề hai cột. Dò lại từng dòng cạnh ảnh gốc, gõ vào chỗ viết tay, rồi bấm **Đưa vào Word**.
 
-<img src="docs/images/anh-thanh-van-ban.png" width="100%" alt="Cửa sổ Ảnh thành văn bản: cột trái là ảnh từng dòng, cột giữa là chữ đọc được sửa ngay trong ô, cột phải nêu chữ và số cần xem kỹ">
+<img src="docs/images/anh-thanh-van-ban.png" width="70%" alt="Khung Ảnh thành văn bản trong Word: cột trái là ảnh từng dòng, cột giữa là chữ đọc được sửa ngay trong ô, cột phải nêu chữ và số cần xem kỹ">
 
-*Có từ bản 0.12.0, nằm trong gói `ND30-day-du.zip`. Máy đọc vẫn nhầm vài từ mỗi trang, nên phải dò lại.*
+*Nằm trong Word từ bản 0.13.0, có trong gói `ND30-day-du.zip`. Máy đọc vẫn nhầm vài từ mỗi trang, nên phải dò lại.*
 
 ### Cứu công văn cũ bị vỡ chữ
 
@@ -126,6 +126,7 @@ Soát chính tả không cần mạng. Hộp công cụ có 24 việc lặt vặ
 | | Gợi ý khi soạn | Nhắc cách soạn theo vị trí con trỏ và báo lỗi của đoạn vừa gõ. Có ba chế độ: tự động, luôn bật, luôn tắt (từ bản 0.11.0) |
 | **2. Xử lý** | **Xử lý văn bản** | Một nút làm hết: chấp nhận sửa đổi, chuyển phông cũ và chữ vỡ, nhận diện, về một phông, dọn khoảng trắng, sửa chính tả, sửa thể thức, kiểm lại. Xong thì kể đã sửa gì và còn gì cần bạn quyết. Hoàn tác được cả lượt |
 | | Chỉ kiểm tra | Liệt kê lỗi mà không sửa, bấm từng mục để tới đúng chỗ |
+| | Soát mâu thuẫn, nằm trong Chỉ kiểm tra | Báo số tiền lệch phần bằng chữ, ngày không có thật, thứ lệch ngày, dẫn tới Điều hoặc Phụ lục không có. Không tự sửa |
 | | Soát chính tả | Duyệt từng chữ nghi sai, chữ tool không chắc thì không tự sửa |
 | | Làm từng bước, Gắn loại | Chạy riêng từng bước, hoặc tự chọn loại cho đoạn tool không chắc |
 | **3. Hoàn tất** | Kiểm trước khi gửi | Ghi chú, chữ ẩn, thông tin người soạn, chỗ tô sáng còn sót. Có nút chấp nhận sửa đổi và xuất PDF |
@@ -212,10 +213,11 @@ python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 | Bộ cài: 5 tình huống trong môi trường giả | Đạt |
 | Tab hiện trong Word thật | Đạt, bản 0.5.1 |
 | Hộp thoại trong Word thật | Đạt, bản 0.5.4 |
-| Tự kiểm trong Word thật, mã 0.12.0 | Đạt 21 nhóm chức năng và 64 khung |
+| Tự kiểm trong Word thật, mã 0.13.0 | Đạt 22 nhóm chức năng và 64 khung |
+| Khung đọc ảnh trong Word 64 bit: mở từ tab, đọc PDF 2 trang, đưa vào Word, xử lý thể thức, đóng Word | Đạt |
 | 64 văn bản bị làm hỏng ngẫu nhiên phông, bảng mã, cỡ chữ, lề | Cả 64 về đúng từng chữ, bấm Xử lý lần hai không đổi gì thêm |
 | Gợi ý khi soạn: gõ phím thật, bấm Sửa, đóng văn bản | Đạt. Xét một đoạn trong văn bản 32 trang mất trung bình 0,02 giây |
-| Ảnh thành văn bản: 24 ảnh giả nghiêng tới 9 độ, bóng tối, mờ; ảnh xoay theo EXIF, file hỏng, thư mục có dấu | Đạt, bố cục đúng cả 24 |
+| Ảnh thành văn bản: 21 ảnh giả gồm công văn, quyết định, danh sách có bảng, đơn điền tay; chụp nghiêng, cong, méo trên mặt bàn, có dấu đỏ và chữ ký. PDF, TIFF nhiều trang, trang nằm ngang, file hỏng | Đạt |
 | Bộ chuẩn: học từ văn bản mẫu, xuất, xóa rồi nhập lại | Đạt, bản 0.10.0. Chưa thử giữa hai máy |
 | Trang bìa: học 5 bìa giả, xử lý bìa thứ sáu bị sai | Nhận đúng các dòng, chữ và màu chữ giữ nguyên. Chưa thử với bìa thật của trường nào |
 | Gộp hai bộ khung học riêng | Ra đúng quy tắc như học tất cả một chỗ: 86 quy tắc của bìa, 72 của công văn |
@@ -223,7 +225,7 @@ python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 
 ## Giới hạn
 
-- Ảnh thành văn bản: chỉ nhận ảnh chữ in (JPG, PNG, BMP, TIFF). Chưa đọc được PDF scan, bảng kẻ khung, con dấu đè lên chữ, chữ viết tay. Trên ảnh giả, từ sai chiếm 1,4 đến 2,2% với ảnh rõ và ảnh scan, 2,2 đến 6,1% với ảnh kiểu điện thoại; chưa đo trên ảnh chụp thật. Hay nhầm dấu, và có chỗ sai mà không được tô vàng. Chương trình chưa ký số nên Windows hoặc phần mềm diệt virus có thể cảnh báo; máy cơ quan thì hỏi bộ phận CNTT, đừng tắt phần bảo vệ. Cần Windows 10 bản 1903 trở lên.
+- Ảnh thành văn bản: chỉ đọc chữ in. **Chữ viết tay không đọc được**, chỗ đó để “……” cho bạn gõ. Bảng không kẻ khung và sơ đồ chưa giữ được bố cục. Trên ảnh giả, từ sai chiếm khoảng 0 đến 5% với chữ in; chưa đo trên ảnh chụp thật. Hay nhầm dấu ở chữ in hoa, và có chỗ sai mà không được tô
 - Bộ chuẩn: chỉ học những gì đo được (cỡ chữ, lề, thụt, giãn, cách đoạn, các phần có mặt, người ký và nơi nhận lặp lại), không hiểu nội dung. File chuẩn sai thì quy tắc cũng sai theo, nên xem lại bảng quy tắc. Số đo nằm trong registry của máy, muốn đưa sang máy khác thì bấm Xuất bộ khung. File bộ khung có tên cơ quan và địa danh; mẫu gửi kèm còn nguyên chữ cố định trong mẫu.
 - Trang bìa: chỉ sửa phông, cỡ, đậm, nghiêng, căn, thụt và lề trang. Dòng trống, khung viền, cỡ ảnh, phần bị thiếu, tràn sang trang 2 thì chỉ báo. Không so vị trí dòng với đáy trang. Bìa làm bằng hộp chữ chưa đọc được.
 - Gợi ý khi soạn: chỉ xét khi rời đoạn (Enter, mũi tên, bấm chuột), không xét từng chữ đang gõ.

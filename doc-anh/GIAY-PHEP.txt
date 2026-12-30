@@ -10,5 +10,5 @@ Thu muc nay gom phan mem cua ben khac, giu nguyen nhu ban goc:
   ban co the thay bang ban khac. Ma nguon va cach dung cua dung cac ban nay (goi mingw-w64-clang-x86_64-*):
   https://packages.msys2.org va https://repo.msys2.org/mingw/sources/
 
-DocAnh.exe la cua du an ND30, giay phep MIT. Ma nguon: doc-anh/DocAnh.cs
+ND30.DocAnh.dll la cua du an ND30, giay phep MIT. Ma nguon: thu muc doc-anh
 https://github.com/Dking2007/Text-Formatting-Plugin

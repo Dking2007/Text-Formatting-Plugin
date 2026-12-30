@@ -9,8 +9,8 @@ Public Sub ChayTuKiem()
     Dim i As Long, kq As String, s As String, hong As Long, x As Variant, kh() As String, n As Long, bd As Double
     bd = Timer
     dangThu = True
-    For i = 1 To 21
-        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 22"
+    For i = 1 To 22
+        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 23"
         s = ThuBuoc(i)
         If s <> "" Then hong = hong + 1
         kq = kq & IIf(s = "", "Đạt: ", "LỖI: ") & TenBuoc(i) & IIf(s = "", "", ". " & s) & vbCr
@@ -18,7 +18,7 @@ Public Sub ChayTuKiem()
     For Each x In Split(MoiKhung(), vbLf)
         kh = Split(x, "|")
         n = n + 1
-        Application.StatusBar = "ND30 đang tự kiểm, bước 22 trên 22, khung thứ " & n
+        Application.StatusBar = "ND30 đang tự kiểm, bước 23 trên 23, khung thứ " & n
         s = ThuKhung(kh)
         If s <> "" Then
             hong = hong + 1
@@ -34,7 +34,7 @@ End Sub
 
 Private Function TenBuoc(ByVal i As Long) As String
     TenBuoc = Choose(i, "mã hóa chữ Việt", "đọc số ra chữ", "hộp Tạo văn bản và Thông tin đơn vị", "chuẩn hóa và hoàn tác", _
-        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem", "hộp công cụ", "Mẫu của tôi", "chữ vỡ và các bảng mã", "xử lý một lượt", "nhân bản, viện dẫn", "bộ chuẩn tự học", "xuất, nhập bộ khung", "gợi ý khi soạn", "trang bìa, gộp số đo")
+        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem", "hộp công cụ", "Mẫu của tôi", "chữ vỡ và các bảng mã", "xử lý một lượt", "nhân bản, viện dẫn", "bộ chuẩn tự học", "xuất, nhập bộ khung", "gợi ý khi soạn", "trang bìa, gộp số đo", "soát mâu thuẫn")
 End Function
 
 Private Sub Can(ByVal dung As Boolean, ByVal s As String)
@@ -103,6 +103,7 @@ Private Function ThuBuoc(ByVal i As Long) As String
         Case 19: ThuChiaSe
         Case 20: ThuGoiY
         Case 21: ThuBia
+        Case 22: ThuMauThuan
     End Select
     kq = thuGhi
 Xong:
@@ -113,6 +114,32 @@ Hong:
     kq = Err.Description & ". " & thuGhi
     Resume Xong
 End Function
+
+' Mục báo phải trỏ đúng chữ sai, kể cả trong bảng. Đoạn có trường thì được trỏ cả đoạn, không được trỏ lệch
+Private Sub ThuMauThuan()
+    Dim l As clsLoi, r As Range, thay As String, nhac As String, x As Variant
+    MoTam "Kinh phí 1.250.000 đồng (bằng chữ: Một triệu hai trăm nghìn đồng)." & vbCr & "Họp ngày 30/02/2026." & vbCr & "Trang , hạn 31/6/2026." & vbCr & "Kinh phí 2.000 đồng (bằng chữ: Hai nghìn đồng), họp ngày 28/02/2026." & vbCr & "Báo cáo trước ngày 15/13/2026." & vbCr
+    tam.Fields.Add tam.Range(tam.Paragraphs(3).Range.Start + 6, tam.Paragraphs(3).Range.Start + 6), wdFieldPage
+    tam.Tables.Add tam.Paragraphs(tam.Paragraphs.Count).Range, 1, 2
+    tam.Tables(1).Cell(1, 2).Range.Text = "Nộp ngày 31/4/2026"
+    Can GanTay(tam, tam.Paragraphs, "NoiDung") = "", "không gắn được loại"
+    For Each l In KiemTraVanBan(tam)
+        If l.Ma = "tien_chu" Or l.Ma = "ngay_sai" Then
+            nhac = nhac & "[" & l.Dang & ": " & l.Dung & "]"
+            For Each r In l.Vung
+                thay = thay & "[" & r.Text & "]"
+            Next
+        End If
+    Next
+    For Each x In Split("[1.250.000 đồng (bằng chữ: Một triệu hai trăm nghìn đồng)]|[30/02/2026]|31/6/2026|[31/4/2026]", "|")
+        Can InStr(1, thay, x, vbBinaryCompare) > 0, "không trỏ tới " & x & ", chỉ có " & thay
+    Next
+    ' Hai ngày sai khác nhau phải ra hai mục, mỗi mục một lời nhắc
+    For Each x In Split("[30/02/2026: Tháng 2 chỉ có 28 ngày]|[15/13/2026: Không có tháng 13]", "|")
+        Can InStr(1, nhac, x, vbBinaryCompare) > 0, "thiếu lời nhắc " & x & ", chỉ có " & nhac
+    Next
+    Can InStr(1, thay, "2.000", vbBinaryCompare) = 0 And InStr(1, thay, "28/02", vbBinaryCompare) = 0, "báo oan: " & thay
+End Sub
 
 Private Sub MoCongVan()
     Dim x As Variant, kh() As String

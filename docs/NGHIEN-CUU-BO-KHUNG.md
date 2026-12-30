@@ -38,19 +38,20 @@ Nguồn: [ĐH Cần Thơ, 2023-2024](https://coe.ctu.edu.vn/ktd/images/upload/bi
 
 Phụ lục I Nghị định 30, Phần II, có tiêu chuẩn cho văn bản số hóa: PDF 1.4 trở lên, ảnh màu, tối thiểu 200 dpi, tỷ lệ 100% ([nguồn](https://vanban.vcci.com.vn/hm_content/uploads/van-ban/ND_30-2020-ND-CP_Phu_luc.pdf)).
 
-**Cách làm (30/12/2026):** cửa sổ riêng **Ảnh thành văn bản**, đi cùng add-in trong gói đầy đủ.
+**Cách làm (từ 0.13.0):** một khung gắn bên phải trang trong Word, mã ở [doc-anh/](../doc-anh/).
 
-1. Mở biểu tượng trên màn hình nền, chọn một hoặc nhiều ảnh. Trang xếp theo tên file, trang 2 đứng trước trang 10.
-2. Tesseract đọc ngay trên máy, không gửi ảnh ra ngoài.
-3. Cửa sổ hiện ảnh gốc của từng dòng cạnh chữ đọc được. Sửa thẳng trong ô, chỗ cần xem kỹ được tô vàng. Số, ngày tháng luôn được tô.
-4. Bấm **Mở trong Word**, rồi bấm **Xử lý văn bản**. Đây là dựng lại theo quy tắc, không phải chép y hệt hình ảnh.
+1. `Nan.cs`: tìm tờ giấy trên mặt bàn, bỏ bóng, tách mực xanh và dấu đỏ, xoay thẳng. Mỗi dòng chữ in vốn thẳng, nên tìm một mặt cong trơn sao cho trừ đi thì mọi dòng nằm ngang; làm tương tự cho hai lề và nét kẻ dọc của bảng.
+2. `BoCuc.cs`: tự tìm bảng, cột, dòng. Bản 0.12.0 để Tesseract tự chia, trên ảnh thật nó trộn hai cột tiêu đề và làm vỡ bảng.
+3. `BoDoc.cs`: đưa từng dòng cho Tesseract. Chữ không ghép được thành âm tiết tiếng Việt mà nằm trên chỗ chấm chấm, hoặc liền nhau cả cụm, thì coi là viết tay và để “……”.
+4. `Khung.cs`: khung trong Word, một add-in COM. Nút trên tab gọi nó, Word chỉ nạp từ lần bấm đầu tiên.
 
-**Vì sao không gọi từ add-in.** Dự tính ban đầu là một nút trong Word tự chạy bộ đọc. Bản thử như vậy làm phần mềm diệt virus trên máy phát triển coi cả `ND30.dotm` là mã độc, vì macro dùng công cụ hệ thống để chạy chương trình khác là cách mã độc hay dùng. Chỉnh mã cho lọt máy quét là việc không nên làm, nên phần đọc ảnh tách hẳn ra. Cách này cũng không đụng quy tắc cấm ứng dụng Office tạo chương trình con ([nguồn](https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-reference#block-all-office-applications-from-creating-child-processes)).
+**Vì sao không chạy chương trình ngoài.** Bản thử đầu tiên dùng macro gọi công cụ hệ thống để chạy bộ đọc, phần mềm diệt virus trên máy phát triển coi cả `ND30.dotm` là mã độc. Bản 0.12.0 tách thành cửa sổ riêng nên bất tiện. Bản 0.13.0 nạp thẳng thư viện Tesseract trong tiến trình Word nên không phải chạy chương trình nào. Word 32 bit không nạp được thư viện 64 bit, chỉ khi đó khung mới gọi `tesseract.exe`; máy có quy tắc cấm Office tạo chương trình con thì đường này bị chặn ([nguồn](https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-reference#block-all-office-applications-from-creating-child-processes)).
 
 **Ràng buộc**
 
-- Bản đầu chỉ nhận ảnh. PDF scan, bảng, con dấu, chữ ký và chữ viết tay để sau.
-- `DocAnh.exe` chưa ký số nên Windows có thể cảnh báo khi mở, máy cơ quan có thể chặn. Khi đó hỏi bộ phận CNTT.
+- Chữ viết tay: Tesseract không đọc được, và dự án chưa tìm bộ đọc riêng cho chữ viết tay. Vì vậy chỉ tách ra và để người dùng gõ.
+- PDF vẽ bằng thư viện có sẵn của Windows 10 trở lên, nhưng vẽ bằng CPU (`VePdf.cs`). Cách vẽ thường dùng card đồ họa: trên máy phát triển (Intel UHD), đọc PDF trong Word rồi để một lúc mới đóng thì tiến trình Word nằm lại, ngốn một nhân CPU và không tắt được. Đổi sang vẽ bằng CPU thì thử 4 lần không gặp lại.
+- `ND30.DocAnh.dll` chưa ký số, máy cơ quan có thể chặn. Khi đó hỏi bộ phận CNTT.
 
 **Đóng gói:** hai gói. `ND30-day-du.zip` có bộ đọc, `ND30.zip` là gói nhẹ. Bộ đọc là file riêng, bộ cài chép vào `%LOCALAPPDATA%\ND30-docanh`, không nhét vào `.dotm`. Gói đầy đủ do GitHub Actions dựng từ bộ cài Tesseract chính thức, có so mã SHA-256. Giấy phép: xem [doc-anh/GIAY-PHEP.txt](../doc-anh/GIAY-PHEP.txt). Bốn thư viện theo LGPL nằm ở file `.dll` riêng nên thay được.
 
@@ -63,7 +64,7 @@ Phụ lục I Nghị định 30, Phần II, có tiêu chuẩn cho văn bản s�
 | Như chụp điện thoại: nghiêng, bóng tối, mờ | 385 (87%) |
 | Vẫn ảnh đó, đã khử bóng, xoay thẳng và phóng to | 23 (5,2%) |
 
-Bảng trên là bản thử đầu tiên bằng Python. Chương trình đi kèm add-in, `doc-anh/DocAnh.cs`, đo lại cùng ngày: ảnh rõ sai 1,4 đến 1,7% số từ, ảnh scan 1,4 đến 2,2%, 24 ảnh giả chụp điện thoại nghiêng tới 9 độ sai 2,6 đến 6,1%. Khoảng 3 giây mỗi trang. Bài thử: `doc-anh/thu.py`.
+Bảng trên là bản thử đầu tiên bằng Python. Chương trình trong bản 0.12.0 đo lại cùng ngày: ảnh rõ sai 1,4 đến 1,7% số từ, ảnh scan 1,4 đến 2,2%, 24 ảnh giả chụp điện thoại nghiêng tới 9 độ sai 2,6 đến 6,1%. Khoảng 3 giây mỗi trang. Bài thử: `doc-anh/thu.py`.
 
 - Phần lớn từ sai là nhầm dấu: "để" thành "đề", "TỈNH" thành "TÍNH", "ĐỐC" thành "ĐÓC". Một phần khác chỉ là dính dấu cách, như "VT,HC.".
 - **Độ tin cậy do Tesseract báo không đủ để tìm chỗ sai.** Ở ảnh chụp đã làm sạch, trong 19 từ đọc ra không khớp chỉ có 7 từ dưới 80 điểm. "đề" đọc nhầm từ "để" vẫn được 95 đến 97 điểm. Vì vậy phải kèm luật ngữ cảnh, và hiện ảnh gốc cạnh chữ để người dùng đọc soát cả trang.

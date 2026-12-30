@@ -453,6 +453,7 @@ Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
         End If
     Next
     KetLoGic kq, doc
+    KiemMauThuan kq, doc
     KiemThieu kq, doc, he
     KiemToSang kq, doc
     KiemBang kq, doc
