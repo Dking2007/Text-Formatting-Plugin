@@ -78,6 +78,8 @@
             <button id="nd30GNoiNhan" label="Chữ “Nơi nhận:”" tag="gan:NoiNhan" onAction="Lenh"/>
             <button id="nd30GNoiNhanMuc" label="Danh sách nơi nhận" tag="gan:NoiNhanMuc" onAction="Lenh"/>
           </menu>
+          <button id="nd30Tm" label="Soát cả thư mục" imageMso="FileOpen" tag="thumuc" onAction="Lenh" screentip="Soát cả thư mục" supertip="Chọn một thư mục, tool kiểm thể thức, mâu thuẫn và chính tả của từng văn bản rồi ghi ra một bảng chung. Không sửa file nào."/>
+          <button id="nd30Ss" label="So hai bản" imageMso="ReviewCompareTwoVersions" tag="sosanh" onAction="Lenh" screentip="So bản dự thảo với bản trình ký" supertip="Chọn hai file, tool ghi ra bảng chữ, số, ngày nào đã đổi, đoạn nào thêm, bớt hoặc chuyển chỗ. Không xét định dạng, không sửa file nào."/>
         </group>
         <group id="nd30Xong" label="3. Hoàn tất" imageMso="FileDocumentInspect">
           <button id="nd30Cc_soat_guib" label="Kiểm trước khi gửi" imageMso="FileDocumentInspect" tag="cc:soat_gui" onAction="Lenh"/>

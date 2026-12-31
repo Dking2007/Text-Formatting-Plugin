@@ -1,5 +1,14 @@
 # Lịch sử thay đổi
 
+## 0.13.1, thử nghiệm, 31/12/2026
+
+- Ảnh thành văn bản: dòng chữ in chỉ có ngày tháng, “- Lưu: VT, HC.”, “Số: …” và chức vụ như “TRƯỞNG PHÒNG” không còn bị coi nhầm là chữ viết tay rồi thành “……” khi ảnh hơi mờ hoặc cong. Chữ máy đọc chưa chắc vẫn được nhắc để bạn xem lại.
+- **Soát cả thư mục.** Chọn một thư mục, tool kiểm thể thức, mâu thuẫn và chính tả của từng văn bản rồi ghi ra một bảng chung, bấm tên là mở file. Chỉ đọc, không sửa file nào. File hỏng hoặc có mật khẩu thì ghi rõ. Bấm Dừng lúc nào cũng được.
+- **So hai bản.** Chọn bản dự thảo và bản trình ký, tool ghi ra bảng chữ, số, ngày nào đã đổi, đoạn nào thêm, bớt hoặc chuyển chỗ, kèm trang và Điều. Có xét bảng, chú thích, đầu trang, chân trang, số đánh tự động. Không xét định dạng, không sửa file nào.
+- **Sửa một lỗi làm Word sập lúc đóng** sau khi tool đã nhận diện nhiều văn bản cũ. Dòng mã gây lỗi có từ các bản trước.
+- **Gỡ sạch bằng một nút.** Vào Cài đặt của Windows, mục Ứng dụng, tìm ND30 rồi bấm Gỡ cài đặt, hoặc chạy `Go-cai-dat-ND30.cmd`. Mẫu của tôi, bộ chuẩn, từ điển và khung riêng được giữ lại, muốn xóa cả thì gõ `XOA`.
+- **Bộ cài nói rõ khi bị từ chối:** ghi đúng mục bị chặn, cho biết phần nào vẫn dùng được và hỏi có thử lại không.
+
 ## 0.13.0, thử nghiệm, 31/12/2026
 
 - **Ảnh thành văn bản nằm hẳn trong Word.** Bấm nút trên tab Thể thức, khung mở ngay bên phải trang. Chọn ảnh, dò lại, bấm Đưa vào Word là xong, tự xử lý thể thức luôn. Không còn cửa sổ và biểu tượng riêng.

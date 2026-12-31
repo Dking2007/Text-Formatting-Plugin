@@ -8,7 +8,7 @@ Cần Word trên Windows.
 
 1. Tải `ND30-day-du.zip` (có đọc ảnh) hoặc `ND30.zip` (gói nhẹ) ở mục [Releases](https://github.com/Dking2007/Text-Formatting-Plugin/releases). Bấm chuột phải vào file, chọn **Giải nén tất cả**.
 2. Đóng hết cửa sổ Word.
-3. Mở thư mục vừa giải nén, chạy `Cai-dat-ND30.cmd`. Đây là file chữ, mở bằng Notepad xem được nó làm gì. Nó chỉ chép file và đọc vài thông tin về Word, không sửa cài đặt nào.
+3. Mở thư mục vừa giải nén, chạy `Cai-dat-ND30.cmd`. Đây là file chữ, mở bằng Notepad xem được nó làm gì. Nó chép file, đọc vài thông tin về Word và ghi mục gỡ cài đặt cho tài khoản Windows đang dùng. Nó không sửa cài đặt nào sẵn có của Word.
 4. Mở Microsoft Word. Tab **Thể thức** nằm sau tab Xem lại.
 
 Nếu máy không cho chạy file `.cmd` thì cài tay: nhấn `Windows + R`, dán `%APPDATA%\Microsoft\Word\Startup` rồi Enter, chép `ND30.dotm` vào đó. Rồi mở `%APPDATA%\Microsoft\Templates` và chép các file `ND30-*.dotx` trong thư mục `ND30-khung` vào. Để sai chỗ thì Word chặn khung tải từ mạng.
@@ -23,14 +23,15 @@ Nếu máy không cho chạy file `.cmd` thì cài tay: nhấn `Windows + R`, d�
 3. **Xem Word có báo lỗi gì:** Tùy chọn, Nâng cao, mục Chung, đánh dấu "Hiển thị lỗi giao diện người dùng của bổ trợ" (Show add-in user interface errors), rồi mở lại Word.
 4. Vẫn không được thì mở Issue, kèm ảnh cửa sổ cài, ảnh trang Phần bổ trợ và phiên bản Word.
 
-Bộ cài gói đầy đủ làm thêm hai việc, chỉ cho tài khoản Windows đang dùng: khai báo khung đọc ảnh trong registry, và gỡ dấu "tải từ mạng" khỏi `ND30.DocAnh.dll`, vì Word không nạp file DLL còn dấu đó. File này chưa ký số, chỉ cài khi bạn tải từ trang Releases của dự án. Phần mềm diệt virus có thể hỏi hoặc chặn bước khai báo.
+Bộ cài gói đầy đủ làm thêm hai việc, chỉ cho tài khoản Windows đang dùng: khai báo khung đọc ảnh trong registry, và gỡ dấu "tải từ mạng" khỏi `ND30.DocAnh.dll`, vì Word không nạp file DLL còn dấu đó. File này chưa ký số, chỉ cài khi bạn tải từ trang Releases của dự án. Phần mềm diệt virus có thể hỏi hoặc chặn bước khai báo. Khi đó bộ cài ghi rõ mục nào bị từ chối và hỏi có thử lại không; bỏ qua thì chỉ nút **Ảnh thành văn bản** không dùng được.
 
-Gỡ phần đọc ảnh: đóng Word, xóa thư mục `%LOCALAPPDATA%\ND30-docanh`, rồi xóa các khóa registry sau trong `HKEY_CURRENT_USER\Software`:
+### Gỡ
 
-- `Microsoft\Office\Word\Addins\ND30.DocAnh`
-- Trong `Classes` và cả trong `Classes\Wow6432Node`: `ND30.DocAnh`, `ND30.KhungDocAnh`, `CLSID\{6D8F3C52-0E0B-4C56-9A53-2D1F7C3B3001}`, `CLSID\{6D8F3C52-0E0B-4C56-9A53-2D1F7C3B3002}`
+Đóng Word, vào **Cài đặt** của Windows, mục **Ứng dụng**, tìm **ND30** rồi bấm **Gỡ cài đặt**. Hoặc chạy `Go-cai-dat-ND30.cmd` trong thư mục đã giải nén. Bản cài từ 0.13.0 trở về trước cũng gỡ được bằng file này.
 
-Gỡ add-in: đóng Word, xóa `ND30.dotm` và thư mục `ND30-khung` trong Startup, xóa các file `ND30-*.dotx` trong Templates.
+Mẫu của tôi, bộ chuẩn, từ điển, tên đơn vị và khung riêng được **giữ lại**, cài lại là có ngay. Muốn xóa cả những thứ đó thì gõ `XOA` khi được hỏi, xóa rồi không lấy lại được.
+
+Còn mục nào không xóa được thì cửa sổ ghi rõ. Đóng Word rồi chạy lại.
 
 Đừng bật "Enable all macros" hay tắt phần mềm diệt virus để cài. Nếu máy cơ quan chặn, hãy hỏi bộ phận CNTT. Nếu Word báo lỗi, mở Issue kèm ảnh chụp thông báo và phiên bản Word. Đừng gửi công văn thật.
 
@@ -50,6 +51,8 @@ Gỡ add-in: đóng Word, xóa `ND30.dotm` và thư mục `ND30-khung` trong Sta
 - **Chuẩn hóa:** sửa mọi lỗi định dạng, giữ nguyên chữ. Ctrl+Z một lần là hoàn tác.
 
 - **Soát chính tả:** liệt kê chữ nghi sai, mỗi chữ kèm câu chứa nó. Bấm **Sửa hết … chữ** để sửa một lượt mọi chữ có gợi ý chắc, hoặc dùng **Sửa chỗ này**, **Sửa cả … chỗ**, **Bỏ qua chữ này**, **Thêm vào từ điển** để không báo lại nữa.
+- **Soát cả thư mục** (từ bản 0.13.1): chọn một thư mục rồi bấm **Bắt đầu soát**. Xong thì mở một bảng ghi số chỗ phải sửa, cần xem, chữ nghi sai của từng văn bản, giữ Ctrl rồi bấm vào tên để mở. File được mở chỉ đọc nên không bị đổi. Không soát thư mục con. Trong lúc soát thì chưa gõ được trong Word, muốn thôi thì bấm **Dừng**. Bảng chưa được lưu, muốn giữ thì bấm lưu.
+- **So hai bản** (từ bản 0.13.1): chọn **Bản dự thảo** và **Bản trình ký** rồi bấm **So hai bản**. Văn bản đang mở được điền sẵn vào ô Bản trình ký. Bảng kết quả ghi trang, Điều, loại thay đổi, chữ bỏ thì gạch ngang, chữ mới thì đậm; đổi số, ngày được tô đỏ. File còn theo dõi thay đổi thì so như đã chấp nhận hết. Không xét định dạng, hình ảnh, khoảng trắng, và không đọc được bản scan hay PDF. Một đoạn bị tách làm hai được ghi thành một chỗ đổi và một đoạn thêm.
 - **Tự sửa chính tả:** sửa ngay mọi chữ có gợi ý chắc rồi liệt kê những chữ đã sửa. **Hoàn tác** hoặc Ctrl+Z một lần là trả lại.
 - **Hộp công cụ:** 24 công cụ chia năm nhóm. Công cụ có nhãn **Bôi đen** thì phải bôi đen phần cần làm trước. Công cụ về bảng chỉ sửa bảng đang đặt con trỏ, con trỏ ở ngoài thì sửa mọi bảng có kẻ khung. Mục lục và Giữ khối chữ ký cần bấm **Nhận diện** trước.
 

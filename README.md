@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/github/license/Dking2007/Text-Formatting-Plugin?label=gi%E1%BA%A5y%20ph%C3%A9p"></a>
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Phiên bản 0.13.0 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.13.0%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
+  <a href="CHANGELOG.md"><img alt="Phiên bản 0.13.1 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.13.1%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
   <img alt="Word trên Windows" src="https://img.shields.io/badge/Word-Windows-1D4B8F">
 </p>
 
@@ -128,6 +128,8 @@ Soát chính tả không cần mạng. Hộp công cụ có 24 việc lặt vặ
 | | Chỉ kiểm tra | Liệt kê lỗi mà không sửa, bấm từng mục để tới đúng chỗ |
 | | Soát mâu thuẫn, nằm trong Chỉ kiểm tra | Báo số tiền lệch phần bằng chữ, ngày không có thật, thứ lệch ngày, dẫn tới Điều hoặc Phụ lục không có. Không tự sửa |
 | | Soát chính tả | Duyệt từng chữ nghi sai, chữ tool không chắc thì không tự sửa |
+| | Soát cả thư mục | Kiểm mọi văn bản trong một thư mục, ghi ra một bảng lỗi chung, không sửa file nào |
+| | So hai bản | Chỉ ra chữ, số, ngày nào đã đổi giữa bản dự thảo và bản trình ký, không sửa file nào |
 | | Làm từng bước, Gắn loại | Chạy riêng từng bước, hoặc tự chọn loại cho đoạn tool không chắc |
 | **3. Hoàn tất** | Kiểm trước khi gửi | Ghi chú, chữ ẩn, thông tin người soạn, chỗ tô sáng còn sót. Có nút chấp nhận sửa đổi và xuất PDF |
 | **Công cụ** | Hộp công cụ | Chữ hoa, chữ thường, bảng, ảnh, trang ngang, mục lục, đọc số ra chữ |
@@ -178,7 +180,7 @@ Cần Word trên Windows.
 2. Đóng Word, chạy `Cai-dat-ND30.cmd` trong thư mục đó và đọc các dòng nó báo.
 3. Mở Microsoft Word. Tab **Thể thức** nằm sau tab Xem lại. [Không thấy tab?](src/README.md#không-thấy-tab-thể-thức)
 
-Cách gỡ và việc nên thử lần đầu: [hướng dẫn cài và dùng](src/README.md). Không cần tắt phần mềm diệt virus hay hạ mức bảo mật của Word.
+Muốn gỡ: vào Cài đặt của Windows, mục Ứng dụng, tìm **ND30** rồi bấm Gỡ cài đặt. Mẫu bạn tự lưu được giữ lại. Chi tiết và việc nên thử lần đầu: [hướng dẫn cài và dùng](src/README.md). Không cần tắt phần mềm diệt virus hay hạ mức bảo mật của Word.
 
 ### Dùng với WPS
 
@@ -213,7 +215,7 @@ python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 | Bộ cài: 5 tình huống trong môi trường giả | Đạt |
 | Tab hiện trong Word thật | Đạt, bản 0.5.1 |
 | Hộp thoại trong Word thật | Đạt, bản 0.5.4 |
-| Tự kiểm trong Word thật, mã 0.13.0 | Đạt 22 nhóm chức năng và 64 khung |
+| Tự kiểm trong Word thật, mã 0.13.1 | Đạt 24 nhóm chức năng và 64 khung |
 | Khung đọc ảnh trong Word 64 bit: mở từ tab, đọc PDF 2 trang, đưa vào Word, xử lý thể thức, đóng Word | Đạt |
 | 64 văn bản bị làm hỏng ngẫu nhiên phông, bảng mã, cỡ chữ, lề | Cả 64 về đúng từng chữ, bấm Xử lý lần hai không đổi gì thêm |
 | Gợi ý khi soạn: gõ phím thật, bấm Sửa, đóng văn bản | Đạt. Xét một đoạn trong văn bản 32 trang mất trung bình 0,02 giây |

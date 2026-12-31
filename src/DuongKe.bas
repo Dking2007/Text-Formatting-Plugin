@@ -245,8 +245,11 @@ Public Function VeKe(doc As Document, ByVal he As String, p As Paragraph) As Str
     On Error GoTo 0
     If st Is Nothing Then
         Set st = doc.Styles.Add(he & " Ke", wdStyleTypeParagraph)
-        st.BaseStyle = ""
-        st.Font.AllCaps = False
+        st.Font.AllCaps = False                ' không gán BaseStyle = "", xem TaoStyle
+        With st.ParagraphFormat
+            .LeftIndent = 0: .RightIndent = 0: .FirstLineIndent = 0
+            .SpaceBeforeAuto = False: .SpaceAfterAuto = False
+        End With
     End If
     q.Style = he & " Ke"
     q.Range.Font.Size = 1

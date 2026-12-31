@@ -116,6 +116,7 @@ static class BoDoc
             var c = hang.TrimEnd('\r').Split('\t');
             if (c.Length < 12 || c[0] != "5") continue;
             string s = c[11].Trim().Normalize(NormalizationForm.FormC).Replace('\u00D0', '\u0110');     // Ð của tiếng Iceland nhìn giống Đ
+            s = Regex.Replace(s, "/?[\u2044\u2215]/?", "/");                                          // gạch phân số nhìn giống "/", làm cả ngày tháng bị coi là rác
             if (s == "") continue;
             var d = cua(int.Parse(c[1])); int x = int.Parse(c[6]) + d.X0;
             kq.Add(new KeyValuePair<Dai, Chu>(d, new Chu { S = s, Diem = double.Parse(c[10], CultureInfo.InvariantCulture), X1 = x, X2 = x + int.Parse(c[8]) }));
@@ -140,6 +141,8 @@ static class BoDoc
     {
         string s = c.S.Trim(",.;:!?()[]\"'“”‘’…-–/|".ToCharArray());
         if (s == "") return c.S.All(k => ",.;:!?()\"“”…-–/".IndexOf(k) >= 0) ? (c.Diem < 40 ? 2 : 0) : 2;
+        // Đủ dạng ngày/tháng/năm thì không phải rác dù điểm thấp: giữ lại và nhắc xem, chữ điền tay trên hàng chấm vẫn bị bỏ ở XetChu
+        if (Regex.IsMatch(s, @"^(0?[1-9]|[12]\d|3[01])/(0?[1-9]|1[0-2])/(19|20)\d\d$")) return 1;
         if (s.Any(char.IsDigit)) return Regex.IsMatch(s, @"^[\dA-ZĐa-zđƯ.,/:%\-–&()]+$") ? (c.Diem < 45 ? 2 : 1) : 2;
         if (s.Split('/', '-', '–').All(p => p == "" || LaTieng(p))) return c.Diem < 30 ? 2 : c.Diem < 80 ? 1 : 0;
         if (Regex.IsMatch(s, @"^[A-ZĐƯ&/.,\-]{1,10}$")) return c.Diem < 50 ? 2 : c.Diem < 85 ? 1 : 0;       // chữ viết tắt
@@ -231,17 +234,27 @@ static class BoDoc
         }
         // Chữ nằm trên chỗ chấm chấm mà không thật chắc là chữ điền tay
         var bo = d.Ds.Where(c => d.Trong.Any(v => v[2] == 1 && (c.X1 + c.X2) / 2 > v[0] && (c.X1 + c.X2) / 2 < v[1]) && !chac(c, 93)).ToList();
+        // Dòng khuôn "- Lưu: VT", "Số: 12/..." và cụm quen đọc ra đúng từng dấu thì là chữ in, dù ảnh mờ làm điểm thấp
+        var khuon = new HashSet<Chu>();
+        if (Regex.IsMatch(d.ToString(), @"^(-\s*Lưu\s*:\s*VT\b|Số\s*:\s*\d+\s*/?\s*[A-ZĐ])")) khuon.UnionWith(d.Ds);
+        for (int i = 0; i + 1 < d.Ds.Count; i++)
+        {
+            string a = d.Ds[i].S.ToLower(), b = d.Ds[i + 1].S.ToLower().TrimEnd(",.;:".ToCharArray()), t;
+            if (Quen.TryGetValue(BoDau(a + " " + b), out t) && t == a + " " + b) { khuon.Add(d.Ds[i]); khuon.Add(d.Ds[i + 1]); }
+        }
+        khuon.ExceptWith(bo);
+        Func<Chu, bool> rac = c => Ngo(c) == 2 && !khuon.Contains(c);
         // Ba chữ rác liền nhau, hoặc quá nửa dòng là rác: viết tay, chữ ký, hoa văn
         for (int i = 0; i < d.Ds.Count; )
         {
-            int j = i; while (j < d.Ds.Count && Ngo(d.Ds[j]) == 2) j++;
+            int j = i; while (j < d.Ds.Count && rac(d.Ds[j])) j++;
             if (j - i >= 3) { bo.AddRange(d.Ds.GetRange(i, j - i)); d.Trong.Add(new[] { d.Ds[i].X1, d.Ds[j - 1].X2, 1 }); }
             i = Math.Max(j, i + 1);
         }
-        if (d.Ds.Count > 0 && d.Ds.Where(c => Ngo(c) == 2).Sum(c => c.S.Length) > 0.5 * d.Ds.Sum(c => c.S.Length)) 
+        if (d.Ds.Count > 0 && d.Ds.Where(rac).Sum(c => c.S.Length) > 0.5 * d.Ds.Sum(c => c.S.Length)) 
         {
             // Trong dòng nhiều rác chỉ giữ chữ thật chắc
-            var giu = d.Ds.Where(c => Ngo(c) == 0 && c.Diem >= 88 && c.S.Count(char.IsLetter) >= 2).ToList();
+            var giu = d.Ds.Where(c => khuon.Contains(c) || (Ngo(c) == 0 && c.Diem >= 88 && c.S.Count(char.IsLetter) >= 2)).ToList();
             if (giu.Count < 2) giu.Clear();
             bo.AddRange(d.Ds.Except(giu));
             // Vài ký tự rác không kèm chỗ điền nào: vết bẩn, mép giấy

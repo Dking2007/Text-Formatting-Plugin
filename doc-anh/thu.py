@@ -36,6 +36,9 @@ DUNG = ["văn bản hành chính", "Nhà trường ban hành quy chế", "nhà t
 SAI = [("TRƯỚNG PHÒNG", "TRƯỞNG PHÒNG"), ("ĐƠN ĐÈ XUẤT", "ĐƠN ĐỀ XUẤT"), ("GIÁM ĐÓC", "GIÁM ĐỐC"), ("trước ngày 20 đề tổng hợp, báo cáo", "trước ngày 20 để tổng hợp, báo cáo"), ("Huân luyện viên", "Huấn luyện viên")]
 
 
+NGAN = ["31/11/2026./.", "20/3/2026.", "05/12/2026./.", "2026./.", "4.500.000./.", "30/2020/NĐ-CP./.", "15/01/2027 và 20/01/2027."]
+
+
 def phong(co, dam=False):
     return ImageFont.truetype(r"C:\Windows\Fonts" + ("\\timesbd.ttf" if dam else "\\times.ttf"), pt(co))
 
@@ -190,6 +193,19 @@ def main():
 
         with ThreadPoolExecutor(3) as p:
             for dong, loi in [*p.map(bang, BIEN), *p.map(dien, [(k, m) for k in BIEN for m in (tg.XANH, tg.DEN)])]:
+                print(dong); hong += loi
+        # Dòng chỉ có ngày tháng hoặc số là chữ in, không được thành “……”. Các dòng liền nhau có thể ghép thành một đoạn.
+        def ngan(v):
+            ten, bien = v
+            anh, kq = tam / f"ngắn {ten}.jpg", RA / f"ngan-{ten}.docx"
+            bien(ve(dict(TRANG[0], than=NGAN))).convert("RGB").save(anh, quality=80)
+            ma, giay = chay(exe, kq, anh)
+            chu = " ".join(s for s, _ in doc(kq)) if not ma else ""
+            thieu = [s for s in NGAN if s not in chu]
+            return f"dòng ngắn {ten}: thiếu {thieu}, {giay:.1f} giây", [f"dòng ngắn {ten}: {chu}"] if thieu or "……" in chu else []
+
+        with ThreadPoolExecutor(3) as p:
+            for dong, loi in p.map(ngan, [("scan", scan), ("chup", chup), ("cong", tg.cong)]):
                 print(dong); hong += loi
         # Hai trang vào một file, đúng thứ tự
         ma, giay = chay(exe, RA / "hai-trang.docx", tam / "ảnh ro 0.jpg", tam / "ảnh ro 1.jpg")

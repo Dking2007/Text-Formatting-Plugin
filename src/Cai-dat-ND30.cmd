@@ -1,6 +1,6 @@
 @echo off
 rem Chep add-in vao thu muc Startup cua Word va bao nhung thu lam tab khong hien.
-rem Goi day du thi khai bao them khung doc anh trong registry cua rieng nguoi dung. Khong sua cai dat nao san co cua Word.
+rem Khai bao trong registry cua rieng nguoi dung: muc go cai dat, va khung doc anh neu la goi day du. Khong sua cai dat nao san co cua Word.
 setlocal DisableDelayedExpansion
 title Cai ND30
 set "GOC=%~dp0"
@@ -44,6 +44,21 @@ copy /y "%GOC%ND30-khung\ND30-*.dotx" "%MAU%\" >nul || goto loi_chep
 fc /b "%GOC%ND30.dotm" "%KHO%\ND30.dotm" >nul || goto loi_chep
 echo  [OK] Da chep vao: %KHO%
 echo  [OK] Da chep khung vao: %MAU%
+rem De san file go va ghi vao danh sach ung dung cua Windows. Buoc nay hong thi add-in van dung duoc.
+set "GO=%LOCALAPPDATA%\ND30\Go-cai-dat-ND30.cmd"
+set "HONG="
+if not exist "%LOCALAPPDATA%\ND30\" md "%LOCALAPPDATA%\ND30"
+copy /y "%GOC%Go-cai-dat-ND30.cmd" "%GO%" >nul 2>nul || set "HONG=1"
+set "A=HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\ND30"
+if not defined HONG (
+  call :ghi "%A%" UninstallString "cmd.exe /c \"\"%GO%\"\""
+  call :ghi "%A%" DisplayName "ND30 - Add-in the thuc van ban cho Word"
+  call :ghi "%A%" DisplayVersion "0.0.0"
+  call :ghi "%A%" Publisher "ND30, ma nguon mo"
+  reg add "%A%" /v NoModify /t REG_DWORD /d 1 /f >nul 2>nul
+  reg add "%A%" /v NoRepair /t REG_DWORD /d 1 /f >nul 2>nul
+)
+if defined HONG (echo  [!] Chua ghi duoc muc go vao Windows. Muon go thi chay Go-cai-dat-ND30.cmd canh file nay.) else echo  [OK] Muon go: Settings, Apps, tim ND30, hoac chay Go-cai-dat-ND30.cmd
 rem Bo doc anh chi co trong goi day du
 set "DOC=%LOCALAPPDATA%\ND30-docanh"
 if not exist "%GOC%ND30-docanh\" goto xong_doc
@@ -53,16 +68,29 @@ rem File tai tu mang bi danh dau, Word se khong nap. Ghi lai file nay de bo dau,
 copy /b /y "%GOC%ND30-docanh\ND30.DocAnh.dll"+nul "%DOC%\ND30.DocAnh.dll" >nul || goto loi_chep
 fc /b "%GOC%ND30-docanh\ND30.DocAnh.dll" "%DOC%\ND30.DocAnh.dll" >nul || goto loi_chep
 rem Khai bao khung doc anh voi Word, chi cho nguoi dung nay. LoadBehavior 0: Word chi nap khi bam nut.
+:khai_bao
 set "HONG="
 for %%k in ("HKCU\Software\Classes" "HKCU\Software\Classes\Wow6432Node") do (
   call :khai %%k {6D8F3C52-0E0B-4C56-9A53-2D1F7C3B3001} ND30.DocAnh NoiVoiWord
   call :khai %%k {6D8F3C52-0E0B-4C56-9A53-2D1F7C3B3002} ND30.KhungDocAnh KhungDocAnh
 )
 set "A=HKCU\Software\Microsoft\Office\Word\Addins\ND30.DocAnh"
-reg add "%A%" /v FriendlyName /d "ND30 - Anh thanh van ban" /f >nul || set "HONG=1"
-reg add "%A%" /v Description /d "Doc anh va PDF scan thanh van ban, ngay tren may" /f >nul || set "HONG=1"
-reg add "%A%" /v LoadBehavior /t REG_DWORD /d 0 /f >nul || set "HONG=1"
-if defined HONG (echo  [!] Chua khai bao duoc khung doc anh voi Word. May co quan co the chan.) else echo  [OK] Da dat khung doc anh vao Word: tab The thuc, nut Anh thanh van ban
+call :ghi "%A%" FriendlyName "ND30 - Anh thanh van ban"
+call :ghi "%A%" Description "Doc anh va PDF scan thanh van ban, ngay tren may"
+reg add "%A%" /v LoadBehavior /t REG_DWORD /d 0 /f >nul 2>nul || call :hong "%A%"
+if not defined HONG (
+  echo  [OK] Da dat khung doc anh vao Word: tab The thuc, nut Anh thanh van ban
+  goto da_khai
+)
+echo.
+echo  [!] Windows tu choi nhung muc ghi [TU CHOI] o tren, nut Anh thanh van ban chua dung duoc.
+echo      Cac nut khac van dung binh thuong. Neu phan mem diet virus dang hoi, doc ky roi tu quyet dinh.
+echo      May co quan thi hoi bo phan CNTT, dung tat phan mem diet virus.
+set "LAI="
+set /p "LAI= Go L roi Enter de thu khai bao lai, chi Enter de bo qua: "
+if defined LAI set "LAI=%LAI:"=%"
+if /i "%LAI%"=="L" goto khai_bao
+:da_khai
 rem Ban 0.12.0 dung chuong trinh rieng va bieu tuong tren man hinh nen, nay khong can nua
 if exist "%DOC%\DocAnh.exe" (
   del "%DOC%\DocAnh.exe"
@@ -112,14 +140,24 @@ exit /b 1
 
 rem %1 goc, %2 ma so, %3 ten goi, %4 ten lop
 :khai
-reg add "%~1\%3\CLSID" /ve /d "%2" /f >nul || set "HONG=1"
-reg add "%~1\CLSID\%2" /ve /d "%3" /f >nul || set "HONG=1"
-reg add "%~1\CLSID\%2\ProgId" /ve /d "%3" /f >nul || set "HONG=1"
+call :ghi "%~1\%3\CLSID" "" "%2"
+call :ghi "%~1\CLSID\%2" "" "%3"
+call :ghi "%~1\CLSID\%2\ProgId" "" "%3"
 set "I=%~1\CLSID\%2\InprocServer32"
-reg add "%I%" /ve /d "mscoree.dll" /f >nul || set "HONG=1"
-reg add "%I%" /v ThreadingModel /d "Both" /f >nul || set "HONG=1"
-reg add "%I%" /v Class /d "%4" /f >nul || set "HONG=1"
-reg add "%I%" /v Assembly /d "ND30.DocAnh, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" /f >nul || set "HONG=1"
-reg add "%I%" /v RuntimeVersion /d "v4.0.30319" /f >nul || set "HONG=1"
-reg add "%I%" /v CodeBase /d "file:///%DOC:\=/%/ND30.DocAnh.dll" /f >nul || set "HONG=1"
+call :ghi "%I%" "" "mscoree.dll"
+call :ghi "%I%" ThreadingModel "Both"
+call :ghi "%I%" Class "%4"
+call :ghi "%I%" Assembly "ND30.DocAnh, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+call :ghi "%I%" RuntimeVersion "v4.0.30319"
+call :ghi "%I%" CodeBase "file:///%DOC:\=/%/ND30.DocAnh.dll"
+exit /b 0
+
+rem %1 khoa, %2 ten gia tri, rong la gia tri mac dinh, %3 chu
+:ghi
+if "%~2"=="" (reg add "%~1" /ve /d %3 /f >nul 2>nul || call :hong "%~1") else reg add "%~1" /v %2 /d %3 /f >nul 2>nul || call :hong "%~1"
+exit /b 0
+
+:hong
+echo  [TU CHOI] %~1
+set "HONG=1"
 exit /b 0

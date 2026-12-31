@@ -22,7 +22,7 @@ import vba_bin  # noqa: E402
 MODULES = [("ThisDocument", "doc"), ("Chung", "bas"), ("DuLieu", "bas"), ("clsLoi", "cls"), ("clsNut", "cls"), ("clsTheoDoi", "cls"),
            ("frmHop", "frm"), ("KiemTra", "bas"), ("DuongKe", "bas"), ("BoCuc", "bas"), ("SuaChu", "bas"), ("ChuanHoa", "bas"), ("NhanDien", "bas"), ("DonDep", "bas"),
            ("CongCu", "bas"),
-           ("PhongCu", "bas"), ("ChinhTa", "bas"), ("TaoMoi", "bas"), ("MauRieng", "bas"), ("LienKet", "bas"), ("HocLuat", "bas"), ("Bia", "bas"), ("ChiaSe", "bas"), ("HopBo", "bas"), ("HopBia", "bas"), ("MauThuan", "bas"), ("XuLy", "bas"), ("GoiY", "bas"), ("GiaoDien", "bas"), ("HopMau", "bas"), ("TuKiem", "bas"), ("Ribbon", "bas")]
+           ("PhongCu", "bas"), ("ChinhTa", "bas"), ("TaoMoi", "bas"), ("MauRieng", "bas"), ("LienKet", "bas"), ("HocLuat", "bas"), ("Bia", "bas"), ("ChiaSe", "bas"), ("HopBo", "bas"), ("HopBia", "bas"), ("MauThuan", "bas"), ("XuLy", "bas"), ("ThuMuc", "bas"), ("SoSanh", "bas"), ("GoiY", "bas"), ("GiaoDien", "bas"), ("HopMau", "bas"), ("TuKiem", "bas"), ("Ribbon", "bas")]
 HAY_DUNG = {"18-cong-van", "02a-quyet-dinh-truc-tiep", "16-to-trinh", "14-bao-cao", "10-ke-hoach", "07-thong-bao", "15-bien-ban"}
 CAN = {"both": 3, "center": 1, "left": 0}
 # style -> (tên hiện ra, ô trên tờ giấy)
@@ -102,13 +102,16 @@ def ma_chu(s):
     return 'V("' + re.sub(r"[^\x00-\x7f]", lambda m: f"~{ord(m[0]):04X}", s) + '")'
 
 
+def phien_ban():
+    return re.search(r"^## ([\d.]+)", (GOC / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)[1]
+
+
 def du_lieu():
     ds = list(danh_muc())
     dong = ["Option Explicit", "' Sinh bởi dong_goi.py từ khung/, không sửa tay", "Public Function DanhMuc() As String",
             "    Dim s As String", f'    s = "{ds[0]}"']
     dong += [f'    s = s & vbLf & "{x}"' for x in ds[1:]]
-    ban = re.search(r"^## ([\d.]+)", (GOC / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)[1]
-    dong += ["    DanhMuc = s", "End Function", "", "Public Function PhienBan() As String", f'    PhienBan = "{ban}"', "End Function", "", "Public Function HinhMacDinh() As String",
+    dong += ["    DanhMuc = s", "End Function", "", "Public Function PhienBan() As String", f'    PhienBan = "{phien_ban()}"', "End Function", "", "Public Function HinhMacDinh() As String",
              f'    HinhMacDinh = "{hinh(False, set(), dict(ten_loai=1, gui=0, can=0))}"', "End Function", "",
              "Public Function LeCuaHe(ByVal he As String, ByVal ma As String) As String", '    Select Case he & "_" & ma']
     for he in (tk.HANH_CHINH, tk.DANG):
@@ -249,8 +252,9 @@ def main():
         def ghi(ten, b):
             z.writestr(zipfile.ZipInfo(ten, (2026, 1, 1, 0, 0, 0)), b, zipfile.ZIP_DEFLATED)
         ghi("ND30.dotm", dotm())
-        cai = (GOC / "src/Cai-dat-ND30.cmd").read_text(encoding="ascii")      # cmd cần ASCII và xuống dòng CRLF
-        ghi("Cai-dat-ND30.cmd", cai.replace("\n", "\r\n").encode("ascii"))
+        for f in ("Cai-dat-ND30.cmd", "Go-cai-dat-ND30.cmd"):
+            cmd = (GOC / "src" / f).read_text(encoding="ascii").replace('"0.0.0"', f'"{phien_ban()}"')
+            ghi(f, cmd.replace("\n", "\r\n").encode("ascii"))      # cmd cần ASCII và xuống dòng CRLF
         ghi("ND30-khung/rieng/DOC-TRUOC.txt", "Chép khung .dotx riêng của đơn vị vào đây, tên file không dấu, "
             "ví dụ giay-moi-hop.dotx. Mở lại cửa sổ Tạo văn bản là thấy.\r\n".encode("utf-8-sig"))
         khung = sorted((GOC / "khung").glob("*/*.dotx"))

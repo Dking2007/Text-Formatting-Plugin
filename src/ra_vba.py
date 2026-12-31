@@ -4,10 +4,10 @@ import re
 # Từ khóa của VBA và tên có sẵn trong Word mà mã đang dùng. Dùng thêm tên nào thì ghi thêm vào đây.
 CO_SAN = set("""
 abs access activedocument activewindow and application array as ascw binary boolean byte case cdbl cell choose chr chrw clng close
-collection contentcontrol contentcontrols createobject cstr date deletesetting dim dir do document documents double each else
+collection contentcontrol contentcontrols createobject cstr date deletesetting dim dir do document documents doevents double each else
 elseif end environ erase err error exit false field font for format freefile function getallsettings getsetting goto headerfooter
 hex hong if iif in inlineshape instr instrrev int integer is isempty isobject join kill lbound lcase left len like long loop ltrim
-me mid millimeterstopoints mod name new next not nothing now object on open options or pagesetup paragraph paragraphformat put randomize rnd tiep
+me mid millimeterstopoints mod name new next not nothing now object on open options or pagesetup paragraph paragraphformat preserve put randomize rnd tiep
 range redim replace resume rgb right round rtrim savesetting section select selection set shape split static step str string style sub
 table tableofcontents then timer to trim true typename ubound ucase unload until val variable variant while with write year
 """.split())

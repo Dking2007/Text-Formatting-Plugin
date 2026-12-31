@@ -48,6 +48,8 @@ for sai in ('Private Const A = "Sở"', 'x = "Sở ~"'):
         continue
     raise AssertionError(sai)
 assert d.dotm()[:2] == b"PK"
+# Gán BaseStyle rỗng làm Word sập lúc đóng văn bản cuối cùng, đã tách từng dòng để xác nhận trong Word 16.0.20625
+assert not [t for t, _, m in d.ma_nguon() if re.search(r'\.BaseStyle = (""|vbNullString)', m)], "không gán BaseStyle rỗng"
 
 # Bộ rà phải bắt được lỗi cài sẵn, và mã thật không được có lỗi nào
 xau = """Private Sub A(a1 As String, b As Long)

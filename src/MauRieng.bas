@@ -210,13 +210,14 @@ Private Function MoXml(ByVal s As String) As Document
     Set MoXml = MoKin(tepTam, False)
 End Function
 
+' khongHoi: file có mật khẩu thì bỏ qua, không hiện hộp hỏi. File không có mật khẩu thì Word bỏ qua chữ này.
 ' File từ nơi khác có thể trỏ tới một file mẫu chứa macro ở xa, nên tắt macro trong lúc mở
-Public Function MoKin(ByVal duong As String, ByVal chiDoc As Boolean) As Document
+Public Function MoKin(ByVal duong As String, ByVal chiDoc As Boolean, Optional ByVal khongHoi As Boolean = False) As Document
     Dim muc As Long
     muc = Application.AutomationSecurity
     Application.AutomationSecurity = 3
     On Error Resume Next
-    Set MoKin = Documents.Open(FileName:=duong, ConfirmConversions:=False, ReadOnly:=chiDoc, AddToRecentFiles:=False, Visible:=False)
+    Set MoKin = Documents.Open(FileName:=duong, ConfirmConversions:=False, ReadOnly:=chiDoc, AddToRecentFiles:=False, PasswordDocument:=IIf(khongHoi, "ND30-khong-hoi", ""), Visible:=False)
     On Error GoTo 0
     Application.AutomationSecurity = muc
 End Function

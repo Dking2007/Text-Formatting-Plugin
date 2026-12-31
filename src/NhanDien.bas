@@ -748,7 +748,7 @@ Private Sub TaoStyle(doc As Document, ByVal ten As String, ByVal goc As String)
         Exit Sub
     End If
     m = Split(DinhDangCua(ten), "|")
-    s.BaseStyle = ""
+    ' Không gán BaseStyle = "": Word sập trong VBE7.DLL lúc đóng văn bản cuối cùng. Để dựa trên Normal và đặt rõ những gì Normal có thể kéo lệch.
     s.QuickStyle = True
     With s.Font
         .Name = "Times New Roman"
@@ -761,6 +761,8 @@ Private Sub TaoStyle(doc As Document, ByVal ten As String, ByVal goc As String)
     With s.ParagraphFormat
         .Alignment = Val(m(5))
         .LeftIndent = MillimetersToPoints(Val(m(7)))
+        .RightIndent = 0
+        .SpaceBeforeAuto = False: .SpaceAfterAuto = False
         .FirstLineIndent = MillimetersToPoints(Val(m(6)))
         .SpaceBefore = Val(m(8))
         .SpaceAfter = Val(m(9))

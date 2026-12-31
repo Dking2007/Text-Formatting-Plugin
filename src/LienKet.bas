@@ -230,15 +230,21 @@ Public Function VienDanTep(ByVal tep As String) As String
 End Function
 
 ' Bản mở kín đã nhận diện, chỉ để đọc. Nơi gọi đóng lại không lưu rồi gọi DonTam. Nothing là không mở được.
-Public Function MoDeDoc(ByVal tep As String) As Document
-    Dim x As Document, n As Long, dangMo As Boolean, hong As String
-    For Each x In Documents
-        If LCase$(x.FullName) = LCase$(tep) Then
-            Set MoDeDoc = BanSao(x)
-            dangMo = True
-        End If
-    Next
-    If Not dangMo Then Set MoDeDoc = MoKin(tep, True)
+Public Function MoDeDoc(ByVal tep As String, Optional ByVal khongHoi As Boolean = False) As Document
+    Dim n As Long, hong As String
+    Set MoDeDoc = MoBan(tep, khongHoi)
     If MoDeDoc Is Nothing Then Exit Function
     If HeCua(MoDeDoc) = "" Then hong = NhanDienVanBan(MoDeDoc, n)
+End Function
+
+' Bản để đọc, đóng không lưu. File đang mở thì lấy bản sao, có cả chữ chưa lưu.
+Public Function MoBan(ByVal tep As String, ByVal khongHoi As Boolean) As Document
+    Dim x As Document
+    For Each x In Documents
+        If LCase$(x.FullName) = LCase$(tep) Then
+            Set MoBan = BanSao(x)
+            Exit Function
+        End If
+    Next
+    Set MoBan = MoKin(tep, True, khongHoi)
 End Function

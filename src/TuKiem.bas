@@ -9,8 +9,8 @@ Public Sub ChayTuKiem()
     Dim i As Long, kq As String, s As String, hong As Long, x As Variant, kh() As String, n As Long, bd As Double
     bd = Timer
     dangThu = True
-    For i = 1 To 22
-        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 23"
+    For i = 1 To 24
+        Application.StatusBar = "ND30 đang tự kiểm, bước " & i & " trên 25"
         s = ThuBuoc(i)
         If s <> "" Then hong = hong + 1
         kq = kq & IIf(s = "", "Đạt: ", "LỖI: ") & TenBuoc(i) & IIf(s = "", "", ". " & s) & vbCr
@@ -18,7 +18,7 @@ Public Sub ChayTuKiem()
     For Each x In Split(MoiKhung(), vbLf)
         kh = Split(x, "|")
         n = n + 1
-        Application.StatusBar = "ND30 đang tự kiểm, bước 23 trên 23, khung thứ " & n
+        Application.StatusBar = "ND30 đang tự kiểm, bước 25 trên 25, khung thứ " & n
         s = ThuKhung(kh)
         If s <> "" Then
             hong = hong + 1
@@ -34,7 +34,7 @@ End Sub
 
 Private Function TenBuoc(ByVal i As Long) As String
     TenBuoc = Choose(i, "mã hóa chữ Việt", "đọc số ra chữ", "hộp Tạo văn bản và Thông tin đơn vị", "chuẩn hóa và hoàn tác", _
-        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem", "hộp công cụ", "Mẫu của tôi", "chữ vỡ và các bảng mã", "xử lý một lượt", "nhân bản, viện dẫn", "bộ chuẩn tự học", "xuất, nhập bộ khung", "gợi ý khi soạn", "trang bìa, gộp số đo", "soát mâu thuẫn")
+        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem", "hộp công cụ", "Mẫu của tôi", "chữ vỡ và các bảng mã", "xử lý một lượt", "nhân bản, viện dẫn", "bộ chuẩn tự học", "xuất, nhập bộ khung", "gợi ý khi soạn", "trang bìa, gộp số đo", "soát mâu thuẫn", "soát cả thư mục", "so hai bản")
 End Function
 
 Private Sub Can(ByVal dung As Boolean, ByVal s As String)
@@ -104,6 +104,8 @@ Private Function ThuBuoc(ByVal i As Long) As String
         Case 20: ThuGoiY
         Case 21: ThuBia
         Case 22: ThuMauThuan
+        Case 23: ThuThuMuc
+        Case 24: ThuSoSanh
     End Select
     kq = thuGhi
 Xong:
@@ -113,6 +115,118 @@ Xong:
 Hong:
     kq = Err.Description & ". " & thuGhi
     Resume Xong
+End Function
+
+' Thư mục có đủ loại file: đúng khung nhưng sai định dạng, chưa nhận diện, có mật khẩu, hỏng, file khóa của Word
+Private Sub ThuThuMuc()
+    Dim fso As Object, d As String, x As Variant, truoc As String, s As String, loi As String, t As Table, cu As Document
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    d = Environ$("TEMP") & "\ND30thử " & Format$(Now, "hhnnss")
+    fso.CreateFolder d
+    fso.CreateFolder d & "\con"
+    On Error GoTo Hong
+    MoCongVan
+    LamSai
+    tam.SaveAs2 FileName:=d & "\1 công văn sai.docx", FileFormat:=12, AddToRecentFiles:=False
+    DongTam
+    MoTam "Các nghành phối hợp thực hiện, họp ngày 30/02/2026."
+    tam.SaveAs2 FileName:=d & "\2 chữ sai.docx", FileFormat:=12, AddToRecentFiles:=False
+    DongTam
+    MoTam "Có mật khẩu"
+    tam.SaveAs2 FileName:=d & "\3 khóa.docx", FileFormat:=12, AddToRecentFiles:=False, Password:="abc"
+    DongTam
+    For Each x In Array("4 hỏng.docx", Chr$(126) & "$ khoa.docx", "ghi chu.txt")
+        fso.CreateTextFile(d & "\" & x).Write "khong phai file Word"
+    Next
+    truoc = ChupTep(fso, d)
+    Set cu = Documents.Add
+    s = SoatThuMuc(d)
+    Can s = "", s
+    Can ActiveDocument.FullName <> cu.FullName, "không mở bảng kết quả"
+    Set tam = ActiveDocument
+    cu.Close SaveChanges:=wdDoNotSaveChanges
+    Set cu = Nothing
+    s = tam.Content.Text
+    Can tam.Tables.Count = 1, "không có bảng kết quả"
+    Set t = tam.Tables(1)
+    Can t.Rows.Count = 5 And t.Columns.Count = 6, "bảng có " & t.Rows.Count & " hàng: " & Left$(s, 200)
+    Can Val(t.Cell(2, 3).Range.Text) > 2 And InStr(1, t.Cell(2, 6).Range.Text, "Lề trái", vbBinaryCompare) > 0, "không thấy lỗi cài sẵn: " & t.Cell(2, 6).Range.Text
+    Can InStr(1, t.Cell(3, 6).Range.Text, "nghành", vbBinaryCompare) > 0, "không thấy chữ sai: " & t.Cell(3, 6).Range.Text
+    For Each x In Array(4, 5)
+        Can InStr(1, t.Cell(x, 6).Range.Text, "Không mở được", vbBinaryCompare) = 1, "file hỏng hoặc có mật khẩu mà báo: " & t.Cell(x, 6).Range.Text
+    Next
+    Can tam.Hyperlinks.Count = 4 And InStr(1, s, "Có 1 thư mục con", vbBinaryCompare) > 0 And InStr(1, s, "Không đọc được: 2.", vbBinaryCompare) > 0, "dòng tổng kết sai: " & Left$(s, 400)
+    Can ChupTep(fso, d) = truoc, "soát xong mà file bị đổi"
+Xong:
+    On Error Resume Next
+    If Not cu Is Nothing Then cu.Close SaveChanges:=wdDoNotSaveChanges
+    DongTam
+    fso.DeleteFolder d, True
+    On Error GoTo 0
+    If loi <> "" Then Err.Raise 1000, , loi
+    Exit Sub
+Hong:
+    loi = Err.Description
+    Resume Xong
+End Sub
+
+Private Sub ThuSoSanh()
+    Dim fso As Object, d As String, truoc As String, s As String, loi As String, t As Table, cu As Document, i As Long
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    d = Environ$("TEMP") & "\ND30thử " & Format$(Now, "hhnnss")
+    fso.CreateFolder d
+    On Error GoTo Hong
+    For i = 1 To 2
+        MoTam "Điều 1. Phê duyệt kinh phí " & Choose(i, "125.000.000", "152.000.000") & " đồng." & vbCr & "Điều 2. Giao Văn phòng chủ trì thực hiện." & vbCr & _
+            Choose(i, "Báo cáo trước ngày 15/3/2027.", "Báo cáo trước ngày 25/3/2027.") & vbCr & Choose(i, "Đoạn này chỉ có trong dự thảo.", "Tổng cộng")
+        If i = 2 Then
+            tam.TrackRevisions = True
+            tam.Paragraphs(2).Range.Words(4).InsertBefore "không "
+            tam.TrackRevisions = False
+            tam.Paragraphs(1).Range.Font.Size = 20          ' chỉ đổi định dạng thì không được báo
+        End If
+        tam.SaveAs2 FileName:=d & "\" & Choose(i, "dự thảo.docx", "trình ký.docx"), FileFormat:=12, AddToRecentFiles:=False
+        If i = 1 Then DongTam
+    Next
+    truoc = ChupTep(fso, d)
+    Set cu = tam                    ' bản trình ký vẫn đang mở và có chữ chưa lưu
+    cu.Content.InsertAfter " 9"
+    s = SoSanhHai(d & "\dự thảo.docx", cu.FullName)
+    Set tam = ActiveDocument
+    Can s = "" And tam.FullName <> cu.FullName, "không mở bảng kết quả. " & s & thuGhi
+    Can cu.Revisions.Count = 1 And Not cu.Saved, "bản đang mở bị đụng vào"
+    Can tam.Tables.Count = 1, "không có bảng kết quả"
+    Set t = tam.Tables(1)
+    s = tam.Content.Text
+    Can t.Rows.Count = 6 And InStr(1, s, "Đổi số, ngày: 2. Đổi chữ: 1. Thêm đoạn: 1. Bớt đoạn: 1.", vbBinaryCompare) > 0 And InStr(1, s, "Bản trình ký còn 1 chỗ", vbBinaryCompare) > 0, "tổng kết sai: " & s
+    Can t.Cell(2, 2).Range.Text Like "Trang 1, Điều 1*" And t.Cell(2, 4).Range.Words(8).Font.StrikeThrough <> 0, "hàng đầu sai: " & t.Cell(2, 2).Range.Text & t.Cell(2, 4).Range.Text
+    Can InStr(1, t.Cell(3, 5).Range.Text, "không", vbBinaryCompare) > 0 And InStr(1, s, "Tổng cộng 9", vbBinaryCompare) > 0, "sót chỗ đổi: " & s
+    DongTam
+    s = SoSanhHai(d & "\dự thảo.docx", d & "\DỰ THẢO.docx")
+    Can s = "", "so một file với chính nó: " & s
+    fso.CopyFile d & "\dự thảo.docx", d & "\bản sao.docx"
+    s = SoSanhHai(d & "\dự thảo.docx", d & "\bản sao.docx")
+    Can InStr(1, s, "Hai bản giống nhau", vbBinaryCompare) = 1, "hai bản giống nhau mà báo: " & s
+    fso.DeleteFile d & "\bản sao.docx"
+    Can ChupTep(fso, d) = truoc, "so xong mà file bị đổi"
+Xong:
+    On Error Resume Next
+    DongTam
+    If Not cu Is Nothing Then cu.Close SaveChanges:=wdDoNotSaveChanges
+    fso.DeleteFolder d, True
+    On Error GoTo 0
+    If loi <> "" Then Err.Raise 1000, , loi
+    Exit Sub
+Hong:
+    loi = Err.Description
+    Resume Xong
+End Sub
+
+Private Function ChupTep(fso As Object, ByVal d As String) As String
+    Dim x As Object
+    For Each x In fso.GetFolder(d).Files
+        ChupTep = ChupTep & MaHoa(x.Name) & "|" & x.Size & "|" & x.DateLastModified & vbLf
+    Next
 End Function
 
 ' Mục báo phải trỏ đúng chữ sai, kể cả trong bảng. Đoạn có trường thì được trỏ cả đoạn, không được trỏ lệch

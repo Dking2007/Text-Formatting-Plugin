@@ -17,6 +17,8 @@ Public Sub Lenh(control As Object)
         Case "donvi": MoDonVi 0
         Case "tukiem": ChayTuKiem
         Case "congcu": MoCongCu
+        Case "thumuc": MoThuMuc
+        Case "sosanh": MoSoSanh
         Case "huongdan": ThisDocument.FollowHyperlink TRANG
         Case "kiem", "chuan", "nhan", "don", "noi", "so", "chinhta", "suact", "phong", "sotd", "luumau", "xuly", "bia"
             LenhVanBan t

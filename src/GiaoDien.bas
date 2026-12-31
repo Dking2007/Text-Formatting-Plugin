@@ -96,6 +96,8 @@ Public Sub SuKien(f As frmHop, ByVal ten As String, ByVal viec As String)
         Case "luat": SuKienLuat f, ten
         Case "xuatkhung": SuKienXuat f, ten
         Case "bia": SuKienBia f, ten
+        Case "thumuc": SuKienThuMuc f, ten
+        Case "sosanh": SuKienSoSanh f, ten
         Case "bao": If ten = "dong" Or ten = "huy" Then f.Hide
     End Select
     Exit Sub
@@ -1368,6 +1370,7 @@ Public Sub ThuHop(f As frmHop)
         Case "luumau", "mau", "dienmau", "hoi", "doan": ThuHopMau f
         Case "bochuan", "luat", "xuatkhung": ThuHopBo f
         Case "bia": ThuHopBia f
+        Case "thumuc", "sosanh": SuKien f, "het", "bam"
         Case "bao": thuGhi = thuGhi & f.Controls("chu").Caption & vbLf
         Case "tao"
             f.Controls("tim").Text = "quyết định"
