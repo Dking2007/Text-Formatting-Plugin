@@ -28,6 +28,8 @@ CA = [
     (["Điều 1. Phạm vi", "Điều 2. Tổ chức theo Điều 5 Quy chế này", "Điều 3. Hiệu lực"], "dan_dieu"),
     (["Điều 1. Phạm vi", "Điều 2. Theo Điều 15 Luật Lưu trữ và Điều 1 Quyết định này"], ""),
     (["Theo Điều 9 Quyết định này"], ""),
+    (["Điều 1 : Phạm vi", "Điều 2 . Theo Điều 1 Quyết định này", "Điều 3. Theo Điều 2 Quyết định này"], ""),
+    (["Điều 1 : Phạm vi", "Điều 2. Theo Điều 5 Quyết định này"], "dan_dieu"),
     (["Nội dung tại Phụ lục III kèm theo Quyết định này", "Phụ lục I", "Phụ lục II"], "dan_phu_luc"),
     (["Nội dung tại Phụ lục II ban hành kèm theo Quyết định này; Phụ lục V Nghị định 30/2020/NĐ-CP", "PHỤ LỤC I", "PHỤ LỤC II"], ""),
     (["Nội dung tại Phụ lục III kèm theo Quyết định này"], ""),

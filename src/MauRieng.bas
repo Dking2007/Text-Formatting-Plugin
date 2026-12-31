@@ -5,7 +5,7 @@ Option Explicit
 Private Const UNGDUNG As String = "ND30-AddIn"
 Private Const NHAN_O As String = "nd30mau"
 Private Const KHONG_GIAN As String = "urn:nd30:bo-mau"
-Private tepTam As String
+Private soTam As Long
 
 Public Function DuongMau(ByVal id As String) As String
     DuongMau = Environ$("APPDATA") & "\Microsoft\Templates\ND30mau-" & id & ".dotx"
@@ -200,8 +200,9 @@ End Function
 
 ' Bản sao đủ mọi phần, kể cả chữ chưa lưu, mà không đổi tên hay trạng thái của văn bản gốc
 Private Function MoXml(ByVal s As String) As Document
-    Dim b() As Byte, n As Integer
-    tepTam = Environ$("TEMP") & "\ND30mau" & Format$(Now, "hhnnss") & ".xml"
+    Dim b() As Byte, n As Integer, tepTam As String
+    soTam = soTam + 1            ' hai bản sao mở trong cùng một giây không được trùng tên
+    tepTam = Environ$("TEMP") & "\ND30mau" & Format$(Now, "hhnnss") & "-" & soTam & ".xml"
     b = ChrW(&HFEFF) & Mid$(s, InStr(s, "?>") + 2)      ' ghi UTF-16 nên bỏ dòng khai báo mã hóa cũ
     n = FreeFile
     Open tepTam For Binary Access Write As #n
@@ -223,10 +224,17 @@ Public Function MoKin(ByVal duong As String, ByVal chiDoc As Boolean, Optional B
 End Function
 
 Public Sub DonTam()
-    If tepTam = "" Then Exit Sub
+    Dim s As String, ds As String, x As Variant
     On Error Resume Next
-    Kill tepTam                      ' chứa nguyên chữ của văn bản nên không để lại trong thư mục tạm
-    tepTam = ""
+    s = Dir$(Environ$("TEMP") & "\ND30mau*.xml")
+    Do While s <> ""
+        ds = ds & "|" & s
+        s = Dir$()
+    Loop
+    ' Chứa nguyên chữ của văn bản nên không để lại. File Word còn đang mở thì không xóa được, lần gọi sau sẽ xóa.
+    For Each x In Split(Mid$(ds, 2), "|")
+        Kill Environ$("TEMP") & "\" & x
+    Next
 End Sub
 
 ' Các chỗ khác có đúng chữ đó, để một ô thay được mọi chỗ và chữ cũ không sót lại trong mẫu

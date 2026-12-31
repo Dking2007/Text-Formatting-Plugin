@@ -6,6 +6,7 @@ Private pha As Long          ' 0 phần đầu, 1 lời văn, 2 khối ký và n
 Private truoc As String      ' loại của đoạn có chữ ngay trước
 Private coLenh As Boolean    ' có dòng QUYẾT ĐỊNH: hoặc QUYẾT NGHỊ:
 Private trongKy As Boolean   ' vừa qua dòng trống trong khối ký
+Private coQH As Boolean      ' văn bản có Quốc hiệu hoặc tiêu đề Đảng, nên có khối đầu
 Private cotNhan As Long      ' cột đang chứa Nơi nhận
 
 Private Function Gon(ByVal s As String) As String
@@ -32,6 +33,45 @@ End Function
 
 Private Function LaHoa(ByVal t As String) As Boolean
     LaHoa = (UCase$(t) = t) And (LCase$(t) <> t)
+End Function
+
+' Một trong các từ mở đầu, cách nhau bằng dấu |
+Private Function MoDauLa(ByVal l As String, ByVal ds As String) As Boolean
+    Dim x As Variant
+    For Each x In Split(ds, "|")
+        If l = x Or Left$(l, Len(x) + 1) = x & " " Then MoDauLa = True
+    Next
+End Function
+
+' Tên cơ quan nhận theo từ mở đầu, viết hoa hay thường đều được. So có dấu, vì "bộ" khác "bổ nhiệm", "sở" khác "số".
+Public Function LaTenCoQuan(ByVal t As String) As Boolean
+    Dim l As String
+    l = LCase$(Gon(t))
+    If l = "" Or Len(l) > 120 Or InStr(1, l, ":", vbBinaryCompare) > 0 Then Exit Function
+    If InStr(1, ".;,", Right$(l, 1), vbBinaryCompare) > 0 Then Exit Function
+    If MoDauLa(l, "ban hành|hội nghị|hội thảo|hội thi|phòng chống|phòng, chống|phòng cháy|trường hợp|vụ việc|vụ án|đoàn viên|viện trợ|viện dẫn|văn phòng phẩm|trạm thu phí|khoa học|khoa mục") Then Exit Function
+    LaTenCoQuan = MoDauLa(l, "ubnd|ủy ban|uỷ ban|hđnd|hội đồng|chính phủ|bộ|sở|phòng|ban|cục|chi cục|tổng cục|vụ|thanh tra|văn phòng|công an|quân khu|sư đoàn|trung đoàn|tòa án|toà án|viện|kho bạc|bảo hiểm|chi nhánh|ngân hàng") _
+        Or MoDauLa(l, "trường|đại học|học viện|khoa|trung tâm|bệnh viện|trạm|công ty|tổng công ty|tập đoàn|xí nghiệp|nhà máy|doanh nghiệp|hợp tác xã|quỹ|báo|tạp chí|đài") _
+        Or MoDauLa(l, "tỉnh ủy|tỉnh uỷ|thành ủy|thành uỷ|huyện ủy|huyện uỷ|quận ủy|quận uỷ|đảng ủy|đảng uỷ|đảng bộ|chi bộ|đoàn|hội|hiệp hội|liên hiệp|liên đoàn|công đoàn|mặt trận")
+End Function
+
+' Dòng quyền hạn, chức vụ của người ký. So có dấu, vì "trưởng phòng" khác tên người "Trương Phong".
+Public Function LaChucVu(ByVal t As String) As Boolean
+    Dim l As String, k As String
+    l = LCase$(Gon(t))
+    k = KhongDau(l)
+    If l = "" Or Len(l) > 120 Then Exit Function
+    If k Like "tm.*" Or k Like "kt.*" Or k Like "tl.*" Or k Like "tuq.*" Or k Like "q. *" Or k Like "t/m*" Or k Like "k/t*" Or k Like "t/l*" Or MoDauLa(k, "tm|kt|tl|tuq") Then
+        LaChucVu = True
+        Exit Function
+    End If
+    If Left$(l, 4) = "phó " Then l = Mid$(l, 5)
+    LaChucVu = MoDauLa(l, "giám đốc|tổng giám đốc|chủ tịch|chủ nhiệm|hiệu trưởng|viện trưởng|bộ trưởng|thứ trưởng|cục trưởng|tổng cục trưởng|chi cục trưởng|vụ trưởng|thủ trưởng|thủ tướng|thống đốc|chánh án|chánh văn phòng|chánh thanh tra|tổng thanh tra") _
+        Or MoDauLa(l, "trưởng phòng|trưởng ban|trưởng khoa|trưởng trạm|trưởng đoàn|trưởng bộ môn|trưởng công an|tổ trưởng|đội trưởng|tổng biên tập|kế toán trưởng|bí thư|tổng thư ký|thư ký|chủ tọa|chủ toạ|chủ trì|người ghi biên bản|người lập|đại diện bên")
+End Function
+
+Private Function LaChuKy(ByVal t As String) As Boolean
+    LaChuKy = LaHoa(t) Or LaChucVu(t)
 End Function
 
 Public Function ChiGom(ByVal s As String, ByVal cho As String) As Boolean
@@ -96,16 +136,18 @@ Private Function PhanDau(ByVal t As String, ByVal k As String, ByVal he As Strin
     Dim kq As String
     If k = "cong hoa xa hoi chu nghia viet nam" Or (he = "DANG" And k = "dang cong san viet nam") Then
         kq = "QuocHieu"
+    ElseIf k = "noi nhan:" Or k = "noi nhan" Then
+        kq = "NoiNhan"       ' thân văn bản căn giữa hết thì chưa thấy lời văn đã tới khối ký
     ElseIf InStr(k, "cong hoa xa hoi chu nghia viet nam") > 0 Then
         kq = ""       ' hai cột căn bằng dấu cách
     ElseIf cot = 0 And (k Like "?*doc lap*tu do*hanh phuc*" Or (k Like "so*/*ngay*thang*nam*" And Len(k) < 120)) Then
         kq = ""       ' hai cột căn bằng tab
     ElseIf k Like "doc lap*tu do*hanh phuc*" And Len(k) < 45 Then
         kq = IIf(he = "ND30", "TieuNgu", "")
-    ElseIf (k Like "so:*/*" Or k Like "so #*/*" Or k Like "so -*/*") And Len(k) < 45 Then
+    ElseIf (k Like "so:*/*" Or k Like "so #*/*" Or k Like "so -*/*" Or k Like "so.*/*") And Len(k) < 45 Then
         kq = "SoKyHieu"
     ElseIf k Like "v/v*" And Len(k) < 300 Then
-        kq = "TrichYeuCongVan"
+        kq = IIf(truoc = "TenLoai", "TrichYeu", "TrichYeuCongVan")
     ElseIf k Like "*ngay*thang*nam*" And Len(k) < 60 And Not (k Like "can cu*") And Not (k Like "so[: ]*") And Not (k Like "*:*") _
             And truoc <> "TenLoai" And truoc <> "TrichYeu" And truoc <> "NamGach" Then       ' "Hôm nay, ngày ..." của biên bản là lời văn
         kq = "DiaDanh"
@@ -118,27 +160,38 @@ Private Function PhanDau(ByVal t As String, ByVal k As String, ByVal he As Strin
             kq = "TrichYeuCongVan"
         ElseIf truoc = "SoKyHieu" And cot = 1 And k Like "ve viec *" Then       ' công văn của Đảng
             kq = "TrichYeuCongVan"
-        ElseIf cot = 1 And LaHoa(t) Then
-            kq = "CoQuanBanHanh"
+        ElseIf cot = 1 And (LaHoa(t) Or (coQH And (truoc = "" Or truoc = "CoQuanBanHanh") And (LaTenCoQuan(t) Or (truoc = "CoQuanBanHanh" And Len(k) < 60 And Not (k Like "*[:;.()]*"))))) Then
+            kq = "CoQuanBanHanh"       ' gõ chữ thường vẫn là tên cơ quan, nhờ chỗ đứng và từ mở đầu
         End If
     ElseIf (truoc = "KinhGui" Or truoc = "KinhTrinh" Or truoc = "KinhGuiMuc") And k Like "[-+] *" Then
         kq = "KinhGuiMuc"
     ElseIf coLenh And (k = "quyet dinh:" Or k = "quyet nghi:" Or (k = "quyet dinh" And truoc = "CanCu")) Then
         kq = "LenhBanHanh"
-    ElseIf LaHoa(t) And InStr(1, TenCacLoai(), "," & k & ",", vbBinaryCompare) > 0 Then
+    ElseIf (LaHoa(t) Or (coQH And InStr(1, ",QuocHieu,TieuNgu,DiaDanh,SoKyHieu,CoQuanBanHanh,", "," & truoc & ",", vbBinaryCompare) > 0)) _
+            And InStr(1, TenCacLoai(), "," & k & ",", vbBinaryCompare) > 0 Then
         kq = "TenLoai"
     ElseIf k Like "chuong *" And Len(k) < 13 Then       ' căn giữa ngay dưới trích yếu
         kq = "Chuong"
     ElseIf k Like "(kem theo*" Then
         kq = "KemTheo"
-    ElseIf coLenh And (k Like "can cu *" Or k Like "theo de nghi *" Or k Like "xet de nghi *") Then
+    ElseIf coLenh And (k Like "can cu *" Or k Like "theo de nghi *" Or k Like "xet de nghi *" Or k Like "[-+] can cu *" Or k Like "[-+] theo de nghi *" Or k Like "[-+] xet de nghi *") Then
         kq = "CanCu"
+    ElseIf (k Like "can cu *;" Or k Like "- can cu *;" Or (truoc = "CanCu" And k Like "can cu *.")) And InStr(1, ",TenLoai,TrichYeu,CanCu,", "," & truoc & ",", vbBinaryCompare) > 0 Then
+        kq = "CanCu"       ' hợp đồng, kế hoạch không có dòng QUYẾT ĐỊNH: nhưng căn cứ vẫn mỗi dòng một dấu chấm phẩy
     ElseIf giua And LaHoa(t) And coLenh And truoc = "TrichYeu" And he = "ND30" Then
         kq = "ThamQuyen"
+    ElseIf coLenh And he = "ND30" And (truoc = "TrichYeu" Or truoc = "TenLoai" Or truoc = "ThamQuyen") And (LaChucVu(t) Or LaTenCoQuan(t)) And Not (k Like "*[.;:]") Then
+        kq = "ThamQuyen"       ' dòng cuối của trích yếu cũng có thể mở đầu bằng tên cơ quan: TimTieuDe xét lại theo dòng sau
+    ElseIf truoc = "TenLoai" And Not LaHoa(t) And Len(k) < 300 And MoDauLa(k, "ve|ve viec|ban hanh|phe duyet|quy dinh|bo nhiem|thanh lap|sua doi|bai bo|cong nhan|ket qua|tong ket|so ket|cong tac|to chuc|trien khai|kiem tra|tinh hinh|thuc hien") Then
+        kq = "TrichYeu"
     ElseIf giua And Not LaHoa(t) And (truoc = "TenLoai" Or truoc = "TrichYeu") Then
         kq = "TrichYeu"
     Else
         kq = PhanThan(t, k, he, cot, giua, dam)
+        ' Dòng ngắn lạ ở khối đầu: để người dùng gắn, chứ coi là lời văn thì mọi thành phần phía sau bị nhận sai theo
+        If kq = "NoiDung" And coQH And Len(k) < 80 And Not (k Like "*[.;:]") And Not (k Like "#*") And Not (k Like "dieu #*") Then
+            If InStr(1, ",,QuocHieu,TieuNgu,DiaDanh,SoKyHieu,CoQuanBanHanh," & IIf(coLenh, "TenLoai,TrichYeu,ThamQuyen,", ""), "," & truoc & ",", vbBinaryCompare) > 0 Then kq = ""
+        End If
     End If
     PhanDau = kq
 End Function
@@ -153,7 +206,7 @@ Private Function PhanThan(ByVal t As String, ByVal k As String, ByVal he As Stri
         pha = 3       ' Nơi nhận và chức vụ chung một dòng: hai cột căn bằng dấu cách, không đoán tiếp
     ElseIf cot > 0 Then
         kq = "-"
-        If LaHoa(t) And (k Like "tm.*" Or k Like "kt.*" Or k Like "tl.*" Or k Like "tuq.*" Or k Like "t/m*" Or k Like "k/t*" Or k Like "t/l*" Or k = "thu ky" Or k = "chu toa" Or k = "chu tri" _
+        If (LaHoa(t) Or k Like "tm.*" Or k Like "kt.*" Or k Like "tl.*" Or k Like "tuq.*" Or k Like "nguoi ghi bien ban*" Or k = "dai dien ben a" Or k = "dai dien ben b") And (k Like "tm.*" Or k Like "kt.*" Or k Like "tl.*" Or k Like "tuq.*" Or k Like "t/m*" Or k Like "k/t*" Or k Like "t/l*" Or k = "thu ky" Or k = "chu toa" Or k = "chu tri" _
                 Or k Like "nguoi ghi bien ban*" Or k Like "chu tri hoi *" Or k Like "chu tri cuoc hop*" Or k Like "dai dien ben *") Then
             pha = 2
             kq = PhanCuoi(t, k, he, cot)
@@ -190,9 +243,9 @@ Private Function PhanCuoi(ByVal t As String, ByVal k As String, ByVal he As Stri
         kq = "NoiNhanMuc"
     ElseIf k Like "(*" Then
         kq = "-"
-    ElseIf LaHoa(t) And trongKy And truoc = "ChucVu" Then
+    ElseIf LaHoa(t) And trongKy And truoc = "ChucVu" And Not LaChucVu(t) Then
         kq = "HoTen"       ' tên viết hoa toàn bộ, nằm dưới khoảng trống để ký
-    ElseIf LaHoa(t) Then
+    ElseIf LaChuKy(t) Then
         kq = "ChucVu"
         If he = "DANG" And (k Like "t/m*" Or k Like "k/t*" Or k Like "t/l*" Or k Like "thua lenh*") Then kq = "QuyenHan"
     Else
@@ -219,6 +272,8 @@ End Function
 
 Private Function CoLenhBanHanh(doc As Document) As Boolean
     Dim x As Variant, k As String
+    k = KhongDau(Left$(Gon(doc.Content.Text), 1500))
+    coQH = InStr(1, k, "cong hoa xa hoi chu nghia viet nam", vbBinaryCompare) > 0 Or InStr(1, k, "dang cong san viet nam", vbBinaryCompare) > 0
     For Each x In Split(Replace(doc.Content.Text, Chr$(7), ""), vbCr)
         If Len(x) < 20 Then
             k = KhoaDong(Gon(x))
@@ -292,7 +347,7 @@ End Function
 ' "1. Rà soát hồ sơ" không đậm vẫn là tiêu đề khoản: đứng riêng một dòng, không có dấu cuối câu, dưới nó là điểm hoặc lời văn
 ' Xong thì bỏ khỏi danh sách những đoạn đã mang đúng loại.
 Private Sub TimTieuDe(ByVal he As String, dsDoan As Collection, dsLoai As Collection)
-    Dim p As Paragraph, x As Variant, loai() As String, s As String, i As Long, cho As Boolean, dieu As Boolean, coChuong As Boolean, kqDoan As New Collection, kqLoai As New Collection
+    Dim p As Paragraph, x As Variant, loai() As String, s As String, i As Long, tren As Boolean, cho As Boolean, dieu As Boolean, coChuong As Boolean, kqDoan As New Collection, kqLoai As New Collection
     If dsDoan.Count = 0 Then Exit Sub
     ReDim loai(1 To dsDoan.Count)
     For Each x In dsLoai
@@ -304,12 +359,16 @@ Private Sub TimTieuDe(ByVal he As String, dsDoan As Collection, dsLoai As Collec
         i = i + 1
         s = ChuTrong(p.Range.Text)
         If loai(i) = "Chuong" Then coChuong = True
+        If i > 1 Then
+            If loai(i) = "ThamQuyen" And loai(i - 1) = "ThamQuyen" And Not tren Then loai(i - 1) = "TrichYeu"
+        End If
+        tren = LaHoa(s)
         If dieu And i > 1 Then
             If Not KhongDau(Left$(s, 9)) Like "dieu #*" And loai(i) <> "NoiNhan" Then loai(i - 1) = "Dieu"
         End If
-        dieu = loai(i) = "NoiDung" And (coChuong Or Not coLenh) And KhongDau(Left$(s, 9)) Like "dieu #*" And Len(s) < 200 And Not s Like "*[.;:,/]"
+        dieu = loai(i) = "NoiDung" And (coChuong Or Not coLenh) And KhongDau(Left$(s, 9)) Like "dieu #*" And Len(s) < 200 And Not s Like "*[.;:,/!?]"
         If cho And loai(i) = "NoiDung" And Not s Like "#*" Then loai(i - 1) = "KhoanTieuDe"
-        cho = he = "ND30" And loai(i) = "NoiDung" And (s Like "#.[!0-9]*" Or s Like "##.[!0-9]*") And Len(s) < 120 And Not s Like "*[.;:,/]"
+        cho = he = "ND30" And loai(i) = "NoiDung" And (s Like "#.[!0-9]*" Or s Like "##.[!0-9]*") And Len(s) < 120 And Not s Like "*[.;:,/!?]"
     Next
     i = 0
     For Each p In dsDoan
@@ -414,7 +473,7 @@ Private Function XetBangKy(doc As Document, p As Paragraph) As Boolean
         If Not DongThuong(q) Then Exit For
         s = Loi1(q.Range)
         KheGiua s, a, b, n
-        If n > 0 Or Not LaHoa(Gon(s)) Or Right$(Gon(s), 1) = ":" Or Not LechPhai(q, s) Then Exit For
+        If n > 0 Or Not LaChuKy(Gon(s)) Or Right$(Gon(s), 1) = ":" Or Not LechPhai(q, s) Then Exit For
         Set dau = q
         soPhai = soPhai + 1
         Set q = q.Previous
@@ -439,7 +498,7 @@ Private Function XetBangKy(doc As Document, p As Paragraph) As Boolean
             End If
             If phai <> "" Then
                 If coTen Then Exit For
-                If soPhai > 0 And Left$(phai, 1) <> "(" And (trong Or Not LaHoa(phai)) Then coTen = True
+                If soPhai > 0 And Left$(phai, 1) <> "(" And (trong Or Not LaHoa(phai)) And Not LaChucVu(phai) Then coTen = True
                 soPhai = soPhai + 1
                 trong = False
             End If
@@ -466,7 +525,7 @@ Private Function DuaNoiNhanLen(doc As Document, p As Paragraph) As Boolean
             If Len(k) > 60 Or Right$(k, 1) = ":" Or Not LechPhai(q, s) Then Exit For
             If Not coTen Then
                 coTen = True                 ' dòng đầu tiên gặp khi đi ngược lên là họ tên
-            ElseIf LaHoa(k) Then
+            ElseIf LaChuKy(k) Then
                 Set dau = q
             ElseIf Left$(k, 1) <> "(" Then
                 Exit For
@@ -580,7 +639,7 @@ Private Sub TachDongDau(doc As Document)
                 a = a - Len(m(j))            ' đầu dòng thứ j
                 k = KhongDau(Gon(m(j)))
                 tach = k Like "doc lap*tu do*hanh phuc*" Or k Like "v/v*" Or k Like "so*/*" Or (k Like "*, ngay*thang*nam*" And Len(k) < 60)
-                If Not tach And LaHoa(m(j)) And LaHoa(m(j - 1)) Then       ' cơ quan chủ quản không đậm, cơ quan ban hành đậm
+                If Not tach And ((LaHoa(m(j)) And LaHoa(m(j - 1))) Or (LaTenCoQuan(m(j)) And LaTenCoQuan(m(j - 1)))) Then       ' cơ quan chủ quản không đậm, cơ quan ban hành đậm
                     tach = TenDonVi(m(j - 1), m(j)) Or doc.Range(a, a + Len(m(j))).Font.Bold = True And doc.Range(a - 1 - Len(m(j - 1)), a - 1).Font.Bold = 0
                 End If
                 a = a - 1
@@ -607,7 +666,8 @@ Private Function TenDonVi(ByVal tren As String, ByVal duoi As String) As Boolean
     tren = KhongDau(Gon(tren))
     duoi = KhongDau(Gon(duoi))
     If tren Like "*van phong" Or tren Like "*chi nhanh" Or tren Like "* va" Then Exit Function
-    For Each x In Array("so", "phong", "cuc", "chi cuc", "tong cuc", "vu", "truong", "trung tam", "vien", "benh vien", "cong ty", "thanh tra")
+    For Each x In Array("so", "phong", "cuc", "chi cuc", "tong cuc", "vu", "truong", "trung tam", "vien", "benh vien", "cong ty", "thanh tra", _
+            "hoc vien", "khoa", "nha may", "xi nghiep", "tong cong ty", "chi nhanh", "ubnd", "uy ban nhan dan", "ban quan ly")
         If duoi Like x & " *" Then TenDonVi = True
     Next
 End Function
@@ -658,11 +718,12 @@ End Function
 
 Public Sub GanStyle(doc As Document, p As Paragraph, ByVal ten As String)
     Dim f As Font, can As Long, thut As Double, tr As Double, sa As Double, kieu As Long, dong As Double
-    Dim phong As String, co As Double, dam As Long, ng As Long, gach As Long, cum As Collection, x As Variant, trai As Double, phai As Double, bia As Boolean, giu As Collection
+    Dim phong As String, co As Double, dam As Long, ng As Long, gach As Long, cum As Collection, x As Variant, trai As Double, phai As Double, bia As Boolean, giu As Collection, thuong As Boolean
     bia = (Left$(ten, 5) = "KHAC ")
     TaoStyle doc, ten, CStr(p.Style)
     If bia Then Set giu = GiuKieuChu(p.Range)
     Set f = p.Range.Font
+    thuong = (f.AllCaps = 0) And UCase$(p.Range.Text) <> p.Range.Text
     phong = f.Name: co = f.Size: dam = f.Bold: ng = f.Italic: gach = f.Underline
     If phong = "" Or co = TRON Or dam = TRON Or ng = TRON Or gach = TRON Then Set cum = GhiCum(p.Range)
     can = p.Alignment: thut = p.FirstLineIndent: tr = p.SpaceBefore: sa = p.SpaceAfter
@@ -682,6 +743,10 @@ Public Sub GanStyle(doc As Document, p As Paragraph, ByVal ten As String)
     If dam <> TRON Then f.Bold = dam
     If ng <> TRON Then f.Italic = ng
     If gach <> TRON Then f.Underline = gach
+    ' Style in hoa làm Word trả về chữ đã đổi hoa, bước so chữ tưởng nội dung bị thay. Chữ thường thì để Kiểm tra viết hoa thật.
+    If thuong Then
+        If f.AllCaps <> 0 Then f.AllCaps = False
+    End If
     If bia Then
         For Each x In giu
             Set f = doc.Range(x(0), x(1)).Font

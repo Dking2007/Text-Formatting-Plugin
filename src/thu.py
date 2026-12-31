@@ -82,7 +82,8 @@ assert pc.ma_cu("Cộng hòa xã hội chủ nghĩa Việt Nam", "vni") == "Coä
 
 # Soát chính tả
 sai = {"nghành": "ngành", "đựơc": "được", "tòan": "toàn", "qúy": "quý", "trưòng": "trường", "kũng": "cũng", "viêc": "việc", "sát nhập": "sáp nhập",
-       "của của": "của", "nay , mai": "nay,", "Nội,ngày": "Nội, ngày", "Hòan Kiếm": "hoàn"}
+       "của của": "của", "nay , mai": "nay,", "Nội,ngày": "Nội, ngày", "Hòan Kiếm": "hoàn", "các Nghành": "ngành", "ngày 31/4/2026 , họp": "6,", "(để báo cáo) ;": ");", "ngày 15/3/2026 .": "6.", "nhà nước .Các": "nước. "}
+assert not ct.kiem("phần mềm .NET và file .docx")
 for a, b in sai.items():
     assert [x[1] for x in ct.kiem(a)] == [b], (a, ct.kiem(a))
 for x in ("hòa hoà thủy thuỷ khuỷu giếng gìn quốc uỷ ngoằn ngoèo khuya xoong gì yêu huỳnh", "khả năng xuất khẩu, hồ sơ xuất cảnh, giám sát nhập khẩu",

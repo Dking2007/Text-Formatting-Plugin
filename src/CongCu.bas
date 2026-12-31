@@ -155,7 +155,7 @@ Private Function NgoacCong(doc As Document) As String
 End Function
 
 ' Đổi một ký tự, đúng chỗ thì mới đổi vì trường và ô điền làm lệch vị trí
-Private Function ThayMot(doc As Document, p As Paragraph, ByVal i As Long, ByVal cu As String, ByVal moi As String) As Boolean
+Public Function ThayMot(doc As Document, p As Paragraph, ByVal i As Long, ByVal cu As String, ByVal moi As String) As Boolean
     Dim r As Range
     Set r = doc.Range(p.Range.Start + i - 1, p.Range.Start + i)
     If r.Text <> cu Then Exit Function

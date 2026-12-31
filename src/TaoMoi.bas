@@ -21,11 +21,11 @@ Public Function TaoVanBan(kh() As String, ByVal trich As String, ByVal gui As St
         Err.Raise vbObjectError + 1, , "Word không mở được khung " & duong & ". Nếu là khung riêng tải từ mạng, Word chặn vì chưa tin file đó."
     End If
     doc.Variables.Add "ND30_khung", kh(1)
-    Dien doc, "co_quan_ban_hanh", DocDonVi(he, "ban_hanh")
+    Dien doc, "co_quan_ban_hanh", GiuTen(DocDonVi(he, "ban_hanh"))
     If DocDonVi(he, "chu_quan") = "" And DocDonVi(he, "ban_hanh") <> "" Then
         XoaDoan doc, "co_quan_chu_quan"
     Else
-        Dien doc, "co_quan_chu_quan", DocDonVi(he, "chu_quan")
+        Dien doc, "co_quan_chu_quan", GiuTen(DocDonVi(he, "chu_quan"))
     End If
     Dien doc, "ky_hieu_co_quan", DocDonVi(he, "tat")
     Dien doc, "dia_danh", DocDonVi(he, "dia_danh")

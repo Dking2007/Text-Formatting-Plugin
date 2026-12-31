@@ -420,7 +420,6 @@ Private Function ChaySo(duoc As Boolean) As String
             loi = "Không mở được " & Choose(i + 1, "bản dự thảo", "bản trình ký") & ". File hỏng, có mật khẩu hoặc Word không đọc được."
             GoTo Xong
         End If
-        DonTam
         soSua(i) = d(i).Revisions.Count
         If soSua(i) > 0 Then ChapNhanHet d(i)
         loi = ChuyenPhong(d(i), 0)

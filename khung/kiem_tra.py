@@ -18,7 +18,8 @@ CHUAN = {
         NoiDung=(13, 14, 0, 0, "both"), QuocHieu=(12, 13, 1, 0, "center"), TieuNgu=(13, 14, 1, 0, "center"),
         CoQuanChuQuan=(12, 13, 0, 0, "center"), CoQuanBanHanh=(12, 13, 1, 0, "center"), SoKyHieu=(13, 13, 0, 0, "center"),
         TrichYeuCongVan=(12, 13, 0, 0, "center"), DiaDanh=(13, 14, 0, 1, "center"), TenLoai=(13, 14, 1, 0, "center"),
-        TrichYeu=(13, 14, 1, 0, "center"), KemTheo=(13, 14, 0, 1, "center"), CanCu=(13, 14, 0, 1, "both"),
+        TrichYeu=(13, 14, 1, 0, "center"), ThamQuyen=(13, 14, 1, 0, "center"), LenhBanHanh=(13, 14, 1, 0, "center"),
+        KhoanTieuDe=(13, 14, 1, 0, "both"), MucLaMa=(13, 14, 1, 0, "both"), KemTheo=(13, 14, 0, 1, "center"), CanCu=(13, 14, 0, 1, "both"),
         KinhGui=(13, 14, 0, 0, "left"), KinhGuiMuc=(13, 14, 0, 0, "left"), Chuong=(13, 14, 1, 0, "center"),
         TenChuong=(13, 14, 1, 0, "center"), Dieu=(13, 14, 1, 0, "both"), ChucVu=(13, 14, 1, 0, "center"),
         HoTen=(13, 14, 1, 0, "center"), NoiNhan=(12, 12, 1, 1, "left"), NoiNhanMuc=(11, 11, 0, 0, "left"),
@@ -26,7 +27,7 @@ CHUAN = {
     "DANG": dict(
         NoiDung=(14, 15, 0, 0, "both"), QuocHieu=(15, 15, 1, 0, "center"), CoQuanChuQuan=(14, 14, 0, 0, "center"),
         CoQuanBanHanh=(14, 14, 1, 0, "center"), SoKyHieu=(14, 14, 0, 0, "center"), TrichYeuCongVan=(12, 12, 0, 1, "center"),
-        DiaDanh=(14, 14, 0, 1, "center"), TenLoai=(15, 16, 1, 0, "center"), TrichYeu=(14, 15, 1, 0, "center"),
+        DiaDanh=(14, 14, 0, 1, "center"), TenLoai=(15, 16, 1, 0, "center"), TrichYeu=(14, 15, 1, 0, "center"), LenhBanHanh=(14, 15, 1, 0, "center"),
         KinhGui=(14, 14, 0, 1, "left"), KinhTrinh=(14, 14, 0, 1, "left"), KinhGuiMuc=(14, 15, 0, 0, "left"),
         Chuong=(14, 15, 1, 0, "center"), TenChuong=(14, 15, 1, 0, "center"), Dieu=(14, 15, 1, 0, "both"),
         QuyenHan=(14, 14, 1, 0, "center"), ChucVu=(14, 14, 0, 0, "center"), HoTen=(14, 14, 1, 0, "center"),

@@ -50,7 +50,8 @@ rõ dàng>rõ ràng|rễ dàng>dễ dàng|thời hạng>thời hạn|thực hiê
 trách nhiêm>trách nhiệm|quyết đinh>quyết định|đề nghi>đề nghị|kiến nghi>kiến nghị|hội nghi>hội nghị|nghi định>nghị định|nghi quyết>nghị quyết
 cũa>của|nhửng>những|củ thể>cụ thể|cụ thễ>cụ thể|có thễ>có thể|tập thễ>tập thể|đã giử>đã giữ|giử gìn>giữ gìn|gìn giử>gìn giữ|lưu giử>lưu giữ
 biễu mẫu>biểu mẫu|biễu đồ>biểu đồ|biễu quyết>biểu quyết|đại biễu>đại biểu|tiêu biễu>tiêu biểu|phát biễu>phát biểu|mẫu củ>mẫu cũ
-rủi do>rủi ro|lý gio>lý do|bao gồn>bao gồm|đồng trí>đồng chí|tiết kiệp>tiết kiệm""".replace("\n", "|").split("|"))
+rủi do>rủi ro|lý gio>lý do|bao gồn>bao gồm|đồng trí>đồng chí|tiết kiệp>tiết kiệm
+nghành>ngành|sảy ra>xảy ra|bàn dao>bàn giao|trùng nắp>trùng lắp""".replace("\n", "|").split("|"))
 # Quên dấu thanh, mà tiếng đó chỉ có một cách điền
 NHAM |= dict(x.split(">") for x in """viêc>việc|đươc>được|quyêt>quyết|thưc>thực|hoăc>hoặc|trươc>trước|nươc>nước|chưc>chức|tôt>tốt|môt>một
 rât>rất|nhât>nhất|luât>luật|cuôc>cuộc|quôc>quốc|xuât>xuất|đât>đất|chât>chất|thuât>thuật|biêt>biết|tiêp>tiếp|nghiêp>nghiệp|câp>cấp|hơp>hợp
@@ -153,6 +154,10 @@ def kiem(chu):
             continue
         if cum[0] in ",;:!?" and truoc:
             ra.append((f"{truoc} {cum[0]}", truoc + cum[0]))
+        elif cum[0] == "." and truoc and cum[1:3].isalpha() and cum[1:3].istitle() and len(cum) > 2:      # "nhà nước .Các đơn vị"
+            ra.append((f"{truoc} .", truoc + ". "))
+        elif (cum[0] in ",;" or cum == ".") and k and (cac_cum[k - 1][-1] == ")" or cac_cum[k - 1][-1].isdigit()):      # "31/4/2026 ," và "(để báo cáo) ;"
+            ra.append((f"{cac_cum[k - 1][-1]} {cum[0]}", cac_cum[k - 1][-1] + cum[0]))
         tu = ""
         for n, c in enumerate(cum + "\0"):
             if c.isalpha():

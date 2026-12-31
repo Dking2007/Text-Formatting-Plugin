@@ -1,5 +1,16 @@
 # Lịch sử thay đổi
 
+## 0.14.0, thử nghiệm, 31/12/2026
+
+- **Nhận ra các thành phần kể cả khi gõ sai kiểu chữ.** Trước đây tên cơ quan, tên loại, thẩm quyền ban hành và chức vụ chỉ được nhận khi đã in hoa. Nay tool dựa vào chỗ đứng và từ mở đầu, nên “Ubnd tỉnh mẫu”, “Quyết định”, “giám đốc sở…”, “phó giám đốc” đều nhận đúng, rồi tự viết hoa.
+- **Tự sửa thêm:** ký hiệu “05/qđ-svt”, trích yếu “V/v…” và dấu chấm cuối, “NƠI NHẬN”, nơi nhận thiếu gạch đầu dòng, căn cứ thừa gạch đầu dòng, “Điều 1 :”, “1)” và “b,” trong các điều, “Căn cứ luật…”, dấu cuối các dòng căn cứ, dấu cách thừa trước dấu phẩy sau số và sau ngoặc.
+- Thẩm quyền ban hành và “QUYẾT ĐỊNH:” lệch sang trái nay được canh giữa. Bản trước không kiểm chỗ này.
+- Bỏ gạch chân ở họ tên, chức vụ, tên loại, ngày tháng; “Điều 4.” đậm cả câu thì chỉ giữ đậm chữ Điều và số.
+- **Soát số trong bảng**, nằm trong Chỉ kiểm tra: cộng lại dòng tổng và cột tổng, nhân lại số lượng với đơn giá, chỗ lệch thì ghi số đúng ra phải là bao nhiêu. Chỉ báo, không tự sửa.
+- **Sửa lỗi sót file tạm** ở lệnh So hai bản của 0.13.1: so khi văn bản đang mở thì để lại trong thư mục tạm của máy một file chứa chữ của văn bản đó. Bản này không để lại nữa và tự xóa các file cũ còn sót.
+- **Tên cơ quan dài không còn bị cắt đôi tên riêng khi xuống dòng.** Ví dụ “CÔNG TY BÁNH KẸO VĂN MẪU” nay xuống dòng ở trước “VĂN MẪU”, không để lẻ mỗi chữ “MẪU”. Áp dụng khi tạo văn bản mới và khi bấm Xử lý văn bản.
+- Soát mâu thuẫn không còn báo oan “Dẫn tới Điều không có trong văn bản” khi tên Điều gõ thừa dấu cách, như “Điều 1 :”.
+
 ## 0.13.1, thử nghiệm, 31/12/2026
 
 - Ảnh thành văn bản: dòng chữ in chỉ có ngày tháng, “- Lưu: VT, HC.”, “Số: …” và chức vụ như “TRƯỞNG PHÒNG” không còn bị coi nhầm là chữ viết tay rồi thành “……” khi ảnh hơi mờ hoặc cong. Chữ máy đọc chưa chắc vẫn được nhắc để bạn xem lại.

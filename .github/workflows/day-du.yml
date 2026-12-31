@@ -15,10 +15,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install pillow
+      - run: pip install python-docx==1.2.0 pillow
       - run: python -X utf8 thu-nghiem/mau_thuan.py
       - run: python -X utf8 thu-nghiem/cai_go.py
       - run: python -X utf8 thu-nghiem/so_sanh.py
+      - run: python -X utf8 thu-nghiem/bang_so.py
+      - run: python -X utf8 thu-nghiem/nhan_dien.py
       - name: Lấy Tesseract
         run: |
           curl -sSfL -o t.exe https://github.com/tesseract-ocr/tesseract/releases/download/5.5.6/tesseract-ocr-w64-setup-5.5.6.20261219.exe

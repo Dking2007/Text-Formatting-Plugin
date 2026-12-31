@@ -368,7 +368,7 @@ Public Function SoatMauThuan(ds As Variant) As String
         If Left$(s, 5) = "điều " Then
             k = 6
             so = LayMa(s, k)
-            If so <> "" And (Mid$(s, k, 1) = "." Or Mid$(s, k, 1) = ":") Then dieu = dieu & so & ","
+            If so <> "" And (Left$(LTrim(Mid$(s, k)), 1) = "." Or Left$(LTrim(Mid$(s, k)), 1) = ":") Then dieu = dieu & so & ","
         ElseIf Left$(s, 8) = "phụ lục " Then
             k = 9
             so = LayMa(s, k)

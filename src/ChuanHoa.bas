@@ -149,6 +149,7 @@ Private Sub SuaMot(l As clsLoi)
             Case "co": r.Font.Size = l.GiaTri
             Case "dam": r.Font.Bold = (l.GiaTri = 1)
             Case "nghieng": r.Font.Italic = (l.GiaTri = 1)
+            Case "gach": r.Font.Underline = wdUnderlineNone
             Case "can": r.ParagraphFormat.Alignment = l.GiaTri
             Case "thut": r.ParagraphFormat.FirstLineIndent = MillimetersToPoints(l.GiaTri)
             Case "cach"

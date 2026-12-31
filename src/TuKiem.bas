@@ -34,7 +34,7 @@ End Sub
 
 Private Function TenBuoc(ByVal i As Long) As String
     TenBuoc = Choose(i, "mã hóa chữ Việt", "đọc số ra chữ", "hộp Tạo văn bản và Thông tin đơn vị", "chuẩn hóa và hoàn tác", _
-        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem", "hộp công cụ", "Mẫu của tôi", "chữ vỡ và các bảng mã", "xử lý một lượt", "nhân bản, viện dẫn", "bộ chuẩn tự học", "xuất, nhập bộ khung", "gợi ý khi soạn", "trang bìa, gộp số đo", "soát mâu thuẫn", "soát cả thư mục", "so hai bản")
+        "nhận diện, dọn khoảng trắng, nối dòng", "gắn loại bằng tay", "đổi số tự động", "chuyển phông cũ", "hộp Kiểm tra", "hộp Soát chính tả", "độ dài đường kẻ", "sửa mục cần xem", "hộp công cụ", "Mẫu của tôi", "chữ vỡ và các bảng mã", "xử lý một lượt", "nhân bản, viện dẫn", "bộ chuẩn tự học", "xuất, nhập bộ khung", "gợi ý khi soạn", "trang bìa, gộp số đo", "soát mâu thuẫn, số trong bảng", "soát cả thư mục", "so hai bản")
 End Function
 
 Private Sub Can(ByVal dung As Boolean, ByVal s As String)
@@ -103,7 +103,10 @@ Private Function ThuBuoc(ByVal i As Long) As String
         Case 19: ThuChiaSe
         Case 20: ThuGoiY
         Case 21: ThuBia
-        Case 22: ThuMauThuan
+        Case 22
+            ThuMauThuan
+            DongTam
+            ThuBangSo
         Case 23: ThuThuMuc
         Case 24: ThuSoSanh
     End Select
@@ -118,6 +121,28 @@ Hong:
 End Function
 
 ' Thư mục có đủ loại file: đúng khung nhưng sai định dạng, chưa nhận diện, có mật khẩu, hỏng, file khóa của Word
+Private Sub ThuBangSo()
+    Dim l As clsLoi, t As Table, x As Variant, i As Long, lan As Long, s As String
+    For lan = 1 To 3                     ' 1: bảng đúng, 2: tổng sai, 3: tổng sai, dòng tổng gộp bốn ô đầu
+        If lan > 1 Then DongTam
+        MoTam "Dự toán" & vbCr
+        Set t = tam.Tables.Add(tam.Paragraphs(tam.Paragraphs.Count).Range, 4, 5)
+        t.Borders.Enable = True
+        i = 0
+        For Each x In Split("TT|Tên hàng|Số lượng|Đơn giá|Thành tiền|1|Bàn|2|1.500.000|3.000.000|2|Ghế|10|250.000|2.500.000|Tổng cộng||||" & IIf(lan = 1, "5.500.000", "5.050.000"), "|")
+            t.Range.Cells(i + 1).Range.Text = x
+            i = i + 1
+        Next
+        If lan = 3 Then t.Cell(4, 1).Merge t.Cell(4, 4)
+        Can GanTay(tam, tam.Range(0, 1).Paragraphs, "NoiDung") = "", "không gắn được loại"
+        s = ""
+        For Each l In KiemTraVanBan(tam)
+            If l.Ma = "bang_tong" Or l.Ma = "bang_tich" Or l.Ma = "bang_ngang" Then s = s & "[" & l.Vung(1).Text & ": " & l.Dung & "]"
+        Next
+        Can s = IIf(lan = 1, "", "[5.050.000: Cộng lại được 5.500.000, lệch 450.000]"), "lần " & lan & ": " & s
+    Next
+End Sub
+
 Private Sub ThuThuMuc()
     Dim fso As Object, d As String, x As Variant, truoc As String, s As String, loi As String, t As Table, cu As Document
     Set fso = CreateObject("Scripting.FileSystemObject")
@@ -208,6 +233,11 @@ Private Sub ThuSoSanh()
     s = SoSanhHai(d & "\dự thảo.docx", d & "\bản sao.docx")
     Can InStr(1, s, "Hai bản giống nhau", vbBinaryCompare) = 1, "hai bản giống nhau mà báo: " & s
     fso.DeleteFile d & "\bản sao.docx"
+    MoTam "Điều 1. Bản thứ hai cũng đang mở."
+    s = SoSanhHai(tam.FullName, cu.FullName)        ' cả hai bản đều đang mở thì có hai file tạm
+    Can s = "" And ActiveDocument.FullName <> tam.FullName, "không so được hai bản đang mở: " & s
+    ActiveDocument.Close SaveChanges:=wdDoNotSaveChanges
+    Can Dir$(Environ$("TEMP") & "\ND30mau*.xml") = "", "còn sót file tạm chứa chữ của văn bản"
     Can ChupTep(fso, d) = truoc, "so xong mà file bị đổi"
 Xong:
     On Error Resume Next
@@ -295,7 +325,7 @@ Private Sub ThuChuan()
 End Sub
 
 Private Sub ThuNhanDien()
-    Dim n As Long, s As String, d As Long
+    Dim n As Long, s As String, d As Long, x As Variant, ghi As New Collection
     MoTam "Căn cứ Luật Tổ chức chính quyền địa phương;" & vbCr & "Theo đề nghị của Chánh Văn phòng." & vbCr & "QUYẾT ĐỊNH:" & vbCr & _
         "Điều 1. Ban hành quy chế" & vbCr & "Giao Văn phòng  thực hiện." & vbCr & "Các đơn vị phối hợp thực hiện."
     tam.Paragraphs(4).Range.Font.Bold = True
@@ -320,6 +350,25 @@ Private Sub ThuNhanDien()
     Can tam.Tables.Count = 1 And n = 8, "khối đầu gõ bằng tab chỉ nhận ra " & n & " trên 8 đoạn"
     tam.Undo 1
     Can tam.Content.Text = s, "hoàn tác chưa trả lại khối đầu gõ bằng tab"
+    DongTam
+    ' Gõ chữ thường hết vẫn phải nhận ra, rồi viết hoa đúng chỗ
+    MoTam "Ubnd tỉnh mẫu" & vbTab & "Cộng hòa xã hội chủ nghĩa Việt Nam" & vbCr & "Sở Nội vụ" & vbTab & "Độc lập - Tự do - Hạnh phúc" & vbCr & _
+        "Số: 05/qđ-snv" & vbTab & "Hà Nội, ngày 15 tháng 5 năm 2026" & vbCr & "Quyết định" & vbCr & "V/v ban hành quy chế." & vbCr & "giám đốc sở nội vụ" & vbCr & _
+        "Căn cứ Luật Lưu trữ;" & vbCr & "Theo đề nghị của Chánh Văn phòng." & vbCr & "Quyết định :" & vbCr & "Điều 1 : Ban hành quy chế."
+    s = tam.Content.Text
+    d = 0
+    XuLyHet tam, "", ghi, d
+    For Each x In Array("CoQuanChuQuan|UBND TỈNH MẪU", "CoQuanBanHanh|SỞ NỘI VỤ", "SoKyHieu|Số: 05/QĐ-SNV", "TenLoai|QUYẾT ĐỊNH", "TrichYeu|Về việc ban hành quy chế", _
+            "ThamQuyen|GIÁM ĐỐC SỞ NỘI VỤ", "LenhBanHanh|QUYẾT ĐỊNH:", "NoiDung|Điều 1. Ban hành quy chế.")
+        If DoanCua(Split(x, "|")(0)) Is Nothing Then
+            Can False, "gõ chữ thường thì không nhận ra " & x
+        Else
+            Can ChuTrong(DoanCua(Split(x, "|")(0)).Range.Text) Like Split(x, "|")(1) & "*", "gõ chữ thường: " & ChuTrong(DoanCua(Split(x, "|")(0)).Range.Text) & ", phải là " & x
+        End If
+    Next
+    Can DoanCua("ThamQuyen").Alignment = wdAlignParagraphCenter And DoanCua("LenhBanHanh").Alignment = wdAlignParagraphCenter, "thẩm quyền, QUYẾT ĐỊNH: chưa canh giữa"
+    tam.Undo d
+    Can tam.Content.Text = s, "hoàn tác chưa trả lại văn bản gõ chữ thường"
     DongTam
     MoTam "Giao Văn phòng thực hiện./." & vbCr & "Nơi nhận:" & vbTab & vbTab & "GIÁM ĐỐC" & vbCr & "- Như trên;" & vbCr & "- Lưu: VT." & vbCr & vbCr & _
         vbTab & vbTab & "NGUYỄN VĂN A"
@@ -488,8 +537,15 @@ Private Sub ThuBoCuc()
 End Sub
 
 Private Sub ThuKe()
-    Dim p As Paragraph, ten As Paragraph, sh As Shape, s As String, x As Double
+    Dim p As Paragraph, ten As Paragraph, sh As Shape, s As String, x As Double, n As Long, r As Range
+    Can GiuTen("SỞ THÍ DỤ") = "SỞ THÍ DỤ" And GiuTen("UBND THÀNH PHỐ HỒ CHÍ MINH") = "UBND THÀNH PHỐ HỒ" & ChrW(160) & "CHÍ" & ChrW(160) & "MINH", "giữ liền tên riêng sai"
     MoCongVan
+    ' Tên dài phải xuống dòng thì "VĂN MẪU" nằm trọn ở dòng dưới
+    tam.SelectContentControlsByTag("co_quan_chu_quan")(1).Range.Text = "CÔNG TY BÁNH KẸO VĂN MẪU"
+    Can DonVanBan(tam, n) = "" And n = 1, "không giữ liền được tên cơ quan: " & n
+    Set r = tam.SelectContentControlsByTag("co_quan_chu_quan")(1).Range
+    Can r.Text = "CÔNG TY BÁNH KẸO VĂN" & ChrW(160) & "MẪU", "tên cơ quan bị đổi: " & r.Text
+    Can r.Characters(18).Information(wdVerticalPositionRelativeToPage) > r.Characters(1).Information(wdVerticalPositionRelativeToPage) + 4, "VĂN MẪU chưa xuống dòng cùng nhau"
     ' "SỞ THÍ DỤ" đậm cỡ 13 rộng 66,5 pt, tính từ file phông, nên kẻ 40% phải dài 26,6 pt
     tam.SelectContentControlsByTag("co_quan_ban_hanh")(1).Range.Text = "SỞ THÍ DỤ"
     DuyetKe tam, "ND30", Nothing

@@ -3,7 +3,7 @@ Option Explicit
 Public Const LOI_VAN As String = ",NoiDung,CanCu,Dieu,KhoanTieuDe,MucLaMa,KinhGuiMuc,NoiNhanMuc,"
 
 Public Function DonVanBan(doc As Document, n As Long) As String
-    Dim p As Paragraph, he As String, s As String, trong As Collection, xoa As New Collection, van As New Collection
+    Dim p As Paragraph, he As String, s As String, trong As Collection, xoa As New Collection, van As New Collection, ten As New Collection, t As String, i As Long, k As Long
     Dim truocOk As Boolean, ok As Boolean, q As Paragraph, loi As String, thongMinh As Boolean
     he = HeCua(doc)
     If he = "KHAC" Then Exit Function          ' dòng trống trên bìa là cách trình bày
@@ -24,6 +24,7 @@ Public Function DonVanBan(doc As Document, n As Long) As String
             End If
             Set trong = New Collection
             truocOk = ok
+            If s Like he & " CoQuan*" And InStr(1, p.Range.Text, "[", vbBinaryCompare) = 0 Then ten.Add p       ' ô chờ điền thì Word không cho sửa
             If Left$(s, 5) = he & " " And InStr(1, LOI_VAN, "," & Mid$(s, 6) & ",", vbBinaryCompare) > 0 Then van.Add p
         End If
     Next
@@ -34,6 +35,20 @@ Public Function DonVanBan(doc As Document, n As Long) As String
     On Error GoTo Hong
     For Each p In van
         If DonDoan(doc, p) > 0 Then n = n + 1: daDoi = True
+    Next
+    For Each p In ten
+        s = p.Range.Text
+        t = GiuTen(s)
+        For i = 1 To Len(s)
+            If Mid$(s, i, 1) <> Mid$(t, i, 1) Then
+                For k = 0 To 3                 ' ô điền trong khung chiếm thêm vị trí mà không có chữ
+                    If doc.Range(p.Range.Start + i - 1 + k, p.Range.End).Text = Mid$(s, i) Then
+                        If ThayMot(doc, p, i + k, " ", ChrW(160)) Then n = n + 1
+                        Exit For
+                    End If
+                Next
+            End If
+        Next
     Next
     For Each p In xoa
         p.Range.Delete
@@ -47,6 +62,23 @@ Hong:
     loi = Err.Description
     Options.SmartCutPaste = thongMinh
     DonVanBan = KetThuc(doc, loi, True)
+End Function
+
+' Tên cơ quan dài phải xuống dòng thì dòng dưới có ít nhất hai tiếng: "CÔNG TY BÁNH KẸO / VĂN MẪU", không cắt đôi tên riêng.
+' Chỉ đổi dấu cách thường thành dấu cách giữ liền nên độ dài chuỗi không đổi. Dưới bốn tiếng thì để nguyên.
+Public Function GiuTen(ByVal s As String) As String
+    Dim t As String, kq As String, i As Long, k As Long
+    kq = s
+    GiuTen = s
+    t = Replace(Replace(Replace(s, vbCr, " "), Chr$(7), " "), ChrW(160), " ")
+    t = RTrim$(t)
+    If UBound(Split(Trim$(t), " ")) < 3 Then Exit Function
+    i = Len(t) + 1
+    For k = 1 To IIf(LCase$(Right$(t, 12)) = " hồ chí minh", 2, 1)
+        i = InStrRev(t, " ", i - 1)
+        If Mid$(s, i, 1) = " " Then Mid$(kq, i, 1) = ChrW(160)
+    Next
+    GiuTen = kq
 End Function
 
 Private Function DonDoan(doc As Document, p As Paragraph) As Long

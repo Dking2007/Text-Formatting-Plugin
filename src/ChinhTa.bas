@@ -426,6 +426,14 @@ Private Sub Ghi(kq As Collection, ByVal viTri As Long, ByVal chu As String, ByVa
     kq.Add CStr(viTri - 1) & "|" & chu & "|" & goi
 End Sub
 
+' ".Các": dấu chấm rồi tới tiếng viết hoa chữ đầu, khác với ".NET", ".docx"
+Private Function DauCauDinh(ByVal cum As String) As Boolean
+    Dim a As String, b As String
+    a = Mid$(cum & "  ", 2, 1)       ' And tính cả hai vế nên hàm này được gọi cả khi cum chỉ có một chữ, mà AscW("") thì Word báo lỗi
+    b = Mid$(cum & "  ", 3, 1)
+    DauCauDinh = LaChu(a) And LaChu(b) And UCase$(a) = a And LCase$(b) = b
+End Function
+
 Private Sub SoatCum(kq As Collection, ByVal s As String, ByVal cum As String, ByVal dauCum As Long, ByVal tuDien As String, _
         truoc As String, viTriTruoc As Long, dauCau As Boolean)
     Dim i As Long, c As String, tu As String, t As String, g As String, cap As String, p As Long, n As Long
@@ -433,6 +441,11 @@ Private Sub SoatCum(kq As Collection, ByVal s As String, ByVal cum As String, By
     If InStr(",;:!?", c) > 0 And truoc <> "" And viTriTruoc > 0 Then
         cap = Mid$(s, viTriTruoc, dauCum - viTriTruoc + 1)
         Ghi kq, viTriTruoc, cap, truoc & c
+    ElseIf cum Like ".[!.][!.]*" And truoc <> "" And viTriTruoc > 0 And DauCauDinh(cum) Then       ' "nhà nước .Các đơn vị"
+        Ghi kq, viTriTruoc, Mid$(s, viTriTruoc, dauCum - viTriTruoc + 1), truoc & ". "
+    ElseIf (InStr(",;", c) > 0 Or cum = ".") And dauCum > 2 Then          ' "31/4/2026 ," và "(để báo cáo) ;"
+        cap = Mid$(s, dauCum - 2, 1)
+        If (cap = ")" Or cap Like "#") And Mid$(s, dauCum - 1, 1) = " " Then Ghi kq, dauCum - 2, cap & " " & c, cap & c
     End If
     For i = 1 To Len(cum) + 1
         c = Mid$(cum & " ", i, 1)

@@ -50,12 +50,18 @@ Public Function ChuDung(ByVal he As String, ByVal ma As String, ByVal s As Strin
         Case "ky_cham"
             i = InStr(Len(s) - Len(LTrim$(s)) + 1, s, " ")
             If i > 1 Then kq = Left$(s, i - 1) & "." & Mid$(s, i)
-        Case "nhan_phay": kq = BoDuoi(s, " ,") & ";"
+        Case "nhan_phay": kq = BoDuoi(s, " ,.") & ";"
+        Case "diem_a": kq = Replace(s, "A.", "a)", 1, 1, vbBinaryCompare)
         Case "cach_muc"
             i = InStr(1, s, ".", vbBinaryCompare)
             If i > 1 And Mid$(s, i + 1, 1) <> " " Then kq = Left$(s, i) & " " & Mid$(s, i + 1)
         Case "vv": kq = "V/v" & Mid$(s, 4)
-        Case "can_cu": kq = BoDuoi(s, " ,:") & ";"
+        Case "can_cu": kq = BoDuoi(s, " ,:.") & ";"
+        Case "can_cu_luat"
+            For i = 1 To 9
+                k = Split("luật|bộ luật|nghị định|nghị quyết|thông tư|quyết định|pháp lệnh|hiến pháp|chỉ thị", "|")(i - 1)
+                If Left$(s, 8 + Len(k)) = "Căn cứ " & k & " " And Mid$(s, 8, 9) <> "luật định" Then kq = "Căn cứ " & UCase$(Left$(k, 1)) & Mid$(s, 9)
+            Next
         Case "can_cu_cuoi": kq = BoDuoi(s, " ;") & "."
         Case "ten_hoa"
             m = Split(s, " ")
@@ -77,6 +83,30 @@ Public Function ChuDung(ByVal he As String, ByVal ma As String, ByVal s As Strin
                 kq = Mid$(kq, 2)
             Loop
         Case "chu_d": kq = Replace(s, ChrW(208), ChrW(272))
+        Case "chua_hoa"
+            If InStr(1, s, "[", vbBinaryCompare) = 0 Then kq = Replace(UCase$(s), " :", ":")       ' ô chờ điền thì để nguyên
+        Case "so_hoa": kq = KyHieuHoa(s)
+        Case "nhan_de": If k = "noi nhan" Or k = "noi nhan:" Or k = "noi nhan :" Then kq = "Nơi nhận:"
+        Case "nhan_gach"
+            If k Like "nhu *" Then kq = "- " & LTrim$(s)
+            If k Like "[+*] ?*" Or Left$(k, 2) = ChrW(8211) & " " Then kq = "- " & LTrim$(Mid$(LTrim$(s), 3))
+        Case "can_cu_gach": If k Like "[-+] *" Then kq = LTrim$(Mid$(LTrim$(s), 2))
+        Case "trich_yeu"
+            kq = Trim$(s)
+            If k Like "v/v ?*" Then kq = "Về việc " & LTrim$(Mid$(kq, 5))
+            If Right$(kq, 1) = "." And Right$(kq, 2) <> ".." Then kq = BoDuoi(kq, " .")
+        Case "dieu_cham"
+            If k Like "dieu #*" And Left$(s, 1) <> " " Then
+                i = 6
+                Do While Mid$(s, i, 1) Like "#"
+                    i = i + 1
+                Loop
+                k = LTrim$(Mid$(s, i))
+                If Left$(k, 1) = ":" Or (Left$(k, 1) = "." And Mid$(s, i, 1) = " ") Then kq = Left$(s, i - 1) & ". " & LTrim$(Mid$(k, 2))
+            End If
+        Case "dau_khoan"
+            If k Like "#) ?*" Then kq = Replace(s, ")", ".", 1, 1, vbBinaryCompare)
+            If k Like "[a-z], ?*" Then kq = Replace(s, ",", ")", 1, 1, vbBinaryCompare)
     End Select
     If kq <> s Then ChuDung = kq
 End Function
@@ -94,6 +124,34 @@ Public Function GonSo(ByVal s As String) As String
     Next
     t = Replace(t, " :", ":")
     If KhongDau(t) Like "so[: ]*#*/*" And Not t Like "*..*" Then GonSo = t
+End Function
+
+' "05/qđ-svt" thành "05/QĐ-SVT". Cụm nào đã có chữ hoa thì giữ, vì có thể là TTr, TTg, NĐ-CP viết đúng.
+Public Function KyHieuHoa(ByVal s As String) As String
+    Dim i As Long, c As String, w As String, kq As String
+    KyHieuHoa = s
+    i = InStr(1, s, "/", vbBinaryCompare)
+    If i = 0 Or InStr(1, s, "[", vbBinaryCompare) > 0 Then Exit Function
+    If InStr(1, Left$(s, i), "-", vbBinaryCompare) > 0 Then i = InStr(1, s, "-", vbBinaryCompare)       ' văn bản Đảng: 12-NQ/TU
+    kq = Left$(s, i)
+    For i = i + 1 To Len(s) + 1
+        c = Mid$(s, i, 1)
+        If c <> "" And InStr(1, "/- .", c, vbBinaryCompare) = 0 Then
+            w = w & c
+        Else
+            If w = LCase$(w) Then
+                Select Case w
+                    Case "ttr": w = "TTr"
+                    Case "ttg": w = "TTg"
+                    Case "ctr": w = "CTr"
+                    Case Else: w = UCase$(w)
+                End Select
+            End If
+            kq = kq & w & c
+            w = ""
+        End If
+    Next
+    KyHieuHoa = kq
 End Function
 
 ' "hà nội, ngày..." thành "Hà Nội, ngày..."
