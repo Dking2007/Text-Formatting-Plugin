@@ -9,6 +9,7 @@ Private soMuc(1) As Long       ' số của mục "1.", "2." vừa gặp: 0 là 
 Private mienHocVi As Boolean   ' trường học, cơ sở y tế, viện, lực lượng vũ trang được ghi học vị
 Private dieuGiao As Long       ' số của Điều giao trách nhiệm thi hành, để ghi "Như Điều ..."
 Private coLoai As String       ' các thành phần đã gặp, để biết còn thiếu gì
+Private gomDong As Collection  ' giãn dòng của từng đoạn lời văn, để biết cả văn bản có đều nhau không
 Private coMau As Boolean       ' văn bản có chữ màu hoặc nền màu, không có thì khỏi hỏi từng đoạn
 
 Public Function HeCua(doc As Document) As String
@@ -99,8 +100,16 @@ Private Sub KiemLe(kq As Collection, ByVal he As String, ByVal ma As String, ByV
 End Sub
 
 Private Sub KiemSoTrang(doc As Document, kq As Collection)
-    Dim f As Field, h As HeaderFooter, x As HeaderFooter, duoc As Double
+    Dim f As Field, h As HeaderFooter, x As HeaderFooter, duoc As Double, i As Long
     If SoTrangDuoc(doc) Then duoc = 1       ' tool tự đánh số được
+    For i = 1 To 6
+        If i <= 3 Then Set x = doc.Sections(1).Headers(i) Else Set x = doc.Sections(1).Footers(i - 3)
+        If x.Range.Fields.Count = 0 And SoTrangTay(x.Range.Text) Then
+            ThemLoi kq, "xem", "so_trang", "Số trang gõ tay, trang nào cũng ghi giống nhau", ChuTrong(x.Range.Text), "Số tự động ở đầu trang, căn giữa, từ trang 2", duoc, "qh", _
+                doc.Paragraphs(1).Range
+            Exit Sub
+        End If
+    Next
     For Each x In doc.Sections(1).Footers
         For Each f In x.Range.Fields
             If f.Type = wdFieldPage Then
@@ -153,6 +162,7 @@ End Sub
 Private Sub KiemDoan(doc As Document, ByVal he As String, kq As Collection)
     Dim p As Paragraph, r As Range, tenStyle As String, truoc As String, q As String, m() As String
     Dim nho As New Collection, lon As New Collection, x As Double, coNho As Double, coLon As Double, daiNho As Long, daiLon As Long, dich As Double, l As clsLoi
+    Set gomDong = New Collection
     For Each p In DoanVan(doc)
         tenStyle = CStr(p.Style)
         If tenStyle <> truoc Then
@@ -175,6 +185,7 @@ Private Sub KiemDoan(doc As Document, ByVal he As String, kq As Collection)
             End If
         End If
     Next
+    KiemDongDeu kq
     ' Phụ lục I: cỡ chữ trong một văn bản phải thống nhất, nên theo cỡ có nhiều chữ hơn
     If daiNho + daiLon = 0 Or coNho = coLon Then Exit Sub
     dich = IIf(daiNho > daiLon, coNho, coLon)
@@ -185,6 +196,38 @@ Private Sub KiemDoan(doc As Document, ByVal he As String, kq As Collection)
     For Each r In IIf(daiNho > daiLon, lon, nho)
         ThemLoi kq, "sai", "co", "Lời văn: lẫn hai cỡ chữ", "Cỡ " & So(coNho) & " và " & So(coLon), "Một cỡ trong cả văn bản, ở đây là " & So(dich), dich, "than", r
     Next
+End Sub
+
+' Từng đoạn đều nằm trong khoảng cho phép nhưng đoạn thưa đoạn sít thì đưa về kiểu có nhiều chữ nhất
+Private Sub KiemDongDeu(kq As Collection)
+    Dim x As Variant, gt() As Double, dai() As Long, n As Long, i As Long, nhat As Long, l As clsLoi, r As Range
+    If gomDong.Count > 0 Then
+        ReDim gt(1 To gomDong.Count): ReDim dai(1 To gomDong.Count)
+        For Each x In gomDong
+            For i = 1 To n
+                If Abs(gt(i) - x(0)) <= 0.2 Then Exit For
+            Next
+            If i > n Then n = i: gt(i) = x(0)
+            dai(i) = dai(i) + x(2) - x(1)
+        Next
+        nhat = 1
+        For i = 2 To n
+            If dai(i) > dai(nhat) Then nhat = i
+        Next
+        For Each l In kq
+            If l.Ma = "dong" Or l.Ma = "dong_dang" Then l.Ma = "dong": l.GiaTri = gt(nhat)
+        Next
+        If n > 1 Then
+            For Each x In gomDong
+                If Abs(x(0) - gt(nhat)) > 0.2 Then
+                    Set r = x(3)
+                    ThemLoi kq, "sai", "dong", "Lời văn: giãn dòng không đều", ChuLuat("NoiDung.dong", SoMay(x(0))), _
+                        "Một kiểu trong cả văn bản, ở đây là " & ChuLuat("NoiDung.dong", SoMay(gt(nhat))), gt(nhat), "than", r
+                End If
+            Next
+        End If
+    End If
+    Set gomDong = Nothing
 End Sub
 
 ' Định dạng của một đoạn: phông, cỡ, đậm, nghiêng, căn, thụt, giãn. Nút kiểm tra và gợi ý khi soạn dùng chung hàm này.
@@ -397,6 +440,8 @@ Private Sub KiemDangDoan(kq As Collection, ByVal he As String, m() As String, p 
     ElseIf Not DongDat(he, dong, Val(m(5))) Then
         ThemLoi kq, "sai", IIf(he = "DANG", "dong_dang", "dong"), m(6) & ": giãn dòng", ChuLuat("NoiDung.dong", SoMay(dong)), _
             IIf(he = "DANG", "Chính xác 18 đến 22 pt", "Dòng đơn đến 1,5 dòng"), 0, m(7), r
+    ElseIf Not gomDong Is Nothing Then
+        gomDong.Add Array(dong, r.Start, r.End, r)
     End If
 End Sub
 

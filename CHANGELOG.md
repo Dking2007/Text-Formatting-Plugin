@@ -1,5 +1,10 @@
 # Lịch sử thay đổi
 
+## 0.14.1, thử nghiệm, 31/12/2026
+
+- **Số trang gõ tay** như “Trang 1/3”, “- 2 -” ở đầu hoặc chân trang nay được thay bằng số tự động, đặt giữa đầu trang, từ trang 2. Trước đây trang nào cũng hiện “Trang 1/3”. Dòng có lẫn chữ khác thì giữ nguyên.
+- **Giãn dòng đều nhau.** Đoạn thưa đoạn sít trong lời văn được đưa về một kiểu, theo kiểu có nhiều chữ nhất.
+
 ## 0.14.0, thử nghiệm, 31/12/2026
 
 - **Nhận ra các thành phần kể cả khi gõ sai kiểu chữ.** Trước đây tên cơ quan, tên loại, thẩm quyền ban hành và chức vụ chỉ được nhận khi đã in hoa. Nay tool dựa vào chỗ đứng và từ mở đầu, nên “Ubnd tỉnh mẫu”, “Quyết định”, “giám đốc sở…”, “phó giám đốc” đều nhận đúng, rồi tự viết hoa.

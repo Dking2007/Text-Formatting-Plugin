@@ -1,4 +1,4 @@
-"""Đọc thử trang giả bằng bộ đọc trong thư mục đã đóng gói: python -X utf8 doc-anh/thu.py <thư mục ND30-docanh>"""
+"""Đọc thử trang giả bằng bộ đọc trong thư mục đã đóng gói: python -X utf8 doc-anh/thu.py <thư mục ND30-docanh> [x86]"""
 import pathlib, shutil, re, subprocess, sys, tempfile, time, unicodedata, zipfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -135,7 +135,7 @@ def main():
         tam = pathlib.Path(tam) / "Nguyễn Thị Thử"
         shutil.copytree(sys.argv[1], tam / "bộ đọc")
         exe, RA = tam / "bộ đọc" / "Chay.exe", tam
-        goi.bien_dich(exe, ["Chay.cs"], "exe", "x64")
+        goi.bien_dich(exe, ["Chay.cs"], "exe", sys.argv[2] if len(sys.argv) > 2 else "x64")      # x86: đường chạy của Word 32 bit
         # Phần sửa dấu: câu đúng phải giữ nguyên từng chữ, câu sai một dấu thì sửa
         for moi, cu in ((DUNG, DUNG), ([b for _, b in SAI], [a for a, _ in SAI])):
             (tam / "dau.txt").write_text("\n".join(cu), "utf8")

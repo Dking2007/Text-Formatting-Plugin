@@ -28,6 +28,7 @@ jobs:
           7z x t.exe -ot > /dev/null
       - run: python -X utf8 doc-anh/goi.py t ra/ND30-docanh
       - run: python -X utf8 doc-anh/thu.py ra/ND30-docanh
+      - run: python -X utf8 doc-anh/thu.py ra/ND30-docanh x86
       - uses: actions/upload-artifact@v4
         with:
           name: day-du

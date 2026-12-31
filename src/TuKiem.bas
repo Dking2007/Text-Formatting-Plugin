@@ -370,6 +370,22 @@ Private Sub ThuNhanDien()
     tam.Undo d
     Can tam.Content.Text = s, "hoàn tác chưa trả lại văn bản gõ chữ thường"
     DongTam
+    ' Chân trang gõ tay "Trang 1/3" và đoạn thưa đoạn sít
+    MoTam "Căn cứ Luật Lưu trữ;" & vbCr & "QUYẾT ĐỊNH:" & vbCr & "Điều 1. Ban hành quy chế." & vbCr & "Các đơn vị phối hợp thực hiện đúng thời hạn đã giao." & vbCr & "Văn phòng theo dõi."
+    Can NhanDienVanBan(tam, n) = "", "không nhận diện được văn bản thử giãn dòng"
+    tam.Paragraphs(5).Range.ParagraphFormat.LineSpacingRule = wdLineSpace1pt5
+    tam.Paragraphs(4).PageBreakBefore = True
+    tam.Sections(1).Footers(1).Range.Text = "Trang 1/3"
+    tam.Repaginate
+    s = TatCaChu(tam)
+    d = 0
+    XuLyHet tam, "", ghi, d
+    Can tam.Paragraphs(5).LineSpacing = tam.Paragraphs(4).LineSpacing, "giãn dòng còn lệch: " & tam.Paragraphs(5).LineSpacing & " và " & tam.Paragraphs(4).LineSpacing
+    Can ChuTrong(tam.Sections(1).Footers(1).Range.Text) = "" And tam.Sections(1).Headers(1).Range.Fields.Count = 1, "số trang gõ tay chưa thành số tự động"
+    tam.Undo d
+    Can TatCaChu(tam) = s And tam.Paragraphs(5).LineSpacingRule = wdLineSpace1pt5, "hoàn tác chưa trả lại số trang gõ tay, giãn dòng"
+    Can Not SoTrangTay("Công ty 1/3") And Not SoTrangTay("2026") And Not SoTrangTay("") And SoTrangTay("- 2 -"), "nhận nhầm số trang gõ tay"
+    DongTam
     MoTam "Giao Văn phòng thực hiện./." & vbCr & "Nơi nhận:" & vbTab & vbTab & "GIÁM ĐỐC" & vbCr & "- Như trên;" & vbCr & "- Lưu: VT." & vbCr & vbCr & _
         vbTab & vbTab & "NGUYỄN VĂN A"
     s = tam.Content.Text

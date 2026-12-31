@@ -512,7 +512,7 @@ Public Function SoTrangDuoc(doc As Document) As Boolean
                 For Each f In x.Range.Fields
                     If f.Type = wdFieldPage Then co = True
                 Next
-                If Not co Then Exit Function
+                If Not co And Not SoTrangTay(t) Then Exit Function
                 t = Replace(Replace(t, "trang", ""), "page", "")
                 For j = 1 To Len(t)
                     If InStr(1, "0123456789 -/|." & ChrW(8211) & vbTab, Mid$(t, j, 1), vbBinaryCompare) = 0 Then Exit Function
@@ -521,6 +521,19 @@ Public Function SoTrangDuoc(doc As Document) As Boolean
         Next
     Next
     SoTrangDuoc = True
+End Function
+
+' Số trang gõ tay: "Trang 1/3", "- 2 -", "5". Trang nào cũng hiện giống nhau nên phải thay bằng số tự động.
+Public Function SoTrangTay(ByVal s As String) As Boolean
+    Dim x As Variant, m() As String
+    s = Replace(Replace(Replace(Replace(LCase$(ChuTrong(s)), "trang", ""), "page", ""), " ", ""), ChrW(8211), "-")
+    If s Like "-*-" And Len(s) > 2 Then s = Mid$(s, 2, Len(s) - 2)
+    m = Split(s, "/")
+    If UBound(m) < 0 Or UBound(m) > 1 Then Exit Function
+    For Each x In m
+        If Not (x Like "#" Or x Like "##" Or x Like "###") Then Exit Function
+    Next
+    SoTrangTay = True
 End Function
 
 ' Đầu trang chỉ có đúng một số trang
@@ -545,7 +558,7 @@ Private Sub GoSoTrang(x As HeaderFooter)
         For Each f In p.Range.Fields
             If f.Type = wdFieldPage Then co = True
         Next
-        If co Then
+        If co Or SoTrangTay(p.Range.Text) Then
             s = LCase$(ChuTrong(p.Range.Text))
             s = Replace(Replace(s, "trang", ""), "page", "")
             For j = 1 To Len(s)
