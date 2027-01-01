@@ -13,9 +13,9 @@ LOI = ["Nan.cs", "BoCuc.cs", "VePdf.cs", "BoDoc.cs", "KieuChu.cs", "DocAnh.cs"]
 VIE = ("https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/vie.traineddata",
        "b6b49293d95d0b6dbd8780174627e82c75be957b6f4ed9862155540d6b00bb45")
 # tesseract.exe và đúng những thư viện nó cần, không lấy công cụ huấn luyện
-FILE = """tesseract.exe libtesseract-5.dll libleptonica-6.dll libarchive-13.dll libcurl-4.dll libtiff-6.dll libc++.dll libwebp-7.dll
-libzstd.dll liblzma-5.dll libLerc.dll libjpeg-8.dll libdeflate.dll libz-1.dll libsharpyuv-0.dll libssh2-1.dll libidn2-0.dll
-libbrotlidec.dll libbrotlicommon.dll libpsl-5.dll libunistring-5.dll libiconv-2.dll libintl-8.dll libbz2-1.dll libb2-1.dll liblz4.dll
+FILE = """tesseract.exe libtesseract-5.dll libleptonica-6.dll libarchive-13.dll libtiff-6.dll libc++.dll libwebp-7.dll
+libzstd.dll liblzma-5.dll libLerc.dll libjpeg-8.dll libdeflate.dll libz-1.dll libsharpyuv-0.dll
+libiconv-2.dll libbz2-1.dll libb2-1.dll liblz4.dll
 libgif-7.dll libopenjp2-7.dll libpng16-16.dll zlib1.dll libwebpmux-3.dll""".split()
 
 # Thiếu file này thì Tesseract hỏng khi thư mục cài có dấu, ví dụ tên người dùng Windows là tiếng Việt. Cần Windows 10 bản 1903 trở lên.
@@ -34,6 +34,13 @@ def bien_dich(ra, them, kieu, may="anycpu"):
         sys.exit(r.stdout.decode("utf8", "replace"))
 
 
+def khong_mang(ra):
+    """Tesseract đòi libcurl để tải ảnh từ web. Thay bằng file cùng tên không làm gì, để phần đọc ảnh không còn thư viện tải mạng."""
+    r = subprocess.run([NET + "ilasm.exe", "/nologo", "/quiet", "/dll", "/x64", "/pe64", f"/output={ra}", "KhongMang.il"], cwd=DAY, capture_output=True)
+    if r.returncode:
+        sys.exit(r.stdout.decode("utf8", "replace"))
+
+
 def main():
     nguon, ra = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]).resolve()
     if ra.exists():
@@ -42,6 +49,7 @@ def main():
     (ra / "tessdata").mkdir()
     for f in FILE:
         shutil.copyfile(nguon / f, ra / "tesseract" / f)
+    khong_mang(ra / "tesseract/libcurl-4.dll")
     (ra / "tesseract/tesseract.exe.manifest").write_text(UTF8, "utf8")
     shutil.copyfile(nguon / "doc/LICENSE", ra / "tesseract/LICENSE")
     shutil.copyfile(nguon / "doc/sbom.spdx.json", ra / "tesseract/sbom.spdx.json")

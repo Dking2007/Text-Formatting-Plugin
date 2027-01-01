@@ -84,7 +84,11 @@ class May:
 def thu_het(tam):
     # 1. Cài, tạo đồ của người dùng, gỡ từ mục trong Windows sau khi đã xóa thư mục giải nén, chọn giữ
     m = May(tam, "1")
+    cu = m.dia / "ND30-docanh/tesseract/libssh2-1.dll"       # bản trước để lại, nay không dùng
+    cu.parent.mkdir(parents=True)
+    cu.write_bytes(b"cu")
     ma, chu = m.chay(CAI)
+    assert not cu.exists()
     assert ma == 0 and "[!]" not in chu.replace("[!] KHONG THAY MICROSOFT WORD", "") and "[TU CHOI]" not in chu, chu
     assert (m.kho / "ND30.dotm").read_bytes() == (m.goi / "ND30.dotm").read_bytes()
     assert len(list(m.mau.glob("ND30-*.dotx"))) == len(list((m.goi / "ND30-khung").glob("ND30-*.dotx"))) > 60

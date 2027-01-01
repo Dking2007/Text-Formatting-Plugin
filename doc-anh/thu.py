@@ -148,7 +148,12 @@ def main():
             subprocess.run([str(exe), "--dau", str(tam / "dau.txt"), str(tam / "dau-ra.txt")], timeout=30, check=True)
             for a, b in zip(moi, (tam / "dau-ra.txt").read_text("utf-8-sig").splitlines(), strict=True):
                 if a != b: hong.append(f"sửa dấu: cần “{a}”, ra “{b}”")
-        MUC = {"ro": (lambda x: x, 3), "scan": (scan, 3), "chup": (chup, 8), "chup-nghieng-trai": (lambda x: chup(x, -6), 8), "cong": (tg.cong, 8), "cong-manh": (lambda x: tg.cong(x, .03, (.06, .05)), 9)}
+        # Không tải được gì từ mạng: đưa địa chỉ web thì hỏng ngay, và không còn thư viện nào của libcurl
+        tess = tam / "bộ đọc" / "tesseract"
+        if (tess / "libcurl-4.dll").stat().st_size > 10000 or (tess / "libssh2-1.dll").exists(): hong.append("gói còn libcurl thật")
+        r = subprocess.run([str(tess / "tesseract.exe"), "http://127.0.0.1:9/a.png", "stdout", "-l", "vie", "--tessdata-dir", str(tam / "bộ đọc" / "tessdata")], capture_output=True, timeout=30)
+        if r.returncode == 0 or b"curl_easy_init" not in r.stderr: hong.append(f"địa chỉ web: cần hỏng vì không có mạng, ra {r.returncode} {r.stderr[-300:]}")
+        MUC = {"ro": (lambda x: x, 3), "scan": (scan, 3), "nhat": (lambda x: scan(x).point(lambda v: 135 + v * 110 // 255), 3), "chup": (chup, 8), "chup-nghieng-trai": (lambda x: chup(x, -6), 8), "cong": (tg.cong, 8), "cong-manh": (lambda x: tg.cong(x, .03, (.06, .05)), 9)}
 
         def mot(v):
             ten, i = v

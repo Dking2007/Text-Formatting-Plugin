@@ -25,6 +25,7 @@ static class Nan
         Anh[] k = BaKenh(b);
         var goc = Xam(k);
         for (int i = 0; i < 3; i++) k[i] = BoBong(k[i]);
+        LamDam(k);
         Anh du = Xam(k), chuIn = BoMau(k, du);
 
         double w = du.W, h = du.H;
@@ -130,6 +131,25 @@ static class Nan
             }
         });
         return kq;
+    }
+
+    // Bản in nhạt, scan xám: mực chỉ xám vừa thì nét mảnh bị coi là nền. Kéo cho mực về đen, cả ba kênh như nhau để giữ màu.
+    static void LamDam(Anh[] k)
+    {
+        int muc = MucNhat(Xam(k));
+        if (muc < 45) return;
+        var b = Enumerable.Range(0, 256).Select(v => (byte)Math.Max(0, 255 - (255 - v) * 255.0 / (255 - muc))).ToArray();
+        foreach (var a in k) for (int i = 0; i < a.P.Length; i++) a.P[i] = b[a.P[i]];
+    }
+
+    // Độ xám của một phần nghìn điểm tối nhất trang, 0 là đen hẳn. Đo theo cả trang: trang ít chữ mà đo theo phần
+    // không trắng thì gặp hạt nhiễu, kéo đậm lên thành hàng nghìn đốm. Nhạt hơn 170 là nhiễu chứ không phải mực.
+    static int MucNhat(Anh a)
+    {
+        var d = new int[256]; foreach (byte v in a.P) d[v]++;
+        int t = 0, i = 0;
+        while (i < 255 && (t += d[i]) < 0.001 * a.P.Length) i++;
+        return i > 170 ? 0 : i;
     }
 
     static double[] Thu(Anh a, int o, int w, int h)

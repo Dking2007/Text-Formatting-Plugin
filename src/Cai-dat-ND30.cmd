@@ -64,6 +64,8 @@ set "DOC=%LOCALAPPDATA%\ND30-docanh"
 if not exist "%GOC%ND30-docanh\" goto xong_doc
 set "KHO=%DOC%"
 xcopy "%GOC%ND30-docanh" "%DOC%" /e /i /y /q >nul || goto loi_chep
+rem Ban truoc co kem libcurl va cac thu vien cua no, nay khong dung nua
+for %%f in (libssh2-1 libidn2-0 libpsl-5 libunistring-5 libintl-8 libbrotlidec libbrotlicommon) do if exist "%DOC%\tesseract\%%f.dll" del "%DOC%\tesseract\%%f.dll"
 rem File tai tu mang bi danh dau, Word se khong nap. Ghi lai file nay de bo dau, roi so tung byte voi ban goc.
 copy /b /y "%GOC%ND30-docanh\ND30.DocAnh.dll"+nul "%DOC%\ND30.DocAnh.dll" >nul || goto loi_chep
 fc /b "%GOC%ND30-docanh\ND30.DocAnh.dll" "%DOC%\ND30.DocAnh.dll" >nul || goto loi_chep

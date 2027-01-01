@@ -1,5 +1,10 @@
 # Lịch sử thay đổi
 
+## 0.15.1, thử nghiệm, 01/01/2027
+
+- **Bản in nhạt, bản scan xám đọc đúng hơn hẳn.** Mực nhạt được làm đậm lại trước khi đọc. Trang mực đậm bình thường giữ nguyên như trước.
+- **Bỏ thư viện tải mạng libcurl khỏi gói đọc ảnh,** cùng 7 thư viện chỉ nó cần. Bản cài đè tự dọn các file cũ này. Gói nhẹ hơn.
+
 ## 0.15.0, thử nghiệm, 01/01/2027
 
 - **Đọc ảnh làm lại phần nhận bố cục.** Chỉ tách hai cột khi chắc là khối tiêu đề hoặc khối chữ ký. Trước đây dòng “Ví dụ 1:” đứng cạnh tên cơ quan ở giữa trang cũng bị ghép thành hai cột.

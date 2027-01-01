@@ -1,4 +1,4 @@
-Thu muc nay gom phan mem cua ben khac, giu nguyen nhu ban goc:
+Thu muc nay gom phan mem cua ben khac, tung file giu nguyen nhu ban goc:
 
 - Tesseract OCR 5.5.6, giay phep Apache License 2.0. Toan van: tesseract/LICENSE
   Nguon: https://github.com/tesseract-ocr/tesseract
@@ -6,9 +6,13 @@ Thu muc nay gom phan mem cua ben khac, giu nguyen nhu ban goc:
 - Du lieu tieng Viet vie.traineddata (tessdata_best), giay phep Apache License 2.0
   Nguon: https://github.com/tesseract-ocr/tessdata_best
 - Cac thu vien .dll di kem Tesseract. Ten, phien ban va giay phep tung thu vien: tesseract/sbom.spdx.json
-  libiconv, libintl, libidn2, libunistring theo giay phep LGPL. Chung la file .dll rieng,
+  libiconv theo giay phep LGPL. No la file .dll rieng,
   ban co the thay bang ban khac. Ma nguon va cach dung cua dung cac ban nay (goi mingw-w64-clang-x86_64-*):
   https://packages.msys2.org va https://repo.msys2.org/mingw/sources/
+
+Da bo libcurl va cac thu vien chi libcurl dung (libssh2, libidn2, libpsl, libunistring, libintl, libbrotli),
+vi ND30 khong tai gi tu mang. File tesseract/libcurl-4.dll o day la cua du an ND30, chi giu cho, khong lam gi:
+ma nguon doc-anh/KhongMang.il, giay phep MIT.
 
 ND30.DocAnh.dll la cua du an ND30, giay phep MIT. Ma nguon: thu muc doc-anh
 https://github.com/Dking2007/Text-Formatting-Plugin
