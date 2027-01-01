@@ -18,7 +18,7 @@ static class Chay
             if (a[0] == "--dau") { File.WriteAllLines(a[2], File.ReadAllLines(a[1], Encoding.UTF8).Select(BoDoc.ThuSua), Encoding.UTF8); return 0; }
             var t = DocAnh.Doc(a.Skip(1).ToArray(), null);
             DocAnh.GhiDocx(a[0], t);
-            File.WriteAllLines(a[0] + ".do.txt", t.SelectMany(x => x.Ds).Select(d => d.Cho + "\t" + d + "\t" + d.Nghi), Encoding.UTF8);
+            File.WriteAllLines(a[0] + ".do.txt", new[] { DocAnh.LaVanBan(t) ? "văn bản" : "trang rời" }.Concat(t.SelectMany(x => x.Ds).Select(d => d.Cho + "\t" + d + "\t" + d.Nghi)), Encoding.UTF8);
             return 0;
         }
         catch (Exception e) { File.WriteAllText(a[0] + ".loi.txt", DocAnh.LoiBao(e) + (e is Loi ? "" : "\n" + e), Encoding.UTF8); return 1; }

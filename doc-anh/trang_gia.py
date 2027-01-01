@@ -88,6 +88,23 @@ def don(muc=XANH):
     return im
 
 
+# Trang giữa của một bản hướng dẫn: dòng "Ví dụ" sát lề xen với tên cơ quan ở giữa, không được tưởng là hai cột
+# (chữ, kiểu chữ, ở giữa)
+ROI = [("7", "times", 1), ("Ví dụ 1:", "times", 0), ("ĐẢNG BỘ TỈNH MẪU", "times", 1), ("ĐẢNG ỦY PHƯỜNG THÍ DỤ", "timesbd", 1), ("*", "times", 1), ("Ví dụ 2:", "times", 0), ("ĐẢNG BỘ THÀNH PHỐ MẪU", "times", 1), ("CHI BỘ PHÒNG TỔ CHỨC", "timesbd", 1), ("*", "times", 1),
+       ("b) Văn bản của chi bộ cơ sở phải ghi rõ tên đảng bộ cấp trên trực tiếp", "times", 0), ("và tên chi bộ ban hành văn bản.", "times", 2), ("Điều 7. Cách ghi tên cơ quan", "timesbd", 0), ("Tên cơ quan ban hành văn bản phải ghi đầy đủ, đúng như trong quyết định", "times", 0),
+       ("thành lập, không tự ý viết tắt, trừ những tên đã được quy định cho viết", "times", 2), ("tắt để dòng tên không quá dài.", "times", 2), ("(Phần này áp dụng cho cả văn bản điện tử)", "timesi", 1), ("BAN CHẤP HÀNH TRUNG ƯƠNG", "times", 1), ("BAN NỘI CHÍNH", "timesbd", 1), ("*", "times", 1)]
+
+
+def roi():
+    im = Image.new("RGB", (mm(210), mm(297)), "white"); d = ImageDraw.Draw(im); y = mm(15)
+    for s, kieu, g in ROI:
+        f = phong(14, kieu)
+        if g == 1: giua(d, mm(111), y, s, f)
+        else: d.text((mm(30) if g == 2 else mm(42), y), s, font=f, fill=(20, 20, 20))
+        y += pt(21)
+    return im
+
+
 def cong(im, do=0.016, vuong=(0.02, 0.035)):
     """Tờ giấy cong đặt trên bàn, chụp hơi chéo. Vẽ bằng lưới ô nhỏ nên không cần thư viện khác."""
     im = im.convert("RGB"); w, h = im.size; W, H = int(w * 1.16), int(h * 1.12)

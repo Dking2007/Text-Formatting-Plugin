@@ -144,7 +144,8 @@ Private Function PhanDau(ByVal t As String, ByVal k As String, ByVal he As Strin
         kq = ""       ' hai cột căn bằng tab
     ElseIf k Like "doc lap*tu do*hanh phuc*" And Len(k) < 45 Then
         kq = IIf(he = "ND30", "TieuNgu", "")
-    ElseIf (k Like "so:*/*" Or k Like "so #*/*" Or k Like "so -*/*" Or k Like "so.*/*") And Len(k) < 45 Then
+    ElseIf (k Like "so:*/*" Or k Like "so #*/*" Or k Like "so -*/*" Or k Like "so.*/*") And Len(k) < 45 _
+            And (truoc <> "TrichYeuCongVan" Or k Like "so:*") Then       ' trich yeu xuong dong o "so 30/2020/ND-CP ngay ..."
         kq = "SoKyHieu"
     ElseIf k Like "v/v*" And Len(k) < 300 Then
         kq = IIf(truoc = "TenLoai", "TrichYeu", "TrichYeuCongVan")

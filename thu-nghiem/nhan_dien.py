@@ -25,7 +25,8 @@ SAI = [("Ubnd tỉnh mẫu", 1, "CoQuanBanHanh"), ("Sở Văn thư Mẫu", 1, "C
        ("NƠI NHẬN", 1, "NoiNhan"), ("Như điều 3", 1, "NoiNhanMuc"), ("+ UBND tỉnh (để báo cáo) ;", 1, "NoiNhanMuc"), ("Tm. Ban giám đốc", 2, "ChucVu"), ("phó giám đốc", 2, "ChucVu"),
        ("", 2, "-"), ("NGUYỄN VĂN MẪU", 2, "HoTen")]
 # Trông giống thành phần khác nhưng không phải
-BAY = [[*QD[:6], ("Quyết định", 0, "TenLoai"), ("Về việc bổ nhiệm cán bộ", 0, "TrichYeu"), ("Bổ nhiệm ông Nguyễn Văn Mẫu giữ chức vụ", 0, ""), ("Căn cứ Luật Cán bộ;", 0, "CanCu"), *QD[12:]],
+BAY = [[*CV[:2], ("V/v triển khai thực hiện Nghị định", 1, "TrichYeuCongVan"), ("số 30/2020/NĐ-CP ngày 05/3/2020", 1, "TrichYeuCongVan"), ("của Chính phủ", 1, "TrichYeuCongVan"), *CV[3:]],
+       [*QD[:6], ("Quyết định", 0, "TenLoai"), ("Về việc bổ nhiệm cán bộ", 0, "TrichYeu"), ("Bổ nhiệm ông Nguyễn Văn Mẫu giữ chức vụ", 0, ""), ("Căn cứ Luật Cán bộ;", 0, "CanCu"), *QD[12:]],
        [*QD[:6], ("BÁO CÁO", 0, "TenLoai"), ("Kết quả công tác năm 2026", 0, "TrichYeu"), ("Sở báo cáo kết quả như sau:", 0, "NoiDung"), ("Phòng Hành chính", 1, "-"), ("Báo cáo", 0, "NoiDung"), *QD[15:]],
        [("Phòng Hành chính", 1, ""), ("Trưởng phòng", 2, ""), ("Giám đốc giao Phòng Hành chính thực hiện.", 0, "NoiDung"), ("Quyết định", 0, "NoiDung")],
        [*CV[:9], ("Nơi nhận:", 1, "NoiNhan"), ("- Lưu: VT.", 1, "NoiNhanMuc"), ("trưởng phòng", 2, "ChucVu"), ("", 2, "-"), ("Trương Phong", 2, "HoTen")],

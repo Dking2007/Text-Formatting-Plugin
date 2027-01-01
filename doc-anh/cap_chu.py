@@ -1,0 +1,36 @@
+"""Lập bảng cặp chữ hay đi liền nhau, để bộ đọc ảnh chọn đúng dấu: "thành phố" chứ không phải "thành phó".
+Nguồn: các tài liệu quy tắc, khung và cụm từ hành chính viết tay ngay dưới đây. Chạy lại khi thêm cụm: python -X utf8 doc-anh/cap_chu.py
+"""
+import collections, pathlib, re, unicodedata, zipfile
+
+GOC = pathlib.Path(__file__).resolve().parent.parent
+CUM = """ủy ban nhân dân|hội đồng nhân dân|tòa án nhân dân|viện kiểm sát nhân dân|công an nhân dân|quân đội nhân dân|mặt trận tổ quốc việt nam|kiểm toán nhà nước|ngân hàng nhà nước|văn phòng chính phủ|văn phòng quốc hội
+chủ tịch nước|thủ tướng chính phủ|phó thủ tướng|bộ trưởng|thứ trưởng|tổng cục trưởng|cục trưởng|phó cục trưởng|vụ trưởng|giám đốc sở|phó giám đốc|tổng giám đốc|chánh văn phòng|phó chánh văn phòng|trưởng phòng|phó trưởng phòng|trưởng ban|phó trưởng ban|hiệu trưởng|phó hiệu trưởng|chủ nhiệm|phó chủ nhiệm|phó chủ tịch|kế toán trưởng|thủ trưởng đơn vị|thủ trưởng các đơn vị|thủ trưởng cơ quan|trưởng khoa|tổ trưởng|phó tổ trưởng|người ký|người đứng đầu
+ban chấp hành trung ương|ban chấp hành đảng bộ|ban thường vụ|ban bí thư|bộ chính trị|ban nội chính|ban tổ chức|ban tuyên giáo|ban dân vận|ban đối ngoại|ban kinh tế|ủy ban kiểm tra|văn phòng trung ương đảng|đảng bộ tỉnh|đảng bộ thành phố|đảng bộ huyện|đảng bộ xã|đảng bộ phường|đảng bộ bộ y tế|đảng bộ quốc hội|đảng ủy xã|đảng ủy phường|đảng ủy cơ sở|đảng ủy bộ phận|chi bộ cơ sở|chi bộ trực thuộc|chi bộ phòng|tên chi bộ|tỉnh ủy|thành ủy|huyện ủy|quận ủy|cấp ủy|bí thư|phó bí thư|đảng viên|đoàn thanh niên|hội cựu chiến binh|hội liên hiệp phụ nữ|hội nông dân|công đoàn cơ sở|công đoàn ngành|thông tấn xã việt nam|đài tiếng nói việt nam|đài truyền hình việt nam|báo nhân dân|tạp chí cộng sản|cơ quan đảng|tổ chức đảng|cơ quan chuyên trách|tham mưu giúp việc|đơn vị sự nghiệp|ban chỉ đạo|tiểu ban|hội đồng
+bộ nội vụ|bộ y tế|bộ tài chính|bộ tư pháp|bộ công an|bộ quốc phòng|bộ ngoại giao|bộ công thương|bộ xây dựng|bộ giáo dục và đào tạo|bộ khoa học và công nghệ|bộ nông nghiệp và môi trường|bộ văn hóa thể thao và du lịch|bộ dân tộc và tôn giáo|sở y tế|sở nội vụ|sở tài chính|sở tư pháp|sở xây dựng|sở công thương|sở giáo dục và đào tạo|sở khoa học và công nghệ|sở nông nghiệp và môi trường|ngành y tế|trạm y tế|trung tâm y tế|bảo hiểm y tế|bảo hiểm xã hội|bảo trợ xã hội|cục lưu trữ|cục bảo trợ|kho bạc nhà nước|phòng hành chính quản trị|phòng tổ chức cán bộ|phòng kế hoạch tài chính|phòng chức năng|các phòng chức năng|các đơn vị trực thuộc|văn phòng sở
+thành phố hà nội|thành phố hồ chí minh|thành phố đà nẵng|thành phố hải phòng|thành phố cần thơ|thành phố huế|tỉnh lai châu|tỉnh điện biên|tỉnh sơn la|tỉnh lạng sơn|tỉnh cao bằng|tỉnh tuyên quang|tỉnh lào cai|tỉnh thái nguyên|tỉnh phú thọ|tỉnh bắc ninh|tỉnh hưng yên|tỉnh ninh bình|tỉnh quảng ninh|tỉnh thanh hóa|tỉnh nghệ an|tỉnh hà tĩnh|tỉnh quảng trị|tỉnh quảng ngãi|tỉnh gia lai|tỉnh khánh hòa|tỉnh lâm đồng|tỉnh đắk lắk|tỉnh đồng nai|tỉnh tây ninh|tỉnh vĩnh long|tỉnh đồng tháp|tỉnh an giang|tỉnh cà mau|ubnd tỉnh|ubnd huyện|ubnd xã|ubnd phường|ubnd thành phố|hđnd tỉnh|hđnd xã|nhân dân tỉnh|nhân dân huyện|nhân dân xã|nhân dân phường|nhân dân thành phố
+căn cứ nghị định|căn cứ luật|căn cứ chức năng|căn cứ nội dung|căn cứ quyết định|căn cứ thông tư|theo đề nghị của|xét đề nghị của|chức năng nhiệm vụ|nhiệm vụ quyền hạn|cơ cấu tổ chức|nhiệm vụ được giao|yêu cầu các đơn vị|đề nghị các đơn vị|các tổ chức có liên quan|các cơ quan có liên quan|có liên quan thực hiện|một số nội dung sau|các nội dung sau|nội dung như sau|phổ biến quán triệt|quán triệt nghiên cứu|nghiên cứu triển khai|tổ chức triển khai|triển khai thực hiện|thực hiện có hiệu quả|nghiêm túc triển khai|nghiêm túc thực hiện|theo dõi đôn đốc|đôn đốc kiểm tra|kiểm tra hướng dẫn|hướng dẫn các đơn vị|tổng hợp báo cáo|báo cáo theo quy định|theo quy định của pháp luật|quy định của nghị định này|theo quy định|để tổng hợp|để thực hiện|để báo cáo|để được hướng dẫn|để biết|để áp dụng|về việc triển khai|về việc ban hành|về việc thành lập|về công tác|về việc|như kính gửi|như trên|như điều|ban giám đốc|lưu văn thư|sao gửi|kèm theo|gửi kèm theo|kính gửi|kính trình|nơi nhận
+công tác văn thư|văn thư lưu trữ|quản lý nhà nước|quản lý văn bản|soạn thảo văn bản|ký ban hành văn bản|lập hồ sơ|nộp lưu hồ sơ|tài liệu vào lưu trữ cơ quan|sử dụng con dấu|thiết bị lưu khóa bí mật|văn bản hành chính|văn bản chuyên ngành|văn bản điện tử|văn bản đi|văn bản đến|bản gốc văn bản|bản chính văn bản|bản sao y|bản sao lục|bản trích sao|văn bản giấy|thể thức văn bản|kỹ thuật trình bày|thông điệp dữ liệu|số hóa|con dấu|chữ ký số|trực tiếp ký|phạm vi điều chỉnh|đối tượng áp dụng|giải thích từ ngữ|quy định chung|điều khoản thi hành|hiệu lực thi hành|tổ chức thực hiện|trách nhiệm thi hành|chịu trách nhiệm|áp dụng đối với|doanh nghiệp nhà nước|cơ quan tổ chức|tổ chức chính trị|chính trị xã hội|tổ chức xã hội nghề nghiệp|sau đây gọi chung là|những từ ngữ dưới đây được hiểu như sau|được hiểu như sau|hoạt động của các cơ quan|chỉ đạo điều hành|giải quyết công việc|lĩnh vực quy định|hình thành trong quá trình|trình bày đúng thể thức|truyền đạt bằng ngôn ngữ|ký hiệu|nhận được từ|cá nhân khác gửi đến|hoàn chỉnh về nội dung|người có thẩm quyền|bảng kê có hệ thống|dự kiến được lập
+ghi tên|cấp trên trực tiếp|cơ quan ban hành|ban hành văn bản|văn bản của|ví dụ|được lập theo quyết định|cấp ủy các cấp|trực thuộc và tên|ở trung ương|cơ quan đó trực thuộc
+nghị định|nghị quyết|quyết định|chỉ thị|thông báo|hướng dẫn|chương trình|kế hoạch|phương án|đề án|dự án|báo cáo|biên bản|tờ trình|hợp đồng|công văn|công điện|bản ghi nhớ|bản thỏa thuận|giấy ủy quyền|giấy mời|giấy giới thiệu|giấy nghỉ phép|phiếu gửi|phiếu chuyển|phiếu báo|thư công|quy chế|quy định|thông cáo|đơn đề xuất|đơn đề nghị
+cộng hòa xã hội chủ nghĩa việt nam|độc lập tự do hạnh phúc|đảng cộng sản việt nam|người thực hiện|cán bộ công chức|viên chức|người lao động|học viên|sinh viên|giảng viên|khen thưởng|kỷ luật|tuyển dụng|bổ nhiệm|miễn nhiệm|luân chuyển|nâng lương|thi đua|an toàn|phòng cháy chữa cháy|phòng chống|dịch bệnh|thiên tai|cải cách hành chính|chuyển đổi số|ngân sách nhà nước|kinh phí|quyết toán|dự toán|đấu thầu|mua sắm|tài sản công|đất đai|xây dựng|giải phóng mặt bằng|khiếu nại tố cáo|tiếp công dân|trân trọng|đề nghị|phê duyệt|thẩm định|xem xét|giải quyết|phối hợp|tham dự|thành phần|thời gian|địa điểm|chủ trì|thư ký|ngày tháng năm|trước ngày|từ ngày|đến ngày"""
+
+
+def lap():
+    dem = collections.Counter()
+    for cum in CUM.replace("\n", "|").split("|"):
+        w = cum.split(); dem.update({c: 6 for c in zip(w, w[1:])})
+    nguon = [f.read_text("utf8") for f in sorted((GOC / "docs").glob("*.md"))]
+    for f in sorted([*(GOC / "khung").rglob("*.dotx"), *(GOC / "thu-nghiem/bo-chuan").rglob("*.docx")]):
+        if f.name[0] != "~":
+            nguon.append(re.sub("<[^>]+>", "", re.sub("</w:p>", "\n", zipfile.ZipFile(f).read("word/document.xml").decode())))
+    for t in nguon:
+        for cau in re.split(r"[.,;:()\n\"“”|*`'&]+", unicodedata.normalize("NFC", t)):
+            w = re.findall(r"[^\W\d_]+", cau.lower()); dem.update(zip(w, w[1:]))
+    return dem
+
+
+if __name__ == "__main__":
+    dong = [f"{a} {b} {min(n, 9)}" for (a, b), n in sorted(lap().items()) if n > 1]
+    (GOC / "doc-anh/cap-chu.txt").write_text("\n".join(dong) + "\n", "utf8", newline="\n")
+    print(len(dong), "cặp")

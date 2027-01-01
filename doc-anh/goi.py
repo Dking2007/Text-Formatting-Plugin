@@ -9,7 +9,7 @@ import hashlib, pathlib, shutil, subprocess, sys, urllib.request, zipfile
 DAY = pathlib.Path(__file__).resolve().parent
 NET = r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319" + "\\"
 WINMD = r"C:\Windows\System32\WinMetadata" + "\\"
-LOI = ["Nan.cs", "BoCuc.cs", "VePdf.cs", "BoDoc.cs", "DocAnh.cs"]
+LOI = ["Nan.cs", "BoCuc.cs", "VePdf.cs", "BoDoc.cs", "KieuChu.cs", "DocAnh.cs"]
 VIE = ("https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/vie.traineddata",
        "b6b49293d95d0b6dbd8780174627e82c75be957b6f4ed9862155540d6b00bb45")
 # tesseract.exe và đúng những thư viện nó cần, không lấy công cụ huấn luyện
@@ -28,7 +28,7 @@ UTF8 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 def bien_dich(ra, them, kieu, may="anycpu"):
     """Biên dịch lõi đọc ảnh cùng các file trong "them" bằng csc có sẵn trong Windows."""
     lib = [NET + f"System.Runtime{x}.dll" for x in ("", ".WindowsRuntime", ".InteropServices.WindowsRuntime")] + [WINMD + f"Windows.{x}.winmd" for x in ("Foundation", "Storage", "Data")]
-    r = subprocess.run([NET + "csc.exe", "/nologo", f"/target:{kieu}", f"/platform:{may}", "/optimize", "/codepage:65001", f"/out:{ra}", *("/r:" + x for x in lib),
+    r = subprocess.run([NET + "csc.exe", "/nologo", f"/target:{kieu}", f"/platform:{may}", "/optimize", "/codepage:65001", f"/resource:{DAY / 'cap-chu.txt'},cap-chu.txt", f"/out:{ra}", *("/r:" + x for x in lib),
                         "/r:System.IO.Compression.dll", "/r:System.Drawing.dll", "/r:System.Windows.Forms.dll", "/r:Microsoft.CSharp.dll", *(str(DAY / f) for f in LOI + them)], capture_output=True)
     if r.returncode:
         sys.exit(r.stdout.decode("utf8", "replace"))

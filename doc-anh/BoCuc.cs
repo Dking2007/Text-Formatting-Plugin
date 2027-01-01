@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 
-class Chu { public string S; public double Diem; public int X1, X2; }
+class Chu { public string S; public double Diem; public int X1, X2; public double Net, Xien; public bool Dam, Nghieng, Khop, Xem; }      // Khop: các lần đọc đều ra một chữ
 
-class Dai { public Anh A; public int X0, SoChu; }
+class Dai { public Anh A; public int X0, SoChu; public List<int[]> Tu; }      // Tu: x đầu, x cuối của từng chữ theo khe trắng
 
 class Dong
 {
@@ -20,6 +20,8 @@ class Dong
     public List<Khung> Khoi;
     public List<Dai> Dai = new List<Dai>();  // các dải ảnh đưa vào bộ đọc, cắt ở chỗ trống rộng
     public int Vung;
+    public int Co = 14;                      // cỡ chữ
+    public double CaoChu; public int SoKhoi;
     public bool LaTrong;                     // chỉ có chấm chấm hoặc gạch để điền
     public double Chan { get { return Y2; } }
     public int Giua { get { return (X1 + X2) / 2; } }
@@ -36,7 +38,7 @@ class Phan { public List<Dong> Than; public List<List<Dong>> Cot; public Bang Ba
 
 class Trang
 {
-    public List<Phan> Phan; public int Rong;
+    public List<Phan> Phan; public int Rong; public double Chu;
     public IEnumerable<Dong> Ds { get { return Phan.SelectMany(p => p.Than ?? (p.Cot != null ? p.Cot.SelectMany(c => c) : p.Bang.O.SelectMany(o => o.Ds))); } }
 }
 
@@ -49,7 +51,7 @@ static class BoCuc
     public static Trang Tach(TrangPhang t)
     {
         double chu = t.Chu; int w = t.In.W, h = t.In.H;
-        var trang = new Trang { Phan = new List<Phan>(), Rong = w };
+        var trang = new Trang { Phan = new List<Phan>(), Rong = w, Chu = chu };
         if (chu == 0) return trang;
         var sach = new Anh(w, h); Buffer.BlockCopy(t.In.P, 0, sach.P, 0, sach.P.Length);
         var ngang = TimNet(t.In, sach, true, 5 * chu, chu);
@@ -87,7 +89,7 @@ static class BoCuc
         // Phần ngoài bảng: chia theo bảng để thứ tự trên dưới không lẫn
         var moc = trang.Phan.Select(p => p.Y).OrderBy(y => y).ToList();
         foreach (var g in dong.Where(d => d.Vung == 0).GroupBy(d => moc.Count(y => y < d.Y1)).OrderBy(g => g.Key).ToList())
-            foreach (var p in ChiaCot(g.ToList(), chu, vung)) { trang.Phan.Add(p); ketQua.AddRange(p.Than ?? p.Cot.SelectMany(c => c)); }
+            foreach (var p in ChiaCot(g.ToList(), chu, h, vung)) { trang.Phan.Add(p); ketQua.AddRange(p.Than ?? p.Cot.SelectMany(c => c)); }
         trang.Phan = trang.Phan.OrderBy(p => p.Y).ToList();
         // Gạch trang trí đứng một mình thì bỏ, chỉ giữ gạch nằm cùng hàng với chữ
         var laNet = new HashSet<Khung>(netTrong.SelectMany(c => c));
@@ -253,6 +255,12 @@ static class BoCuc
             for (int j = i + 1; j < nho.Count && nho[j].X1 - d[d.Count - 1].X2 < 0.9 * chu; j++)
                 if (!dung.Contains(nho[j]) && Math.Abs(nho[j].Y2 - d[d.Count - 1].Y2) <= 0.16 * chu) d.Add(nho[j]);
             if (d.Sum(k => Math.Max(1, k.Rong / (0.35 * chu))) < 5 || d[d.Count - 1].X2 - d[0].X1 < 1.5 * chu) continue;     // chấm in mờ hay dính thành vạch
+            // Vài mẩu dài ngắn không đều, ngay trên là nét chữ: chân các chữ số in đứt nét, hoặc gạch chân bị đứt. Hàng chấm thì nhiều mẩu nhỏ đều nhau.
+            if (d.Count < 8 && d.Max(k => k.Rong) >= 0.5 * chu)
+            {
+                int a = d[0].X1, b = d[d.Count - 1].X2, y = d.Min(k => k.Y1);
+                if (khoi.Where(k => k.Cao > 0.3 * chu && k.Y2 > y - 0.8 * chu && k.Y1 < y).Sum(k => Math.Max(0, Math.Min(b, k.X2) - Math.Max(a, k.X1))) > 0.5 * (b - a)) continue;
+            }
             kq.Add(d); foreach (var k in d) dung.Add(k);
         }
         return kq;
@@ -297,63 +305,133 @@ static class BoCuc
         return kq;
     }
 
-    static List<Phan> ChiaCot(List<Dong> ds, double chu, Func<double, double, int> vung)
+    // Chỉ hai khối có cột: khối tiêu đề và khối ký. Dấu hiệu chắc chắn là có dòng hai bên đứng ngang nhau, khe trắng một mình thì chưa đủ.
+    static List<Phan> ChiaCot(List<Dong> ds, double chu, int cao, Func<double, double, int> vung)
     {
-        var kq = new List<Phan>(); var hang = ThanhHang(ds, chu); var than = new List<Dong>();
+        var kq = new List<Phan>();
+        if (ds.Count == 0) return kq;
+        ds = NoiKhe(ds, chu, vung).OrderBy(d => d.Y1 + d.Y2).ToList();
         double le = ds.Min(d => d.X1), rong = ds.Max(d => d.X2) - le;
-        Action xong = () => { if (than.Count > 0) kq.Add(new Phan { Than = than, Y = than.Min(d => d.Y1) }); than = new List<Dong>(); };
-        for (int i = 0; i < hang.Count; )
+        var lam = new Stack<List<Dong>>(); lam.Push(ds);
+        while (lam.Count > 0)
         {
-            int n; var cot = NhieuCot(hang, i, chu, le, rong, out n);
-            if (cot == null) { than.Add(GopDong(hang[i++], vung)); continue; }
-            xong();
-            kq.Add(new Phan { Cot = cot.Select(c => GopHang(c, chu, vung)).ToList(), Y = hang.Skip(i).Take(n).SelectMany(h => h).Min(d => d.Y1) });
-            i += n;
+            var g = lam.Pop(); double khe;
+            var k = KhoiCot(g, chu, cao, le, rong, out khe);
+            if (k == null) { kq.Add(new Phan { Than = GopHang(g, chu, vung), Y = g.Min(d => d.Y1) }); continue; }
+            // Khối ký có khi ba cột: cột thêm phải có dòng chữ thật, không phải một mẩu lẻ
+            var hang = ThanhHang(k, chu); var ngang = hang.SelectMany(h => Khe(h.Where(d => !Vun(d)), 2.2 * chu)).ToList();
+            var ranh = new List<double> { khe };
+            foreach (var v in Khe(k.Where(d => !Vun(d)), 1.2 * chu).Where(v => ngang.Any(n => n[0] <= v[0] && n[1] >= v[1])).Select(v => (v[0] + v[1]) / 2.0))
+            {
+                if (ranh.Any(r => !k.Any(d => !Vun(d) && d.Giua > Math.Min(r, v) && d.Giua < Math.Max(r, v)))) continue;
+                ranh.Add(v);
+            }
+            ranh.Sort();
+            kq.Add(new Phan { Cot = k.GroupBy(d => ranh.Count(v => v < d.Giua)).OrderBy(c => c.Key).Select(c => GopHang(c.ToList(), chu, vung)).ToList(), Y = k.Min(d => d.Y1) });
+            var trong = new HashSet<Dong>(k); int giua = k.Min(d => d.Y1 + d.Y2);
+            var tren = g.Where(d => !trong.Contains(d) && d.Y1 + d.Y2 < giua).ToList(); var duoi = g.Where(d => !trong.Contains(d) && d.Y1 + d.Y2 >= giua).ToList();
+            if (tren.Count > 0) lam.Push(tren);
+            if (duoi.Count > 0) lam.Push(duoi);
         }
-        xong();
         return kq;
     }
 
-    // Từ hàng i trở xuống có đứng thành cột không. n là số hàng thuộc khối đó.
-    static List<List<Dong>> NhieuCot(List<List<Dong>> hang, int i, double chu, double le, double rong, out int n)
+    static bool Vun(Dong d) { return !d.LaTrong && d.Khoi.Count <= 2; }
+
+    // Hai dòng chữ đứng ngang nhau, khe giữa đủ rộng
+    static bool NgangNhau(Dong a, Dong b, double chu)
     {
-        n = 0; int[] khe = null;
-        if (i + 1 >= hang.Count) return null;
-        // Dòng đứng một mình bên trên, cách xa: là phần trước, không phải đầu cột
-        if (hang[i].Count == 1 && hang[i + 1].Min(d => d.Chan) - hang[i][0].Chan > 3 * chu) return null;
-        foreach (var dau in Khe(hang[i].Concat(hang[i + 1]), 1.2 * chu))
+        return b.X1 - a.X2 >= 1.2 * chu && !Vun(a) && !Vun(b) && !a.LaTrong && !b.LaTrong && Math.Min(a.Y2, b.Y2) - Math.Max(a.Y1, b.Y1) > 0.35 * Math.Min(a.Cao, b.Cao);
+    }
+
+    // Các cặp đứng ngang nhau mà giữa hai bên không còn mẩu chữ nào
+    static List<Dong[]> TimCap(List<Dong> ds, double chu)
+    {
+        return ds.SelectMany(a => ds.Where(b => NgangNhau(a, b, chu) && !ds.Any(c => c != a && c != b && c.X2 > a.X2 && c.X1 < b.X1 && Math.Min(a.Y2, c.Y2) - Math.Max(a.Y1, c.Y1) > 0.35 * Math.Min(a.Cao, c.Cao) && !c.LaTrong)).Select(b => new[] { a, b })).ToList();
+    }
+
+    // Dòng căn đều hai bên hay có khe rộng. Khe hẹp mà dòng trên, dòng dưới không có khe cùng chỗ thì vẫn là một dòng.
+    static List<Dong> NoiKhe(List<Dong> ds, double chu, Func<double, double, int> vung)
+    {
+        var cap = TimCap(ds, chu);
+        var kq = new List<Dong>();
+        foreach (var h in ThanhHang(ds, chu))
         {
-            var k = dau; int j = i + 2;
-            var trai = hang[i].Concat(hang[i + 1]).Where(d => d.X2 <= k[0]).ToList(); var phai = hang[i].Concat(hang[i + 1]).Where(d => d.X1 >= k[1]).ToList();
-            for (; j < hang.Count; j++)
+            List<Dong> cum = null;
+            foreach (var d in h.OrderBy(d => d.X1))
             {
-                if (hang[j].Min(d => d.Y1) - Math.Max(trai.Max(d => d.Y2), phai.Max(d => d.Y2)) > 14 * chu) break;
-                int a = k[0], b = k[1]; bool cat = false;
-                foreach (var d in hang[j])
-                {
-                    if (d.X1 >= b || d.X2 <= a) continue;
-                    if (d.X1 > a && d.X2 < b) { cat = true; break; }
-                    if (d.X1 <= a) a = Math.Max(a, d.X2); else b = Math.Min(b, d.X1);
-                }
-                if (cat || b - a < 1.2 * chu) break;
-                var t = hang[j].Where(d => d.X2 <= a).ToList(); var p = hang[j].Where(d => d.X1 >= b).ToList();
-                // Dòng chỉ có ở một bên thì phải thẳng với cột đó, nếu không là đã sang phần khác
-                if ((p.Count == 0 && !ThangCot(trai, t, chu, rong)) || (t.Count == 0 && !ThangCot(phai, p, chu, rong, false))) break;
-                trai.AddRange(t); phai.AddRange(p); k = new[] { a, b };
+                Dong t = cum == null ? null : cum[cum.Count - 1];
+                double g = t == null ? 0 : (t.X2 + d.X1) / 2.0;
+                bool noi = t != null && d.X1 - t.X2 < 3 * chu && !cap.Any(c => c[0] != t && c[1] != d && c[1].X1 - c[0].X2 > 2.5 * chu && c[0].X2 < g && c[1].X1 > g && Math.Abs(c[1].Giua - d.Giua) < 4 * chu && Math.Abs(c[0].Y2 - t.Y2) > 0.6 * chu && Math.Abs(c[0].Y2 - t.Y2) < 3 * chu);
+                if (noi) cum.Add(d); else { if (cum != null) kq.Add(GopDong(cum, vung)); cum = new List<Dong> { d }; }
             }
-            double y1 = Math.Max(trai.Min(d => d.Y1), phai.Min(d => d.Y1)), y2 = Math.Min(trai.Max(d => d.Y2), phai.Max(d => d.Y2));
-            double thap = Math.Min(trai.Max(d => d.Y2) - trai.Min(d => d.Y1), phai.Max(d => d.Y2) - phai.Min(d => d.Y1));
-            if (y2 - y1 < 0.4 * thap) continue;
-            if (Math.Min(ThanhHang(trai, chu).Count, ThanhHang(phai, chu).Count) < 3 && k[1] - k[0] < 2.5 * chu) continue;
-            if (k[1] < le + 0.2 * rong || k[0] > le + 0.8 * rong) continue;
-            if (j - i > n || (j - i == n && k[1] - k[0] > khe[1] - khe[0])) { n = j - i; khe = k; }
+            kq.Add(GopDong(cum, vung));
         }
-        if (khe == null) return null;
-        var tat = hang.Skip(i).Take(n).SelectMany(h => h).ToList();
-        var dau2 = hang.Skip(i).Take(n).SelectMany(h => Khe(h, 2.2 * chu)).ToList();
-        var ranh = Khe(tat, 1.2 * chu).Where(k => dau2.Any(g => g[0] <= k[0] && g[1] >= k[1])).Select(k => (k[0] + k[1]) / 2).Concat(new[] { (khe[0] + khe[1]) / 2 }).Distinct().OrderBy(v => v).ToList();
-        ranh = ranh.Where((v, q) => q == 0 || v - ranh[q - 1] > chu).ToList();
-        return tat.GroupBy(d => ranh.Count(v => v < d.Giua)).OrderBy(g => g.Key).Select(g => g.ToList()).ToList();
+        return kq;
+    }
+
+    // Khối hai cột lớn nhất trong nhóm dòng này, null là không có. khe: chỗ chia cột.
+    static List<Dong> KhoiCot(List<Dong> ds, double chu, int cao, double le, double rong, out double khe)
+    {
+        khe = 0; List<Dong> tot = null; double diemTot = 0;
+        var thu = new List<double>();
+        var cap = TimCap(ds, chu);
+        foreach (var c in cap) if (c[1].X1 > le + 0.2 * rong && c[0].X2 < le + 0.8 * rong) for (int i = 1; i < 4; i++) thu.Add(c[0].X2 + (c[1].X1 - c[0].X2) * i / 4.0);
+        foreach (double x in thu.Select(v => Math.Round(v / (0.5 * chu)) * 0.5 * chu).Distinct())
+        {
+            var doan = new List<Dong>();
+            for (int i = 0; i <= ds.Count; i++)
+            {
+                if (i < ds.Count && (Vun(ds[i]) || ds[i].X1 >= x || ds[i].X2 <= x)) { doan.Add(ds[i]); continue; }
+                double rongKhe; var k = GotKhoi(doan, cap, x, chu, cao, le, rong, out rongKhe);
+                if (k != null)
+                {
+                    double diem = k.Count(d => !Vun(d)) + 2 * cap.Count(c => c[0].X2 <= x && c[1].X1 >= x && k.Contains(c[0]) && k.Contains(c[1])) + Math.Min(0.9, rongKhe / (20 * chu));
+                    if (diem > diemTot) { diemTot = diem; tot = k; khe = x; }
+                }
+                doan = new List<Dong>();
+            }
+        }
+        return tot;
+    }
+
+    // Bỏ ở hai đầu những dòng của phần khác: chỉ giữ dòng thẳng với cột và ở gần
+    static List<Dong> GotKhoi(List<Dong> ds, List<Dong[]> tatCap, double x, double chu, int cao, double le, double rong, out double rongKhe)
+    {
+        rongKhe = 0;
+        var co = new HashSet<Dong>(ds); var cap = tatCap.Where(c => c[0].X2 <= x && c[1].X1 >= x && co.Contains(c[0]) && co.Contains(c[1])).ToList();
+        // Cặp khe hẹp chỉ tính khi cả hai bên thẳng giữa với cặp khe rộng, không thì là dòng lời văn nằm sát khối
+        var chac = cap.Where(c => c[1].X1 - c[0].X2 >= 3 * chu).ToList();
+        if (chac.Count > 0) cap = cap.Where(c => chac.Contains(c) || chac.Any(v => Math.Abs(v[0].Giua - c[0].Giua) < 0.05 * rong && Math.Abs(v[1].Giua - c[1].Giua) < 0.05 * rong)).ToList();
+        else if (cap.Count < 2) return null;
+        if (cap.Count == 0 || cap.Count(c => c[0].X1 - le < 0.04 * rong && le + rong - c[1].X2 < 0.04 * rong) * 2 > cap.Count) return null;      // lời văn căn đều
+        var ngang = cap.SelectMany(c => c).Distinct().ToList();
+        int y1 = ngang.Min(d => d.Y1), y2 = ngang.Max(d => d.Y2); bool dau = y1 < 0.35 * cao;
+        var giu = ds.Where(d => d.Y1 >= y1 && d.Y2 <= y2).ToList();
+        foreach (var d in ds.Where(d => !giu.Contains(d)).Where(d => d.Y1 < y1).OrderByDescending(d => d.Y2).ToList())
+        {
+            var cot = giu.Where(v => !Vun(v) && v.Giua < x == d.Giua < x).ToList();
+            if (!Vun(d) && (y1 - d.Y2 > 1.9 * chu || !ThangCot(cot, new List<Dong> { d }, chu, rong, false))) break;
+            giu.Add(d); y1 = Math.Min(y1, d.Y1);
+        }
+        foreach (var d in ds.Where(d => !giu.Contains(d)).Where(d => d.Y2 > y2).OrderBy(d => d.Y2).ToList())
+        {
+            var cot = giu.Where(v => !Vun(v) && !v.LaTrong && v.Giua < x == d.Giua < x).ToList();
+            if (!Vun(d) && !d.LaTrong)
+            {
+                if (d.Y1 - y2 > (dau ? 3.3 : 18) * chu) break;
+                if (!ThangCot(cot, new List<Dong> { d }, chu, rong, d.Giua < x || d.Y1 - y2 < 1.5 * chu))
+                {
+                    if (dau || d.Khoi.Count >= 12 || d.X2 - d.X1 > 0.5 * rong) break;
+                    continue;                                                // mẩu chữ ký, hoa văn dấu nằm giữa chức vụ và họ tên
+                }
+            }
+            giu.Add(d); if (!Vun(d)) y2 = Math.Max(y2, d.Y2);
+        }
+        var t = giu.Where(d => d.X2 <= x && !Vun(d)).ToList(); var p = giu.Where(d => d.X1 >= x && !Vun(d)).ToList();
+        if (t.Count + p.Count < 3) return null;
+        rongKhe = p.Min(d => d.X1) - t.Max(d => d.X2);
+        return rongKhe < 1.2 * chu ? null : giu;
     }
 
     // Cột phải chỉ so điểm giữa, vì tên loại ở giữa trang có thể gần thẳng mép trái với Quốc hiệu
@@ -423,7 +501,9 @@ static class BoCuc
                         if (c != 0 && (chuCua[c] == i + 1 || chuCua[c] == -1)) a.P[(y + LE) * a.W + x - x1 + LE] = sach.P[v];
                     }
                 }
-                d.Dai.Add(new Dai { A = a, X0 = x1 - LE, SoChu = so1 });
+                var tu = new List<int[]>();
+                foreach (var k in that.Skip(q - so1).Take(so1)) if (tu.Count > 0 && k.X1 - tu[tu.Count - 1][1] < 0.22 * chu) tu[tu.Count - 1][1] = Math.Max(tu[tu.Count - 1][1], k.X2); else tu.Add(new[] { k.X1, k.X2 });
+                d.Dai.Add(new Dai { A = a, X0 = x1 - LE, SoChu = so1, Tu = tu });
             }
             // Mực bút nằm trên dòng
             int muc = -1, cuoi = -1, trongDong = 0, tatCa = 0;

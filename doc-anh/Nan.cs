@@ -498,6 +498,44 @@ static class Nan
 
     static double Tich(double[] a, double[] b) { double t = 0; for (int i = 0; i < a.Length; i++) t += a[i] * b[i]; return t; }
 
+    public static Anh ThuNho(Anh a, double k)
+    {
+        var r = new Anh(Math.Max(1, (int)(a.W * k)), Math.Max(1, (int)(a.H * k)));
+        using (var b = RaBitmap(a)) using (var c = new Bitmap(r.W, r.H, PixelFormat.Format24bppRgb)) using (var g = Graphics.FromImage(c))
+        {
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            using (var t = new ImageAttributes()) { t.SetWrapMode(System.Drawing.Drawing2D.WrapMode.TileFlipXY); g.DrawImage(b, new Rectangle(0, 0, r.W, r.H), 0, 0, a.W, a.H, GraphicsUnit.Pixel, t); }
+            var d = c.LockBits(new Rectangle(0, 0, r.W, r.H), ImageLockMode.ReadOnly, PixelFormat.Format24bppRgb);
+            var h = new byte[d.Stride];
+            for (int y = 0; y < r.H; y++) { Marshal.Copy(d.Scan0 + y * d.Stride, h, 0, h.Length); for (int x = 0; x < r.W; x++) r.P[y * r.W + x] = h[3 * x]; }
+            c.UnlockBits(d);
+        }
+        return r;
+    }
+
+    // Trừ đi bản làm mờ để nét chữ tách khỏi nền
+    public static Anh LamNet(Anh a)
+    {
+        var m = a.P.Select(v => (double)v).ToArray(); var t = new double[m.Length];
+        for (int lan = 0; lan < 3; lan++)
+        {
+            for (int q = 0; q < 2; q++)
+            {
+                int n = q == 0 ? a.H : a.W, dai = q == 0 ? a.W : a.H, b = q == 0 ? 1 : a.W, bn = q == 0 ? a.W : 1; const int R = 2;
+                for (int i = 0; i < n; i++)
+                {
+                    double tong = 0; Func<int, double> lay = j => m[i * bn + Math.Max(0, Math.Min(dai - 1, j)) * b];
+                    for (int j = -R; j <= R; j++) tong += lay(j);
+                    for (int j = 0; j < dai; j++) { t[i * bn + j * b] = tong / (2 * R + 1); tong += lay(j + R + 1) - lay(j - R); }
+                }
+                var x = m; m = t; t = x;
+            }
+        }
+        var r = new Anh(a.W, a.H);
+        for (int i = 0; i < m.Length; i++) r.P[i] = (byte)Math.Max(0, Math.Min(255, 2 * a.P[i] - m[i]));
+        return r;
+    }
+
     public static Bitmap RaBitmap(Anh a)
     {
         var b = new Bitmap(a.W, a.H, PixelFormat.Format8bppIndexed);

@@ -1,5 +1,5 @@
 """Đọc thử trang giả bằng bộ đọc trong thư mục đã đóng gói: python -X utf8 doc-anh/thu.py <thư mục ND30-docanh> [x86]"""
-import pathlib, shutil, re, subprocess, sys, tempfile, time, unicodedata, zipfile
+import os, pathlib, shutil, re, subprocess, sys, tempfile, time, unicodedata, zipfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
@@ -31,9 +31,9 @@ TRANG = [
 ]
 
 
-DUNG = ["văn bản hành chính", "Nhà trường ban hành quy chế", "nhà trường phòng chống dịch", "trường khoa học", "đăng ký lưu trú", "vấn đề được nêu", "chủ đề các bài viết", "đổi chiều gió", "cần bỏ quy định cũ",
+DUNG = ["Số: 12/QĐ-UBND", "lúc 10:05 ngày 05/3/2020", "số 15/2021/NQ-HĐND", "phòng 12 /A", "văn bản hành chính", "Nhà trường ban hành quy chế", "nhà trường phòng chống dịch", "trường khoa học", "đăng ký lưu trú", "vấn đề được nêu", "chủ đề các bài viết", "đổi chiều gió", "cần bỏ quy định cũ",
         "đề nghị các đơn vị", "trình bày thể thức văn bản", "TRƯỜNG PHÒNG CHÁY", "Bản hành khúc", "chi, bộ phận", "số đề để thực hiện"]
-SAI = [("TRƯỚNG PHÒNG", "TRƯỞNG PHÒNG"), ("ĐƠN ĐÈ XUẤT", "ĐƠN ĐỀ XUẤT"), ("GIÁM ĐÓC", "GIÁM ĐỐC"), ("trước ngày 20 đề tổng hợp, báo cáo", "trước ngày 20 để tổng hợp, báo cáo"), ("Huân luyện viên", "Huấn luyện viên")]
+SAI = [('"gác …… /SYT-VP', "Số: ……/SYT-VP"), ("số 30/2020/N0-('P ngày 05:3:2020", "số 30/2020/NĐ-CP ngày 05/3/2020"), ("số 30/2020/NĐ-(P kèm theo", "số 30/2020/NĐ-CP kèm theo"), ("TRƯỚNG PHÒNG", "TRƯỞNG PHÒNG"), ("ĐƠN ĐÈ XUẤT", "ĐƠN ĐỀ XUẤT"), ("GIÁM ĐÓC", "GIÁM ĐỐC"), ("trước ngày 20 đề tổng hợp, báo cáo", "trước ngày 20 để tổng hợp, báo cáo"), ("Huân luyện viên", "Huấn luyện viên")]
 
 
 NGAN = ["31/11/2026./.", "20/3/2026.", "05/12/2026./.", "2026./.", "4.500.000./.", "30/2020/NĐ-CP./.", "15/01/2027 và 20/01/2027."]
@@ -136,6 +136,12 @@ def main():
         shutil.copytree(sys.argv[1], tam / "bộ đọc")
         exe, RA = tam / "bộ đọc" / "Chay.exe", tam
         goi.bien_dich(exe, ["Chay.cs"], "exe", sys.argv[2] if len(sys.argv) > 2 else "x64")      # x86: đường chạy của Word 32 bit
+        # Phần mềm diệt virus có thể giữ file vừa biên dịch để quét: chờ nó quét xong. Quá một phút vẫn không cho chạy thì để lỗi hiện ra.
+        for lan in range(13):
+            try: subprocess.run([str(exe)], capture_output=True, timeout=60); break
+            except PermissionError:
+                if lan == 12: raise
+                time.sleep(5)
         # Phần sửa dấu: câu đúng phải giữ nguyên từng chữ, câu sai một dấu thì sửa
         for moi, cu in ((DUNG, DUNG), ([b for _, b in SAI], [a for a, _ in SAI])):
             (tam / "dau.txt").write_text("\n".join(cu), "utf8")
@@ -158,11 +164,13 @@ def main():
             can = [len(t["dau"][0]) + len(t["cuoi"][0]), len(t["dau"][1]) + len(t["cuoi"][1]), len(t["giua"]) + len(t["than"])]
             if n / tong * 100 > toi_da: loi.append(f"{ten} {i}: sai quá {toi_da}%")
             if bo_cuc != can: loi.append(f"{ten} {i}: bố cục {bo_cuc}, cần {can}: {[(s[:30], o) for s, o in ra]}")
+            dam = [bool(re.search("<w:b/>", p)) for p in re.findall(r"<w:p>.*?</w:p>", than(kq)) if len(re.sub("<[^>]+>", "", p)) > 90]
+            to = len(re.findall("w:highlight", than(kq)))
+            if to > 15: loi.append(f"{ten} {i}: tô vàng {to} chỗ, quá nhiều")
+            if any(dam): loi.append(f"{ten} {i}: lời văn thành đậm {dam}")
+            if not pathlib.Path(f"{kq}.do.txt").read_text("utf-8-sig").startswith("văn bản"): loi.append(f"{ten} {i}: không nhận ra là văn bản")
             return f"{ten:18} trang {i}: sai {n}/{tong} = {n / tong * 100:.1f}%, {giay:.1f} giây {ds[:10]}", loi
 
-        with ThreadPoolExecutor(3) as p:
-            for dong, loi in p.map(mot, [(k, i) for k in MUC for i in (0, 1)]):
-                print(dong); hong += loi
         # Danh sách có bảng: chữ phải vào đúng ô. Đơn điền tay: chữ in đủ, chỗ điền là "……", không lẫn chữ đoán bừa
         BIEN = {"scan": scan_mau, "cong": tg.cong, "cong-manh": lambda x: tg.cong(x, .03, (.06, .05))}
 
@@ -171,7 +179,7 @@ def main():
             BIEN[ten](tg.danh_sach()).save(anh, quality=82)
             ma, giay = chay(exe, kq, anh)
             if ma: return "", [f"bảng {ten}: " + pathlib.Path(f"{kq}.loi.txt").read_text("utf-8-sig")]
-            o = [[" ".join(re.findall(r"<w:t(?: [^>]*)?>([^<]*)", c)) for c in re.findall(r"<w:tc>.*?</w:tc>", h)] for h in re.findall(r"<w:tr>.*?</w:tr>", [b for b in re.findall(r"<w:tbl>.*?</w:tbl>", than(kq)) if "tblBorders" in b][0])]
+            o = [[" ".join(" ".join(re.findall(r"<w:t(?: [^>]*)?>([^<]*)", c)).split()) for c in re.findall(r"<w:tc>.*?</w:tc>", h)] for h in re.findall(r"<w:tr>.*?</w:tr>", [b for b in re.findall(r"<w:tbl>.*?</w:tbl>", than(kq)) if "tblBorders" in b][0])]
             if [len(h) for h in o] != [4] * 7: return f"bảng {ten}: {o}", [f"bảng {ten}: sai số hàng cột"]
             lech = [(a, b) for x, y in zip(tg.DS_BANG, o) for a, b in zip(x, y) if a != b]
             n, tong, ds = sai([*tg.DS_DAU[0], *tg.DS_DAU[1], *tg.DS_GIUA, *tg.DS_THAN, *sum(tg.DS_BANG, [])], [s for s, _ in doc(kq)])
@@ -191,9 +199,6 @@ def main():
             if n / tong > (.06 if xanh else .12) or thua > (6 if xanh else 12) or cho < 8: loi.append(f"đơn {ten}: sai {n}/{tong}, thừa {thua}, {cho} chỗ điền")
             return f"đơn {ten:10} mực {'xanh' if xanh else 'đen '}: sai {n}/{tong} từ in, thừa {thua}, {cho} chỗ điền, {giay:.1f} giây {ds} {dt}", loi
 
-        with ThreadPoolExecutor(3) as p:
-            for dong, loi in [*p.map(bang, BIEN), *p.map(dien, [(k, m) for k in BIEN for m in (tg.XANH, tg.DEN)])]:
-                print(dong); hong += loi
         # Dòng chỉ có ngày tháng hoặc số là chữ in, không được thành “……”. Các dòng liền nhau có thể ghép thành một đoạn.
         def ngan(v):
             ten, bien = v
@@ -204,8 +209,27 @@ def main():
             thieu = [s for s in NGAN if s not in chu]
             return f"dòng ngắn {ten}: thiếu {thieu}, {giay:.1f} giây", [f"dòng ngắn {ten}: {chu}"] if thieu or "……" in chu else []
 
-        with ThreadPoolExecutor(3) as p:
-            for dong, loi in p.map(ngan, [("scan", scan), ("chup", chup), ("cong", tg.cong)]):
+        # Trang rời: thứ tự, căn giữa, đậm, nghiêng, dấu sao giữ như bản giấy
+        def roi(ten):
+            anh, kq = tam / f"rời {ten}.jpg", RA / f"roi-{ten}.docx"
+            BIEN[ten](tg.roi()).save(anh, quality=82)
+            ma, giay = chay(exe, kq, anh)
+            if ma: return "", [f"trang rời {ten}: " + pathlib.Path(f"{kq}.loi.txt").read_text("utf-8-sig")]
+            x, loi, can = than(kq), [], []
+            for s, kieu, g in tg.ROI:
+                if g == 2: can[-1] = (can[-1][0] + " " + s, *can[-1][1:])
+                else: can.append((s, kieu == "timesbd", kieu == "timesi", g == 1))
+            ra = [("".join(re.findall(r"<w:t(?: [^>]*)?>([^<]*)", p)), "<w:b/>" in p, "<w:i/>" in p, '"center"' in p) for p in re.findall(r"<w:p>.*?</w:p>", x)]
+            n, tong, ds = sai([c[0] for c in can], [r[0] for r in ra])
+            if n > (5 if ten == "cong-manh" else 3): loi.append(f"trang rời {ten}: sai {n}/{tong} từ {ds}")
+            if "<w:tbl>" in x or [r[1:] for r in ra] != [c[1:] for c in can] or sum(r[0] == "*" for r in ra) != 3: loi.append(f"trang rời {ten}: lệch kiểu {ra}")
+            if not pathlib.Path(f"{kq}.do.txt").read_text("utf-8-sig").startswith("trang rời"): loi.append(f"trang rời {ten}: bị coi là văn bản trọn vẹn")
+            return f"trang rời {ten}: sai {n}/{tong} từ {ds}, {giay:.1f} giây", loi
+
+        viec = [*((mot, (k, i)) for k in MUC for i in (0, 1)), *((bang, k) for k in BIEN), *((dien, (k, m)) for k in BIEN for m in (tg.XANH, tg.DEN)),
+                *((ngan, v) for v in [("scan", scan), ("chup", chup), ("cong", tg.cong)]), *((roi, k) for k in BIEN)]
+        with ThreadPoolExecutor(max(2, min(5, (os.cpu_count() or 4) // 4))) as p:
+            for dong, loi in p.map(lambda v: v[0](v[1]), viec):
                 print(dong); hong += loi
         # Hai trang vào một file, đúng thứ tự
         ma, giay = chay(exe, RA / "hai-trang.docx", tam / "ảnh ro 0.jpg", tam / "ảnh ro 1.jpg")

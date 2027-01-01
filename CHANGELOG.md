@@ -1,5 +1,14 @@
 # Lịch sử thay đổi
 
+## 0.15.0, thử nghiệm, 01/01/2027
+
+- **Đọc ảnh làm lại phần nhận bố cục.** Chỉ tách hai cột khi chắc là khối tiêu đề hoặc khối chữ ký. Trước đây dòng “Ví dụ 1:” đứng cạnh tên cơ quan ở giữa trang cũng bị ghép thành hai cột.
+- **Giữ như bản giấy:** chữ đậm, chữ nghiêng, cỡ chữ, dòng ở giữa, dòng thụt lề và dấu “*” dưới tên cơ quan của Đảng.
+- **Trang không phải văn bản trọn vẹn thì không ép vào khung.** Trang giữa, trang sách, trang hướng dẫn được đưa vào Word đúng như đã đọc. Khung đọc ảnh nói rõ vì sao.
+- **Đọc đúng dấu hơn.** Mỗi dòng được đọc ba lần rồi chọn từng chữ, có đối chiếu với các cụm từ hay gặp trong văn bản hành chính.
+- **Chữ in đọc chưa chắc thì được tô vàng** để xem lại, thay vì thành “……” như trước. Dấu “……” dành cho chỗ viết tay hoặc bỏ trống. Ảnh mờ vẫn có chữ sai mà không được tô, nên cần dò lại với bản gốc.
+- **Trích yếu công văn xuống dòng ở “số 30/2020/NĐ-CP ngày …”** không còn bị coi là dòng số hiệu và viết hoa chữ “NGÀY”. Lỗi này có cả ở văn bản gõ tay.
+
 ## 0.14.1, thử nghiệm, 31/12/2026
 
 - **Số trang gõ tay** như “Trang 1/3”, “- 2 -” ở đầu hoặc chân trang nay được thay bằng số tự động, đặt giữa đầu trang, từ trang 2. Trước đây trang nào cũng hiện “Trang 1/3”. Dòng có lẫn chữ khác thì giữ nguyên.

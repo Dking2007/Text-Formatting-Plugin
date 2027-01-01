@@ -133,7 +133,7 @@ public class KhungDocAnh : UserControl
             // Xử lý xong cú bấm, trả tiêu điểm cho trang rồi mới tạo văn bản.
             Goi(() =>
             {
-                try { NoiVoiWord.Word.ActiveWindow.SetFocus(); DuaVao(trang, xuLy.Checked); }
+                try { NoiVoiWord.Word.ActiveWindow.SetFocus(); if (!DuaVao(trang, xuLy.Checked) && xuLy.Checked) loi.Text = "Trang này không có Quốc hiệu hay tiêu đề của Đảng nên giữ như bản giấy, không ép vào khung. Vẫn muốn ép thì bấm Xử lý trên tab Thể thức."; }
                 catch (Exception x) { Bao(DocAnh.LoiBao(x)); }
                 finally { dua.Enabled = true; }
             });
@@ -196,7 +196,8 @@ public class KhungDocAnh : UserControl
             + (tay > 0 ? "\nCó " + tay + " dòng viết tay hoặc bỏ trống, hiện là “……”: nhìn ảnh rồi gõ vào." : ""));
     }
 
-    internal static void DuaVao(List<Trang> trang, bool xuLy)
+    // Trả về true nếu đã xử lý theo khung
+    internal static bool DuaVao(List<Trang> trang, bool xuLy)
     {
         string tam = Path.Combine(Path.GetTempPath(), "nd30-" + Guid.NewGuid().ToString("N") + ".docx");
         DocAnh.GhiDocx(tam, trang);
@@ -209,6 +210,8 @@ public class KhungDocAnh : UserControl
             Marshal.ReleaseComObject(v);
         }
         finally { try { File.Delete(tam); } catch (IOException) { } }
-        if (xuLy) NoiVoiWord.Word.Run("XuLyTuAnh");
+        if (!xuLy || !DocAnh.LaVanBan(trang)) return false;
+        NoiVoiWord.Word.Run("XuLyTuAnh");
+        return true;
     }
 }
