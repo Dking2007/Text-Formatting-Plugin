@@ -237,6 +237,8 @@ Private Function PhanThan(ByVal t As String, ByVal k As String, ByVal he As Stri
         kq = IIf(LaHoa(t) Or (Len(k) < 150 And Not (k Like "*[.;:]")), "MucLaMa", "")       ' gõ chữ thường thì Kiểm tra viết hoa
     ElseIf ChiGom(m, "0123456789") And (dam Or giua) And Len(k) < 200 And (Mid$(t, Len(m) + 1, 1) = "." Or Not (k Like "*[.;:]")) Then
         kq = IIf(giua And k Like "*[.;:]", "NoiDung", "KhoanTieuDe")
+    ElseIf giua And InStr(1, "-+*" & ChrW(8226) & ChrW(8211), Left$(k, 1), vbBinaryCompare) > 0 And Mid$(k, 2, 2) Like " [a-z]" Then
+        kq = "NoiDung"         ' dòng liệt kê bị căn giữa
     ElseIf giua Then
         kq = IIf(Not LaHoa(t) And ((Len(k) > 60 And k Like "*[.;:]") Or k Like "?* nhu sau:"), "NoiDung", "")       ' câu dài có dấu cuối câu là lời văn bị căn giữa
     Else

@@ -20,6 +20,7 @@ jobs:
       - run: python -X utf8 thu-nghiem/cai_go.py
       - run: python -X utf8 thu-nghiem/so_sanh.py
       - run: python -X utf8 thu-nghiem/bang_so.py
+      - run: python -X utf8 thu-nghiem/ha_chu.py
       - run: python -X utf8 thu-nghiem/nhan_dien.py
       - name: Lấy Tesseract
         run: |

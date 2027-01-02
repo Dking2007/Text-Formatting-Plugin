@@ -411,6 +411,112 @@ Private Function SoatCotTong(o As Variant, ByVal sh As Long, ByVal sc As Long, l
     Next
 End Function
 
+' Cách ghi trong bảng: tên cột và ô viết thường chữ đầu, số lẫn kiểu 3000 với 3.200, số thứ tự lẫn kiểu 1, 2., 03.
+' Mỗi dòng trả về: hàng, cột, mã
+Public Function SoatO(o As Variant, ByVal sh As Long, ByVal sc As Long) As String
+    Dim r As Long, c As Long, s As String, g As String, hoa As Long, thuong As Long, kq As String, gt As Double, le As Long, coCham As Boolean, chamCot As Boolean, dau As String, n As Long, a As Long, b As Long, d As Long
+    If sh < 2 Or sc < 2 Then Exit Function
+    For c = 0 To sc - 1                          ' hàng đầu có số liệu thì không phải hàng tiêu đề
+        If DocO(o(0, c), 0, gt, le) = 1 Or Len(o(0, c)) > 80 Then Exit Function
+    Next
+    For c = 0 To sc - 1
+        g = GonO(o(0, c))
+        If (g = "stt" Or g = "tt") And Trim(o(0, c)) <> UCase(g) Then
+            kq = kq & "0" & vbTab & c & vbTab & "o_hoa" & vbLf
+        ElseIf ThuongDau(o(0, c)) Then
+            kq = kq & "0" & vbTab & c & vbTab & "o_hoa" & vbLf
+        End If
+        hoa = 0: thuong = 0
+        For r = 1 To sh - 1
+            s = Trim(o(r, c))
+            If ThuongDau(s) Then
+                thuong = thuong + 1
+            ElseIf Len(s) > 1 And UCase(Left(s, 1)) = Left(s, 1) And LCase(Left(s, 1)) <> Left(s, 1) Then
+                hoa = hoa + 1
+            End If
+        Next
+        If hoa > 1 And hoa > thuong And thuong > 0 Then
+            For r = 1 To sh - 1
+                If ThuongDau(o(r, c)) Then kq = kq & r & vbTab & c & vbTab & "o_hoa" & vbLf
+            Next
+        End If
+    Next
+    ' Có ô nào dùng dấu chấm, dấu phẩy theo kiểu khác thì không biết bảng ghi theo kiểu nào, nên thôi
+    For r = 1 To sh - 1
+        For c = 1 To sc - 1
+            g = GonO(o(r, c))
+            If InStr(g, ".") > 0 Then
+                If DocO(g, 0, gt, le) = 1 Then
+                    coCham = True
+                ElseIf ToanSo(Replace(Replace(g, ".", ""), ",", "")) Then
+                    d = d + 1
+                End If
+            ElseIf InStr(g, ",") > 0 And ToanSo(Replace(g, ",", "")) Then
+                If DocO(g, 1, gt, le) = 1 And Len(g) - InStr(g, ",") = 3 Then d = d + 1
+            End If
+        Next
+    Next
+    If coCham And d = 0 Then
+        For c = 1 To sc - 1
+            dau = " " & GonO(o(0, c))
+            If Not CoChu(dau, Array(" năm", " mã", "số hiệu", "tài khoản", "điện thoại", "cccd", "cmnd", "định danh", " sđt", "số quyết định", "số văn bản", "số tờ", "số thửa", "số nhà", "serial", "số phiếu", "số hóa đơn")) Then
+                chamCot = False
+                For r = 1 To sh - 1
+                    If InStr(o(r, c), ".") > 0 Then chamCot = True
+                Next
+                For r = 1 To sh - 1
+                    g = GonO(o(r, c))
+                    If ToanSo(g) And Len(g) > 3 And Len(g) < 13 And Left(g, 1) <> "0" Then
+                        If chamCot Or Len(g) > 4 Or Left(g, 2) <> "19" And Left(g, 2) <> "20" Then kq = kq & r & vbTab & c & vbTab & "o_so" & vbLf
+                    End If
+                Next
+            End If
+        Next
+    End If
+    g = GonO(o(0, 0))
+    If g = "stt" Or g = "tt" Or g = "số tt" Or g = "số thứ tự" Then
+        d = 0                                    ' a: số ô ghi 1, b: ghi 1., d: ghi 01
+        For r = 1 To sh - 1
+            g = GonO(o(r, 0))
+            s = g
+            If Right(s, 1) = "." Then s = Left(s, Len(s) - 1)
+            If ToanSo(s) Then
+                n = n + 1
+                If Len(s) > 3 Then Exit Function
+                If CLng(s) <> n Then n = -999
+                If g = CStr(CLng(s)) Then a = a + 1
+                If g = CStr(CLng(s)) & "." Then b = b + 1
+                If g = Right("0" & CLng(s), 2) Or (CLng(s) > 99 And g = s) Then d = d + 1
+            End If
+        Next
+        If n > 1 And a < n And b < n And d < n Then
+            For r = 1 To sh - 1
+                g = GonO(o(r, 0))
+                s = Replace(g, ".", "")
+                If ToanSo(s) Then
+                    If g <> CStr(CLng(s)) Then kq = kq & r & vbTab & "0" & vbTab & "o_stt" & vbLf
+                End If
+            Next
+        End If
+    End If
+    SoatO = kq
+End Function
+
+' "nội dung", "giải": mở đầu bằng chữ thường. Đơn vị đo như kg, m2, kWh thì không tính.
+Private Function ThuongDau(ByVal s As String) As Boolean
+    Dim t As String, i As Long
+    ThuongDau = False
+    s = Trim(s)
+    If Len(s) < 3 Then Exit Function
+    t = Split(s, " ")(0)
+    If LCase(Left(t, 1)) <> Left(t, 1) Or UCase(Left(t, 1)) = Left(t, 1) Then Exit Function
+    If LCase(t) <> t Then Exit Function
+    For i = 1 To Len(t)
+        If InStr("0123456789/.²³", Mid(t, i, 1)) > 0 Then Exit Function
+    Next
+    ThuongDau = Len(t) > 2 Or Len(s) > Len(t)
+End Function
+
 ' vị trí thật của từng ô trong bảng có ô gộp, đọc từ XML: "hàng,cột,số cột chiếm;" cho mỗi ô, đúng thứ tự Word liệt kê ô
 Public Function LuoiXml(ByVal x As String) As String
     Dim h As Variant, o As Variant, i As Long, j As Long, k As Long, c As Long, rong As Long, kq As String, dau As String
@@ -444,11 +550,13 @@ End Function
 ' ---------- Phần dùng Word ----------
 
 Public Sub KiemBangSo(kq As Collection, doc As Document)
-    Dim t As Table, s As String, o() As Variant, m() As String, x As Variant, y() As String, g() As String, i As Long, k As Long, r As Long, c As Long, sh As Long, sc As Long, n As Long, dem As Object, gt As Range
+    Dim t As Table, s As String, o() As Variant, m() As String, x As Variant, y() As String, g() As String, i As Long, k As Long, r As Long, c As Long, sh As Long, sc As Long, n As Long, dem As Object, gt As Range, coTong As Boolean, soLieu As Boolean
     For Each t In doc.Tables
         s = LCase$(t.Range.Text)
         n = t.Range.Cells.Count
-        If (InStr(1, s, "tổng", vbBinaryCompare) > 0 Or InStr(1, s, "cộng", vbBinaryCompare) > 0 Or InStr(1, s, "thành tiền", vbBinaryCompare) > 0) And n > 5 Then
+        coTong = (InStr(1, s, "tổng", vbBinaryCompare) > 0 Or InStr(1, s, "cộng", vbBinaryCompare) > 0 Or InStr(1, s, "thành tiền", vbBinaryCompare) > 0)
+        soLieu = LaBangSoLieu(t)
+        If (coTong Or soLieu) And n > 5 Then
             Set dem = CreateObject("Scripting.Dictionary")      ' "hàng,cột" -> thứ tự ô trong t.Range.Cells
             sh = 0: sc = 0
             If t.Tables.Count > 0 Or t.Range.Revisions.Count > 0 Then      ' chữ đã xóa còn nằm lẫn trong ô
@@ -465,7 +573,8 @@ Public Sub KiemBangSo(kq As Collection, doc As Document)
                 Else
                     sh = 0
                 End If
-            ElseIf n < 1500 Then
+            ElseIf n < 1500 And coTong Then
+                soLieu = False                 ' bảng có ô gộp thì chỉ soát số
                 g = Split(LuoiXml(t.Range.WordOpenXML), ";")
                 If UBound(g) = n Then
                     For i = 0 To n - 1
@@ -489,7 +598,18 @@ Public Sub KiemBangSo(kq As Collection, doc As Document)
                     Next
                 End If
             End If
-            If sh > 0 Then
+            If sh > 0 And soLieu Then
+                For Each x In Split(SoatO(o, sh, sc), vbLf)
+                    If x <> "" Then
+                        y = Split(x, vbTab)
+                        Set gt = t.Cell(CLng(y(0)) + 1, CLng(y(1)) + 1).Range
+                        gt.MoveEnd wdCharacter, -1
+                        s = IIf(y(2) = "o_hoa", "Bảng: ô chưa viết hoa chữ đầu", IIf(y(2) = "o_so", "Bảng: số thiếu dấu chấm phân cách nghìn", "Bảng: số thứ tự lẫn kiểu"))
+                        ThemLoi kq, "xem", y(2), s, Trim$(gt.Text), ChuDung("ND30", y(2), gt.Text), 0, "than", gt
+                    End If
+                Next
+            End If
+            If sh > 0 And coTong Then
                 For Each x In Split(SoatBangSo(o, sh, sc), vbLf)
                     If x <> "" Then
                         y = Split(x, vbTab)

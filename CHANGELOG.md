@@ -1,5 +1,12 @@
 # Lịch sử thay đổi
 
+## 0.15.3, thử nghiệm, 03/01/2027
+
+- **Trích yếu viết hoa hết được đưa về chữ thường.** Tên riêng dò từ chính lời văn bên dưới, danh sách tên tỉnh, cơ quan nhà nước và chữ viết tắt. Còn tên nào không chắc thì công cụ không đoán mà nhắc bạn tự gõ.
+- **Dấu đầu dòng về một kiểu:** “*”, “•”, “–” thành “-”. Dấu “+” giữ lại khi là cấp dưới.
+- **Trong bảng:** “nội dung” thành “Nội dung”, “Stt” thành “STT”; “3000” đứng cạnh “3.200” thành “3.000”; số thứ tự lẫn “1”, “2.”, “04” về một kiểu. Cột năm, mã, số điện thoại và số hiệu thì không đụng tới.
+- **Tên bảng:** “BẢNG 1: kết quả” thành “Bảng 1: Kết quả”.
+
 ## 0.15.2, thử nghiệm, 02/01/2027
 
 - **Đoạn bị căn giữa không còn bị bỏ qua.** Trước đây lời văn căn giữa thì nút Xử lý văn bản không nhận ra, nên dấu cách thừa và cỡ chữ to nhỏ ở đó còn nguyên.

@@ -37,7 +37,17 @@ O = lambda tc="": f"<w:tc><w:tcPr><w:tcW/>{tc}</w:tcPr><w:p/></w:tc>"
 XML = "<a><w:tbl><w:tblPr/><w:tr w:rsidR='1'>" + O('<w:vMerge w:val="restart"/>') + O('<w:gridSpan w:val="2"/>') + "</w:tr><w:tr>" + O("<w:vMerge/>") + O() + O() + "</w:tr></w:tbl></a>"
 
 
-def vbs(cap):
+# Cách ghi trong ô, kiểm bằng SoatO
+GHI = [
+    ("Stt|nội dung|Đơn vị|Kế hoạch|Thực hiện\n1|Buổi diễn|Buổi|20|24\n2.|Giải xã|giải|5|6\n3|Lượt đọc|Lượt|3000|3.200\n04|Lớp|Lớp|5|5", "o_hoa@0,0,o_hoa@0,1,o_hoa@2,2,o_so@3,3,o_stt@2,0,o_stt@4,0"),
+    ("STT|Nội dung|Đơn vị\n01|A|kg\n02|B|m2\n10|C|kWh", ""), ("STT|Tên|Số\n1.|An|5\n2.|Ba|6", ""), ("STT|Tên|Số\n1|An|5\n3.|Ba|6", ""),
+    ("TT|Năm|Số dân\n1|2025|3.200\n2|2026|4100", "o_so@2,2"), ("TT|Đợt|Số dân\n1|2025|3.200\n2|2026|3.300", ""), ("TT|Mã hàng|Tiền\n1|10234|3.200\n2|10235|3.300", ""),
+    ("TT|Tên|Tiền\n1|A|3000\n2|B|4000", ""), ("TT|Tên|Tiền\n1|A|3,200\n2|B|4000", ""), ("TT|Cao|Tiền\n1|1.75|3.200\n2|1.68|4000", ""), ("TT|Số điện thoại|Tiền\n1|0912345678|3.200\n2|0912345679|3.300", ""),
+    ("5|6|7\n1|a b|c d", ""), ("TT|Tên|Loại\n1|bàn gỗ|x\n2|ghế gỗ|x\n3|Tủ|x", ""), ("TT|Tên|Tiền\n1|A|12500\n|Tổng|3.250.000", "o_so@1,2"),
+]
+
+
+def vbs(cap, ham="SoatBangSo"):
     """Bỏ kiểu dữ liệu để VBScript đọc được, giữ nguyên luật."""
     ma = (GOC / "src/BangSo.bas").read_text("utf-8").split("' ---------- Phần dùng Word")[0]
     ma = re.sub(r" As (New )?(String|Long|Double|Boolean|Variant|Object)\b", "", ma)
@@ -54,7 +64,7 @@ def vbs(cap):
                 elif x:
                     cu = x
                     ra.append(f"o({i}, {j}) = {chuoi(x)}")
-        ra.append(f"kq = kq & ChrW(-8190) & SoatBangSo(o, {len(b)}, {sc})")
+        ra.append(f"kq = kq & ChrW(-8190) & {ham}(o, {len(b)}, {sc})")
     ra.append(f'If LuoiXml({chuoi(XML)}) <> "0,0,1;0,1,2;1,1,1;1,2,1;" Then kq = "sai lưới ô gộp"')
     ra.append('Set f = CreateObject("Scripting.FileSystemObject").CreateTextFile(WScript.Arguments(0), True, True)\nf.Write kq\nf.Close')
     with tempfile.TemporaryDirectory() as t:
@@ -120,5 +130,10 @@ if __name__ == "__main__":
             sai += 1
             if sai < 9:
                 print("SAI", b, "cần", can or "không báo", "ra", k)
-    print(f"{len(cap) - sai}/{len(cap)} ca đạt")
+    for (b, can), k in zip(GHI, vbs([B(b) for b, _ in GHI], "SoatO")):
+        ra = ",".join(f"{x[2]}@{x[0]},{x[1]}" for x in k)
+        if ra != can:
+            sai += 1
+            print("SAI ô", b, "cần", can or "không báo", "ra", ra)
+    print(f"{len(cap) + len(GHI) - sai}/{len(cap) + len(GHI)} ca đạt")
     sys.exit(sai > 0)

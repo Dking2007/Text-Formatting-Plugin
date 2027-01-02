@@ -86,6 +86,23 @@ Public Function ChuDung(ByVal he As String, ByVal ma As String, ByVal s As Strin
                 i = InStr(1, LCase$(s), ": vt", vbBinaryCompare)
                 kq = Left$(s, i + 1) & "VT" & Mid$(s, i + 4)
             End If
+        Case "trich_hoa": kq = HaTrich(s, thanBai)
+            If kq = "" Then kq = s
+        Case "gach_dau": kq = "- " & LTrim$(Replace(Mid$(LTrim$(s), 2), vbTab, " "))
+        Case "bang_ten"
+            i = InStr(1, s, ":", vbBinaryCompare)
+            If i = 0 Then i = InStr(1, s, ".", vbBinaryCompare)
+            If i > 0 Then kq = "Bảng " & Trim$(Mid$(s, 6, i - 6)) & Mid$(s, i, 1) & " " & UCase$(Left$(LTrim$(Mid$(s, i + 1)), 1)) & Mid$(LTrim$(Mid$(s, i + 1)), 2)
+        Case "o_hoa"
+            i = Len(s) - Len(LTrim$(s)) + 1
+            kq = Left$(s, i - 1) & UCase$(Mid$(s, i, 1)) & Mid$(s, i + 1)
+            If k = "stt" Or k = "tt" Then kq = UCase$(s)
+        Case "o_stt": kq = CStr(CLng(Replace(k, ".", "")))
+        Case "o_so"
+            kq = Trim$(s)
+            For i = Len(kq) - 3 To 1 Step -3
+                kq = Left$(kq, i) & "." & Mid$(kq, i + 1)
+            Next
         Case "hoc_vi": kq = BoHocVi(s)
         Case "luu_cham": kq = BoDuoi(s, " ;,") & "."
         Case "ket"

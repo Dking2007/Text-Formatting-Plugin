@@ -455,7 +455,7 @@ End Sub
 ' ---------- Những chỗ chỉ nhắc, không tự sửa ----------
 Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
     Dim cc As ContentControl, p As Paragraph, cuoi As Paragraph, s As String, ten As String, m() As String, r As Range
-    Dim choBang As Range, ganTrongBang As Boolean, trongBang As Boolean, tren As String, hetBang As Long
+    Dim choBang As Range, ganTrongBang As Boolean, trongBang As Boolean, tren As String, hetBang As Long, gach As New Collection
     diemTruoc = "": Erase soMuc: soDieu = 0: coKinhGui = False: dongKy = 0: dieuGiao = 0: mienHocVi = False: coLoai = ","
     Set nhuTren = Nothing: Set canCuCuoi = Nothing: Set thuaLenh = Nothing
     For Each cc In doc.ContentControls
@@ -471,6 +471,12 @@ Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
         ten = CStr(p.Style)
         s = ChuTrong(p.Range.Text)
         trongBang = p.Range.Tables.Count > 0
+        If Mid$(ten, 5) = " NoiDung" And Not trongBang And DauGach(s) <> "" Then
+            gach.Add p
+        ElseIf gach.Count > 0 And s <> "" Then
+            XetGach kq, gach
+            Set gach = New Collection
+        End If
         If DoanMa(s) <> "" Then ThemLoi kq, "xem", "phong_cu", "Chữ bị vỡ do phông cũ hoặc dấu rời", Left$(s, 40), "Chuyển sang chữ Unicode, phông Times New Roman", 1, "than", p.Range
         If s = "" Then
             tren = ""
@@ -521,6 +527,7 @@ Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
             End If
         End If
     Next
+    XetGach kq, gach
     KetLoGic kq, doc
     KiemMauThuan kq, doc
     KiemBangSo kq, doc
@@ -593,6 +600,7 @@ Private Sub KiemChuViet(kq As Collection, ByVal he As String, ByVal loai As Stri
     If he = "ND30" And (loai = "MucLaMa" Or loai = "KhoanTieuDe") And ChuDung(he, "dau_muc", s) <> "" Then
         Bao1 kq, "dau_muc", "Sau số đề mục phải là dấu chấm", Left$(s, 30), Left$(ChuDung(he, "dau_muc", s), 30), "than", p.Range
     End If
+    If loai = "NoiDung" And s Like "BẢNG #*[:.] ?*" And Len(s) < 200 And UCase$(s) <> s Then Bao1 kq, "bang_ten", "Tên bảng viết chưa đúng", s, ChuDung(he, "bang_ten", s), "than", p.Range
     If loai = "NoiDung" And ChuDung(he, "dau_diem", s) <> "" Then Bao1 kq, "dau_diem", "Sau chữ điểm phải là dấu )", Left$(s, 30), Left$(ChuDung(he, "dau_diem", s), 30), "than", p.Range
     Select Case loai
         Case "CoQuanBanHanh", "CoQuanChuQuan"
@@ -623,7 +631,15 @@ Private Sub KiemChuViet(kq As Collection, ByVal he As String, ByVal loai As Stri
             If he = "ND30" And Left$(s, 3) <> "V/v" And k Like "v/v*" Then Bao1 kq, "vv", "Trích yếu công văn", s, "Bắt đầu bằng V/v", "trich", p.Range
         Case "TrichYeu"
             If he = "ND30" And ChuDung(he, "trich_yeu", s) <> "" Then Bao1 kq, "trich_yeu", "Trích yếu viết chưa đúng", s, "Ghi “Về việc”, không viết tắt V/v, không có dấu chấm cuối", "trich", p.Range
-            If he = "ND30" And Len(s) > 15 And UCase$(s) = s And LCase$(s) <> s Then Bao1 kq, "trich_hoa", "Trích yếu viết hoa toàn bộ", s, "Ghi chữ thường, chỉ viết hoa đầu câu và tên riêng. Tool không tự đổi vì không biết chữ nào là tên riêng", "trich", p.Range
+            If he = "ND30" And Len(s) > 15 And UCase$(s) = s And LCase$(s) <> s Then
+                thanBai = p.Range.Document.Content.Text
+                t = ChuDung(he, "trich_hoa", s)
+                If t <> "" Then
+                    Bao1 kq, "trich_hoa", "Trích yếu viết hoa toàn bộ, đổi sang chữ thường rồi xem lại tên riêng", s, t, "trich", p.Range
+                Else
+                    Bao1 kq, "trich_hoa", "Trích yếu viết hoa toàn bộ, có tên riêng chưa chắc", s, "Ghi chữ thường, chỉ viết hoa đầu câu và tên riêng. Chỗ này bạn tự gõ lại", "trich", p.Range
+                End If
+            End If
         Case "NoiNhan"
             If ChuDung(he, "nhan_de", s) <> "" Then Bao1 kq, "nhan_de", "Chữ “Nơi nhận:” viết chưa đúng", s, "Nơi nhận:", "nhan", p.Range
         Case "KinhGui", "KinhTrinh"
@@ -695,6 +711,43 @@ Private Sub KiemChuViet(kq As Collection, ByVal he As String, ByVal loai As Stri
                 If Left$(ChuTrong(p.Next.Range.Text), 1) = "-" Then Bao1 kq, "nhan_phay", "Nơi nhận thiếu dấu chấm phẩy", s, "Mỗi dòng nơi nhận kết thúc bằng dấu ;", "nhan", p.Range
             End If
     End Select
+End Sub
+
+' Dấu đầu dòng của đoạn: "-", "+", "*" (mọi dấu lạ khác), "" là không có
+Public Function DauGach(ByVal s As String) As String
+    Dim c As String
+    If Len(s) < 4 Or InStr(1, " " & vbTab, Mid$(s, 2, 1), vbBinaryCompare) = 0 Then Exit Function
+    c = Left$(s, 1)
+    If c = "-" Or c = "+" Then
+        DauGach = c
+    ElseIf InStr(1, "*" & ChrW(8226) & ChrW(9679) & ChrW(9642) & ChrW(9632) & ChrW(8211) & ChrW(8212) & ChrW(9658) & ChrW(10146) & ChrW(183) & ChrW(&HF0B7) & ChrW(&HF0A7) & ChrW(&HF0D8), c, vbBinaryCompare) > 0 Then
+        DauGach = "*"
+    End If
+End Function
+
+' Các dòng liệt kê liền nhau dùng chung một dấu "-". Dấu "+" chỉ để lại khi là cấp hai, nằm dưới một dòng khác.
+Private Sub XetGach(kq As Collection, gach As Collection)
+    Dim p As Paragraph, s As String, d As String, tren As String, cong As Long, coGach As Boolean, dauNhom As String, doi As Boolean
+    For Each p In gach
+        d = DauGach(ChuTrong(p.Range.Text))
+        If dauNhom = "" Then dauNhom = d
+        If d = "+" Then cong = cong + 1
+        If d = "-" Then coGach = True
+    Next
+    For Each p In gach
+        s = ChuTrong(p.Range.Text)
+        d = DauGach(s)
+        If d = "+" Then
+            doi = (dauNhom = "+") Or (cong = 1 And Not coGach And Right$(tren, 1) <> ":")
+        ElseIf d = "*" Then
+            tren = s
+            doi = Not (KhongDau(s) Like "? ghi chu*" Or KhongDau(s) Like "? luu y*" Or (gach.Count = 1 And Right$(s, 1) = ":"))
+        Else
+            tren = s
+            doi = False
+        End If
+        If doi Then Bao1 kq, "gach_dau", "Dấu đầu dòng không thống nhất", s, "Dùng dấu - cho các dòng liệt kê, dấu + cho cấp dưới", "than", p.Range
+    Next
 End Sub
 
 Private Sub BaoChuaGan(kq As Collection, r As Range)

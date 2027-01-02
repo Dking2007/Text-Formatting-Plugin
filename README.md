@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/github/license/Dking2007/Text-Formatting-Plugin?label=gi%E1%BA%A5y%20ph%C3%A9p"></a>
   <a href="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/Dking2007/Text-Formatting-Plugin/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Phiên bản 0.15.2 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.15.2%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
+  <a href="CHANGELOG.md"><img alt="Phiên bản 0.15.3 thử nghiệm" src="https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-0.15.3%20th%E1%BB%AD%20nghi%E1%BB%87m-B7791F"></a>
   <img alt="Word trên Windows" src="https://img.shields.io/badge/Word-Windows-1D4B8F">
 </p>
 
@@ -216,7 +216,7 @@ python thu-nghiem/tao.py       # sinh 7 văn bản giả có sẵn lỗi
 | Bộ cài: 5 tình huống trong môi trường giả | Đạt |
 | Tab hiện trong Word thật | Đạt, bản 0.5.1 |
 | Hộp thoại trong Word thật | Đạt, bản 0.5.4 |
-| Tự kiểm trong Word thật, mã 0.15.2 | Đạt 24 nhóm chức năng và 64 khung |
+| Tự kiểm trong Word thật, mã 0.15.3 | Đạt 24 nhóm chức năng và 64 khung |
 | Khung đọc ảnh trong Word 64 bit: mở từ tab, đọc PDF 2 trang, đưa vào Word, xử lý thể thức, đóng Word | Đạt |
 | 64 văn bản bị làm hỏng ngẫu nhiên phông, bảng mã, cỡ chữ, lề | Cả 64 về đúng từng chữ, bấm Xử lý lần hai không đổi gì thêm |
 | Gợi ý khi soạn: gõ phím thật, bấm Sửa, đóng văn bản | Đạt. Xét một đoạn trong văn bản 32 trang mất trung bình 0,02 giây |

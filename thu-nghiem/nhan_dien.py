@@ -37,7 +37,7 @@ BAY = [[*CV[:2], ("V/v triển khai thực hiện Nghị định", 1, "TrichYeuC
 LECH = [*((s, c, True, False, l) for s, c, l in QD[:6]), ("Báo cáo", 0, False, False, "TenLoai"), ("KẾT QUẢ HOẠT ĐỘNG VĂN HÓA NĂM 2026.", 0, False, False, "TrichYeu"),
         ("Kính gửi: Ủy ban nhân dân xã Mẫu.", 0, False, False, "KinhGui"), ("Trung tâm báo cáo kết quả như sau:", 0, False, False, "NoiDung"),
         ("I/ kết quả đạt được", 0, True, True, "MucLaMa"), ("2) Hoạt động thể thao", 0, False, True, "KhoanTieuDe"), ("3- Hoạt động khác", 0, True, False, "KhoanTieuDe"),
-        ("Thư viện xã phục vụ 3.200 lượt bạn đọc, bổ sung 450 đầu sách mới trong năm.", 0, True, False, "NoiDung"), ("Trung tâm nêu một số việc như sau:", 0, True, False, "NoiDung"), ("Ảnh 1: Lễ khai mạc", 0, True, False, ""),
+        ("Thư viện xã phục vụ 3.200 lượt bạn đọc, bổ sung 450 đầu sách mới trong năm.", 0, True, False, "NoiDung"), ("Trung tâm nêu một số việc như sau:", 0, True, False, "NoiDung"), ("* Lớp năng khiếu: 5 lớp", 0, True, False, "NoiDung"), ("• Sân bãi", 0, True, False, "NoiDung"), ("- 2 -", 0, True, False, ""), ("Ảnh 1: Lễ khai mạc", 0, True, False, ""),
         ("12 - 15 người tham gia mỗi buổi", 0, False, True, "NoiDung"), ("III: Phương hướng năm 2027", 0, True, False, "MucLaMa"), ("I. Mục này là một câu dài có dấu chấm.", 0, False, False, "")]
 CHU = [("chua_hoa", "Ubnd tỉnh mẫu", "UBND TỈNH MẪU"), ("chua_hoa", "Quyết định :", "QUYẾT ĐỊNH:"), ("chua_hoa", "SỞ NỘI VỤ", ""), ("chua_hoa", "[Tên cơ quan]", ""),
        ("so_hoa", "Số: 05/qđ-svt", "Số: 05/QĐ-SVT"), ("so_hoa", "Số: 05/TTr-SVT", ""), ("so_hoa", "Số: 7/ttr-ubnd", "Số: 7/TTr-UBND"), ("so_hoa", "Số: 30/2020/NĐ-CP", ""), ("so_hoa", "Số: 30/QĐ-TTg", ""), ("so_hoa", "Số 12-nq/tu", "Số 12-NQ/TU"),
@@ -48,7 +48,9 @@ CHU = [("chua_hoa", "Ubnd tỉnh mẫu", "UBND TỈNH MẪU"), ("chua_hoa", "Quy
        ("dieu_cham", "Điều 5 Nghị định này quy định: ba việc", ""), ("dau_khoan", "1) Văn phòng", "1. Văn phòng"), ("dau_khoan", "b, Ngành văn thư", "b) Ngành văn thư"), ("dau_khoan", "a) Ngành", ""), ("dau_khoan", "1, 2 và 3", ""),
        ("can_cu", "Căn cứ Luật Lưu trữ.", "Căn cứ Luật Lưu trữ;"), ("can_cu_luat", "Căn cứ luật Lưu trữ;", "Căn cứ Luật Lưu trữ;"), ("can_cu_luat", "Căn cứ Luật Lưu trữ;", ""), ("can_cu_luat", "Căn cứ nghị định số 30;", "Căn cứ Nghị định số 30;"),
        ("dau_muc", "I/ Kết quả", "I. Kết quả"), ("dau_muc", "2) Thể thao", "2. Thể thao"), ("dau_muc", "1. Văn hóa", ""), ("dau_diem", "a. Tổ chức", "a) Tổ chức"), ("dau_diem", "c/ Mở thêm", "c) Mở thêm"), ("dau_diem", "b) Tiếp tục", ""),
-       ("ky_cham", "KT.GIÁM ĐỐC", "KT. GIÁM ĐỐC"), ("ky_cham", "TUQ GIÁM ĐỐC", "TUQ. GIÁM ĐỐC"), ("luu_vt", "- Lưu: vt.", "- Lưu: VT."), ("luu_vt", "- Lưu: Vt, vp.", "- Lưu: VT, vp."), ("luu_vt", "- Lưu: VT, TCHC.", "")]
+       ("ky_cham", "KT.GIÁM ĐỐC", "KT. GIÁM ĐỐC"), ("ky_cham", "TUQ GIÁM ĐỐC", "TUQ. GIÁM ĐỐC"), ("luu_vt", "- Lưu: vt.", "- Lưu: VT."), ("luu_vt", "- Lưu: Vt, vp.", "- Lưu: VT, vp."), ("luu_vt", "- Lưu: VT, TCHC.", ""),
+       ("gach_dau", "* Lớp năng khiếu", "- Lớp năng khiếu"), ("gach_dau", "•\tSân bãi", "- Sân bãi"), ("bang_ten", "BẢNG 1: kết quả", "Bảng 1: Kết quả"), ("o_hoa", "nội dung", "Nội dung"), ("o_hoa", "Stt", "STT"),
+       ("o_stt", "2.", "2"), ("o_stt", "04", "4"), ("o_so", "3000", "3.000"), ("o_so", "1250000", "1.250.000")]
 
 PHU = '''
 Function IIf(a, b, c)
