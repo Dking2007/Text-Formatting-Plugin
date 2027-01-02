@@ -248,6 +248,13 @@ Private Function KiemMot(kq As Collection, ByVal he As String, ByVal tenStyle As
             ThemLoi kq, "sai", "dam", m(6) & ": chữ đậm", "Đậm cả câu", "Chỉ đậm chữ Điều và số", 0, m(7), q
         End If
     End If
+    If InStr(1, ",NoiDung,CanCu,KhoanTieuDe,MucLaMa,TrichYeu,TrichYeuCongVan,KinhGui,KinhGuiMuc,NoiNhanMuc,", "," & Mid$(tenStyle, 6) & ",", vbBinaryCompare) > 0 Or tenStyle = "ND30 NoiNhan" Then
+        If r.Font.Underline = wdUnderlineSingle Then ThemLoi kq, "sai", "gach", m(6) & ": gạch chân", "Gạch chân cả đoạn", "Không gạch chân", 0, m(7), r
+        ' đậm vài chữ là nhấn mạnh, đậm cả một câu dài thì không
+        If Right$(tenStyle, 8) = " NoiDung" And r.Font.Bold = True And Len(r.Text) > 80 And RTrim$(r.Text) Like "*[.;:]" And Not KhongDau(Left$(r.Text, 9)) Like "dieu #*" Then
+            ThemLoi kq, "sai", "dam", m(6) & ": chữ đậm", "Đậm cả câu", "Không đậm", 0, m(7), r
+        End If
+    End If
     If Val(m(4)) >= 0 And p.Format.Alignment <> Val(m(4)) Then
         ThemLoi kq, "sai", "can", m(6) & ": căn lề", TenCan(p.Format.Alignment), TenCan(Val(m(4))), Val(m(4)), m(7), r
     End If
@@ -448,7 +455,7 @@ End Sub
 ' ---------- Những chỗ chỉ nhắc, không tự sửa ----------
 Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
     Dim cc As ContentControl, p As Paragraph, cuoi As Paragraph, s As String, ten As String, m() As String, r As Range
-    Dim choBang As Range, ganTrongBang As Boolean, trongBang As Boolean, tren As String
+    Dim choBang As Range, ganTrongBang As Boolean, trongBang As Boolean, tren As String, hetBang As Long
     diemTruoc = "": Erase soMuc: soDieu = 0: coKinhGui = False: dongKy = 0: dieuGiao = 0: mienHocVi = False: coLoai = ","
     Set nhuTren = Nothing: Set canCuCuoi = Nothing: Set thuaLenh = Nothing
     For Each cc In doc.ContentControls
@@ -482,7 +489,12 @@ Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
                 tren = ""
             End If
             ' lời văn đứng sau bảng số liệu thì ô cuối của bảng không phải chỗ sót
-            If Not choBang Is Nothing And trongBang Then BaoChuaGan kq, choBang
+            If trongBang Then                    ' hai bảng khác nhau thì không tính là nằm cạnh
+                If Not choBang Is Nothing Then
+                    If choBang.Start >= p.Range.Tables(1).Range.Start Then BaoChuaGan kq, choBang
+                End If
+                hetBang = p.Range.Tables(1).Range.End
+            End If
             Set choBang = Nothing
             ganTrongBang = trongBang
         ElseIf trongBang And ganTrongBang And p.Range.ListFormat.ListType <> 0 Then
@@ -491,7 +503,7 @@ Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
         ElseIf trongBang Then
             ' Bảng số liệu thì không cần gắn loại. Chỉ báo dòng nằm cạnh thành phần đã nhận ra, như khối đầu và khối ký
             tren = ""
-            If ganTrongBang Or KhongDau(s) Like "noi nhan*" Then
+            If (ganTrongBang And p.Range.Start < hetBang) Or KhongDau(s) Like "noi nhan*" Then
                 BaoChuaGan kq, p.Range
             Else
                 Set choBang = p.Range
@@ -575,9 +587,13 @@ Private Sub KiemChuViet(kq As Collection, ByVal he As String, ByVal loai As Stri
     If loai = "Dieu" Or loai = "Chuong" Or loai = "MucLaMa" Or k Like "dieu #*" Then Erase soMuc: diemTruoc = ""
     coLoai = coLoai & loai & ","
     ' Khung in hoa bằng định dạng thì chữ gõ thường vẫn hiện hoa, không tính là lỗi
-    If InStr(1, ",CoQuanChuQuan,CoQuanBanHanh,TenLoai,ThamQuyen,LenhBanHanh,QuyenHan,ChucVu,TenChuong,", "," & loai & ",", vbBinaryCompare) > 0 And ChuDung(he, "chua_hoa", s) <> "" Then
+    If InStr(1, ",CoQuanChuQuan,CoQuanBanHanh,TenLoai,ThamQuyen,LenhBanHanh,QuyenHan,ChucVu,TenChuong,MucLaMa,", "," & loai & ",", vbBinaryCompare) > 0 And ChuDung(he, "chua_hoa", s) <> "" Then
         If p.Range.Font.AllCaps = 0 Then Bao1 kq, "chua_hoa", Split(QuyTacCua(he & " " & loai), "|")(6) & " chưa viết hoa", s, UCase$(s), Split(QuyTacCua(he & " " & loai), "|")(7), p.Range
     End If
+    If he = "ND30" And (loai = "MucLaMa" Or loai = "KhoanTieuDe") And ChuDung(he, "dau_muc", s) <> "" Then
+        Bao1 kq, "dau_muc", "Sau số đề mục phải là dấu chấm", Left$(s, 30), Left$(ChuDung(he, "dau_muc", s), 30), "than", p.Range
+    End If
+    If loai = "NoiDung" And ChuDung(he, "dau_diem", s) <> "" Then Bao1 kq, "dau_diem", "Sau chữ điểm phải là dấu )", Left$(s, 30), Left$(ChuDung(he, "dau_diem", s), 30), "than", p.Range
     Select Case loai
         Case "CoQuanBanHanh", "CoQuanChuQuan"
             If k Like "truong *" Or k Like "hoc vien*" Or k Like "dai hoc*" Or k Like "benh vien*" Or k Like "vien *" Or k Like "trung tam y te*" _
@@ -607,6 +623,7 @@ Private Sub KiemChuViet(kq As Collection, ByVal he As String, ByVal loai As Stri
             If he = "ND30" And Left$(s, 3) <> "V/v" And k Like "v/v*" Then Bao1 kq, "vv", "Trích yếu công văn", s, "Bắt đầu bằng V/v", "trich", p.Range
         Case "TrichYeu"
             If he = "ND30" And ChuDung(he, "trich_yeu", s) <> "" Then Bao1 kq, "trich_yeu", "Trích yếu viết chưa đúng", s, "Ghi “Về việc”, không viết tắt V/v, không có dấu chấm cuối", "trich", p.Range
+            If he = "ND30" And Len(s) > 15 And UCase$(s) = s And LCase$(s) <> s Then Bao1 kq, "trich_hoa", "Trích yếu viết hoa toàn bộ", s, "Ghi chữ thường, chỉ viết hoa đầu câu và tên riêng. Tool không tự đổi vì không biết chữ nào là tên riêng", "trich", p.Range
         Case "NoiNhan"
             If ChuDung(he, "nhan_de", s) <> "" Then Bao1 kq, "nhan_de", "Chữ “Nơi nhận:” viết chưa đúng", s, "Nơi nhận:", "nhan", p.Range
         Case "KinhGui", "KinhTrinh"
@@ -656,6 +673,8 @@ Private Sub KiemChuViet(kq As Collection, ByVal he As String, ByVal loai As Stri
             dongKy = dongKy + 1
             If k Like "tl *" Or k Like "kt *" Or k Like "tm *" Or k Like "tuq *" Then
                 Bao1 kq, "ky_cham", "Thiếu dấu chấm sau " & UCase$(Left$(s, InStr(s, " ") - 1)), s, "Ví dụ: TL. GIÁM ĐỐC, KT. GIÁM ĐỐC", "ky", p.Range
+            ElseIf KyDinh(s) Then
+                Bao1 kq, "ky_cham", "Thiếu dấu cách sau dấu chấm", s, "Ví dụ: TL. GIÁM ĐỐC, KT. GIÁM ĐỐC", "ky", p.Range
             End If
             If k Like "tl[. ]*" And InStr(p.Range.Text, Chr$(11)) = 0 Then Set thuaLenh = p.Range
         Case "HoTen"
@@ -669,6 +688,7 @@ Private Sub KiemChuViet(kq As Collection, ByVal he As String, ByVal loai As Stri
             If k Like "*nhu tren*" Then Set nhuTren = p.Range
             If k Like "- luu*" Then
                 If he = "ND30" And Not (k Like "- luu:*") Then Bao1 kq, "luu", "Dòng Lưu thiếu dấu hai chấm", s, "- Lưu: VT, đơn vị soạn thảo.", "nhan", p.Range
+                If ChuDung(he, "luu_vt", s) <> "" Then Bao1 kq, "luu_vt", "Chữ viết tắt VT chưa viết hoa", s, ChuDung(he, "luu_vt", s), "nhan", p.Range
                 If Right$(s, 1) <> "." Then Bao1 kq, "luu_cham", "Dòng Lưu thiếu dấu chấm", s, "Dòng cuối của Nơi nhận kết thúc bằng dấu chấm", "nhan", p.Range
             ElseIf k Like "- ?*" And InStr(1, ";:", Right$(s, 1), vbBinaryCompare) = 0 And Not p.Next Is Nothing Then
                 ' tên nơi nhận dài gõ thành hai đoạn thì dòng sau không có gạch đầu dòng

@@ -33,6 +33,12 @@ BAY = [[*CV[:2], ("V/v triển khai thực hiện Nghị định", 1, "TrichYeuC
        [("ubnd xã mẫu", 1, "CoQuanBanHanh"), ("Số:     /tb-ubnd", 1, "SoKyHieu"), *QD[3:6], ("Thông báo", 0, "TenLoai"), ("về việc nghỉ lễ", 0, "TrichYeu"), ("Ủy ban nhân dân xã thông báo như sau:", 0, "NoiDung")],
        [*QD[:6], ("KẾ HOẠCH", 0, "TenLoai"), ("Công tác năm 2027", 0, "TrichYeu"), ("Căn cứ Luật Lưu trữ;", 0, "CanCu"), ("Căn cứ Nghị định số 30/2020/NĐ-CP.", 0, "CanCu"), ("Sở xây dựng kế hoạch như sau:", 0, "NoiDung")],
        [*QD[:6], ("KẾ HOẠCH", 0, "TenLoai"), ("Căn cứ tình hình thực tế, Sở xây dựng kế hoạch như sau:", 0, "NoiDung"), ("Phòng Hành chính", 1, "-"), ("Thư ký", 2, "-")]]
+# Căn lề lung tung, đề mục gõ mỗi chỗ một kiểu: (chữ, căn giữa, đậm, loại)
+LECH = [*((s, c, True, False, l) for s, c, l in QD[:6]), ("Báo cáo", 0, False, False, "TenLoai"), ("KẾT QUẢ HOẠT ĐỘNG VĂN HÓA NĂM 2026.", 0, False, False, "TrichYeu"),
+        ("Kính gửi: Ủy ban nhân dân xã Mẫu.", 0, False, False, "KinhGui"), ("Trung tâm báo cáo kết quả như sau:", 0, False, False, "NoiDung"),
+        ("I/ kết quả đạt được", 0, True, True, "MucLaMa"), ("2) Hoạt động thể thao", 0, False, True, "KhoanTieuDe"), ("3- Hoạt động khác", 0, True, False, "KhoanTieuDe"),
+        ("Thư viện xã phục vụ 3.200 lượt bạn đọc, bổ sung 450 đầu sách mới trong năm.", 0, True, False, "NoiDung"), ("Trung tâm nêu một số việc như sau:", 0, True, False, "NoiDung"), ("Ảnh 1: Lễ khai mạc", 0, True, False, ""),
+        ("12 - 15 người tham gia mỗi buổi", 0, False, True, "NoiDung"), ("III: Phương hướng năm 2027", 0, True, False, "MucLaMa"), ("I. Mục này là một câu dài có dấu chấm.", 0, False, False, "")]
 CHU = [("chua_hoa", "Ubnd tỉnh mẫu", "UBND TỈNH MẪU"), ("chua_hoa", "Quyết định :", "QUYẾT ĐỊNH:"), ("chua_hoa", "SỞ NỘI VỤ", ""), ("chua_hoa", "[Tên cơ quan]", ""),
        ("so_hoa", "Số: 05/qđ-svt", "Số: 05/QĐ-SVT"), ("so_hoa", "Số: 05/TTr-SVT", ""), ("so_hoa", "Số: 7/ttr-ubnd", "Số: 7/TTr-UBND"), ("so_hoa", "Số: 30/2020/NĐ-CP", ""), ("so_hoa", "Số: 30/QĐ-TTg", ""), ("so_hoa", "Số 12-nq/tu", "Số 12-NQ/TU"),
        ("trich_yeu", "V/v ban hành kế hoạch.", "Về việc ban hành kế hoạch"), ("trich_yeu", "Về việc ban hành kế hoạch", ""), ("trich_yeu", "[Trích yếu]", ""),
@@ -40,7 +46,9 @@ CHU = [("chua_hoa", "Ubnd tỉnh mẫu", "UBND TỈNH MẪU"), ("chua_hoa", "Quy
        ("nhan_gach", "- Lưu: VT.", ""), ("can_cu_gach", "- Theo đề nghị của Trưởng phòng;", "Theo đề nghị của Trưởng phòng;"), ("can_cu_gach", "Căn cứ Luật;", ""),
        ("dieu_cham", "Điều 1 : Phạm vi", "Điều 1. Phạm vi"), ("dieu_cham", "Điều 12: Phạm vi", "Điều 12. Phạm vi"), ("dieu_cham", "Điều 2 . Phạm vi", "Điều 2. Phạm vi"), ("dieu_cham", "Điều 1. Phạm vi: chung", ""),
        ("dieu_cham", "Điều 5 Nghị định này quy định: ba việc", ""), ("dau_khoan", "1) Văn phòng", "1. Văn phòng"), ("dau_khoan", "b, Ngành văn thư", "b) Ngành văn thư"), ("dau_khoan", "a) Ngành", ""), ("dau_khoan", "1, 2 và 3", ""),
-       ("can_cu", "Căn cứ Luật Lưu trữ.", "Căn cứ Luật Lưu trữ;"), ("can_cu_luat", "Căn cứ luật Lưu trữ;", "Căn cứ Luật Lưu trữ;"), ("can_cu_luat", "Căn cứ Luật Lưu trữ;", ""), ("can_cu_luat", "Căn cứ nghị định số 30;", "Căn cứ Nghị định số 30;")]
+       ("can_cu", "Căn cứ Luật Lưu trữ.", "Căn cứ Luật Lưu trữ;"), ("can_cu_luat", "Căn cứ luật Lưu trữ;", "Căn cứ Luật Lưu trữ;"), ("can_cu_luat", "Căn cứ Luật Lưu trữ;", ""), ("can_cu_luat", "Căn cứ nghị định số 30;", "Căn cứ Nghị định số 30;"),
+       ("dau_muc", "I/ Kết quả", "I. Kết quả"), ("dau_muc", "2) Thể thao", "2. Thể thao"), ("dau_muc", "1. Văn hóa", ""), ("dau_diem", "a. Tổ chức", "a) Tổ chức"), ("dau_diem", "c/ Mở thêm", "c) Mở thêm"), ("dau_diem", "b) Tiếp tục", ""),
+       ("ky_cham", "KT.GIÁM ĐỐC", "KT. GIÁM ĐỐC"), ("ky_cham", "TUQ GIÁM ĐỐC", "TUQ. GIÁM ĐỐC"), ("luu_vt", "- Lưu: vt.", "- Lưu: VT."), ("luu_vt", "- Lưu: Vt, vp.", "- Lưu: VT, vp."), ("luu_vt", "- Lưu: VT, TCHC.", "")]
 
 PHU = '''
 Function IIf(a, b, c)
@@ -103,7 +111,7 @@ def ma_nguon(nd=None):
     dl = dong_goi.du_lieu()
     dl = dl if isinstance(dl, str) else "\n".join(dl)
     ma = nd.split("' ---------- Áp vào văn bản")[0].replace("Option Explicit", "")
-    ma += "\n" + "\n".join((ham(sc, "ChuDung", "GonSo", "DiaDanhHoa", "KinhGuiDung", "BoHocVi", "KyHieuHoa", "BoDuoi", "Them0"), ham(dl, "TenCacLoai")))
+    ma += "\n" + "\n".join((ham(sc, "ChuDung", "KyDinh", "GonSo", "DiaDanhHoa", "KinhGuiDung", "BoHocVi", "KyHieuHoa", "BoDuoi", "Them0"), ham(dl, "TenCacLoai")))
     ma = re.sub(r" As (New )?(String|Long|Double|Boolean|Variant)\b", "", ma).replace(" _\n", " ")
     ma = re.sub(r"\b(Mid|Left|Right|LCase|UCase|Trim|RTrim|LTrim|Chr|String)\$", r"\1", ma)
     ma = re.sub(r'([A-Za-z_]\w*(?:\((?:[^()"]|"[^"]*"|\((?:[^()"]|"[^"]*")*\))*\))?) Like ("[^"]*")', r"Thich(\1, \2)", ma)
@@ -178,6 +186,10 @@ if __name__ == "__main__":
     bai = [[(s, c, l not in ("NoiDung", ""), False) for s, c, l in b] for b in mau[:3 + len(BAY)]] + [doi_kieu(b, r) for b in mau[3 + len(BAY):]]
     loai, chu = chay(bai, CHU)
     sai = 0
+    for x, a in zip(LECH, chay([[x[:4] for x in LECH]])[0][0]):
+        if a != x[4]:
+            sai += 1
+            print("SAI", x, "ra", repr(a))
     for b, k, m in zip(bai, loai, mau):
         for x, a, y in zip(b, k, m):
             # đoạn lời văn căn giữa thì tool không đoán, để người dùng gắn
@@ -189,6 +201,6 @@ if __name__ == "__main__":
         if a != d:
             sai += 1
             print("SAI", ma, repr(s), "ra", repr(a), "phải là", repr(d))
-    n = sum(map(len, mau)) + len(CHU)
+    n = sum(map(len, mau)) + len(CHU) + len(LECH)
     print(f"{n - sai}/{n} ca đạt")
     sys.exit(sai > 0)

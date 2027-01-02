@@ -97,7 +97,9 @@ Private Function ThuBuoc(ByVal i As Long) As String
         Case 13: ThuCongCu
         Case 14: ThuMauRieng
         Case 15: ThuChuVo
-        Case 16: ThuXuLy
+        Case 16
+            ThuXuLy
+            ThuLoiCanBan
         Case 17: ThuLienKet
         Case 18: ThuHocLuat
         Case 19: ThuChiaSe
@@ -871,6 +873,68 @@ Private Sub ThuXuLy()
     Set ghi = New Collection
     XuLyHet tam, "", ghi, lan
     Can InStr(1, tam.Content.Text, "d) Ba.", vbBinaryCompare) > 0, "đã đánh lại dù có viện dẫn"
+End Sub
+
+' Dấu cách thừa, chữ to nhỏ, tô sáng, đề mục gõ mỗi chỗ một kiểu: bấm một lần phải sạch, kể cả đoạn bị căn giữa
+Private Sub ThuLoiCanBan()
+    Dim ghi As Collection, lan As Long, s As String, x As Variant, p As Paragraph, t As Table, i As Long, l As clsLoi, r As Range
+    MoTam "Ubnd xã an mẫu" & vbTab & vbTab & "Cộng hòa xã hội chủ nghĩa việt nam" & vbCr & "Trung tâm Văn hóa Mẫu         độc lập - tự do - hạnh phúc" & vbCr & "Số : 7/bc-ttvh" & vbTab & vbTab & "An mẫu, ngày 5 tháng 1 năm 2027" & vbCr & _
+        "Báo cáo" & vbCr & "KẾT QUẢ HOẠT ĐỘNG VĂN HÓA, THỂ THAO NĂM 2026." & vbCr & "     Kính gửi: Ủy ban nhân dân xã An Mẫu." & vbCr & "Trung tâm báo cáo kết quả như sau :" & vbCr & _
+        "I/ kết quả đạt được" & vbCr & "1- Hoạt động văn hóa" & vbCr & "     Thư viện  xã phục vụ 3.200 lượt bạn đọc,  bổ sung 450 đầu sách mới trong năm." & vbCr & "2) Hoạt động thể thao" & vbCr & _
+        "Trung tâm đã tổ chức 06 giải đấu cấp xã." & Chr$(11) & "Có 740 vận động viên ( tăng 12% so với năm trước )." & vbCr & "III: Phương hướng" & vbCr & "a. Tổ chức 26 buổi biểu diễn." & vbCr & "c/ Mở thêm 2 lớp năng khiếu." & vbCr & "Nơi nhận:" & vbCr & "- Như trên;" & vbCr & "- Lưu: vt." & vbCr & "KT.GIÁM ĐỐC" & vbCr & "PHÓ GIÁM ĐỐC" & vbCr & "Trần Văn Mẫu"
+    For Each p In tam.Paragraphs
+        i = i + 1
+        If i > 4 Then p.Range.Font.Size = 11 + i Mod 5: p.Alignment = i Mod 3
+        If i = 10 Then p.Range.HighlightColorIndex = wdYellow: p.Alignment = wdAlignParagraphCenter
+        If i = 5 Or i = 11 Or ChuTrong(p.Range.Text) = "Nơi nhận:" Then p.Range.Font.Underline = wdUnderlineSingle
+    Next
+    tam.Content.InsertParagraphAfter
+    Set r = tam.Range(tam.Content.End - 1, tam.Content.End - 1)
+    Set t = tam.Tables.Add(r, 3, 3)
+    t.Borders.Enable = True
+    For i = 1 To 9
+        t.Cell((i - 1) \ 3 + 1, (i - 1) Mod 3 + 1).Range.Text = Split("STT|Nội dung|Số lượng|1|Giải đấu|6|2|Lớp học|5", "|")(i - 1)
+        t.Cell((i - 1) \ 3 + 1, (i - 1) Mod 3 + 1).Range.Font.Bold = (i = 2 Or i = 6 Or i = 7)
+        t.Cell((i - 1) \ 3 + 1, (i - 1) Mod 3 + 1).Range.Font.Italic = (i = 1 Or i = 5)
+    Next
+    Set ghi = New Collection
+    XuLyHet tam, "", ghi, lan
+    For Each x In ghi
+        Can Left$(x, 1) <> "!", x
+    Next
+    s = tam.Content.Text
+    For Each x In Array("I. KẾT QUẢ ĐẠT ĐƯỢC" & vbCr, "1. Hoạt động văn hóa" & vbCr & "Thư viện xã phục vụ 3.200 lượt bạn đọc, bổ sung 450", "2. Hoạt động thể thao" & vbCr, "cấp xã." & vbCr & "Có 740 vận động viên (tăng 12% so với năm trước).", ". PHƯƠNG HƯỚNG" & vbCr, "a) Tổ chức 26", ") Mở thêm", "- Lưu: VT.", "KT. GIÁM ĐỐC", vbCr & "Kính gửi: Ủy ban")
+        Can InStr(1, s, x, vbBinaryCompare) > 0, "thiếu “" & x & "” trong: " & Mid$(s, 150)
+    Next
+    Can InStr(1, s, "  ", vbBinaryCompare) = 0, "còn dấu cách đôi"
+    For Each p In tam.Paragraphs
+        Can p.Range.HighlightColorIndex = 0, "còn tô sáng: " & p.Range.Text
+        If CStr(p.Style) Like "ND30 *" And p.Range.Font.Underline <> 0 And Len(p.Range.Text) > 2 Then Can False, "còn gạch chân: " & p.Range.Text
+    Next
+    For Each l In KiemTraVanBan(tam)
+        Can l.Loai <> "sai" And l.Ma <> "chua_gan" And l.Ma <> "thieu" Or l.Dung Like "*người ký*" Or l.Ten Like "*người ký*" Or l.Ten Like "*nơi nhận*", "còn: " & l.Ten & " " & l.Dang
+    Next
+    Set t = tam.Tables(tam.Tables.Count)
+    Can t.Rows(1).Range.Font.Bold = True And t.Range.Font.Italic = False And t.Rows(2).Range.Font.Bold = False And t.Rows(3).Range.Font.Bold = False, "bảng còn đậm nghiêng lẫn lộn"
+    Set ghi = New Collection
+    i = 0
+    XuLyHet tam, "", ghi, i
+    Can i = 0, "bấm lần hai vẫn đổi " & i & " bước"
+    DongTam
+    ' Bảng số liệu nằm sát ngay trên khối ký cũng không được dính vào nhau
+    MoTam "STT" & vbTab & "Nội dung" & vbCr & "1" & vbTab & "Giải đấu" & vbCr & "Nơi nhận:" & vbTab & vbTab & "GIÁM ĐỐC" & vbCr & "- Lưu: VT." & vbCr & vbCr & vbTab & vbTab & "Nguyễn Văn A"
+    Set t = tam.Range(0, tam.Paragraphs(2).Range.End).ConvertToTable(Separator:=wdSeparateByTabs, NumColumns:=2)
+    t.Borders.Enable = True
+    s = NhanDienVanBan(tam, i)
+    Can s = "" And tam.Tables.Count = 2, "khối ký sát dưới bảng: " & tam.Tables.Count & " bảng. " & s
+    DongTam
+    ' Văn bản đọc từ ảnh: chữ tô vàng là chỗ phải dò lại, không được bỏ
+    MoTam "Trung tâm đã tổ chức 06 giải đấu cấp xã."
+    tam.Variables.Add "ND30DocAnh", "1"
+    tam.Paragraphs(1).Range.HighlightColorIndex = wdYellow
+    XuLyHet tam, "", New Collection, i
+    Can tam.Content.HighlightColorIndex <> 0, "bỏ mất chỗ tô vàng của văn bản đọc từ ảnh"
+    DongTam
 End Sub
 
 Private Sub ThuLienKet()

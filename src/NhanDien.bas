@@ -82,11 +82,20 @@ Public Function ChiGom(ByVal s As String, ByVal cho As String) As Boolean
     ChiGom = (s <> "")
 End Function
 
-' Phần đứng trước dấu chấm đầu tiên: "1. Mục đích" -> "1"
-Private Function DauMuc(ByVal t As String) As String
-    Dim i As Long
-    i = InStr(t, ".")
-    If i > 1 And i < 7 Then DauMuc = Left$(t, i - 1)
+' Số đứng đầu đề mục: "1. Mục đích" -> "1", "III: Phương hướng" -> "III". Người gõ hay dùng 1- 2) I/ thay cho dấu chấm.
+Public Function DauMuc(ByVal t As String) As String
+    Dim i As Long, c As String
+    i = 1
+    Do While InStr(1, "0123456789IVXL", Mid$(t & "*", i, 1), vbBinaryCompare) > 0
+        i = i + 1
+    Loop
+    If i < 2 Or i > 6 Then Exit Function
+    c = Mid$(t & "  ", i, 1)
+    If c = "." Then
+        DauMuc = Left$(t, i - 1)
+    ElseIf InStr(1, ")/:-" & ChrW(8211), c, vbBinaryCompare) > 0 And Mid$(t & "  ", i + 1, 1) = " " And Not (t Like "###*") Then
+        DauMuc = Left$(t, i - 1)
+    End If
 End Function
 
 Public Sub BatDauDoan(ByVal lenh As Boolean)
@@ -185,6 +194,8 @@ Private Function PhanDau(ByVal t As String, ByVal k As String, ByVal he As Strin
         kq = "ThamQuyen"       ' dòng cuối của trích yếu cũng có thể mở đầu bằng tên cơ quan: TimTieuDe xét lại theo dòng sau
     ElseIf truoc = "TenLoai" And Not LaHoa(t) And Len(k) < 300 And MoDauLa(k, "ve|ve viec|ban hanh|phe duyet|quy dinh|bo nhiem|thanh lap|sua doi|bai bo|cong nhan|ket qua|tong ket|so ket|cong tac|to chuc|trien khai|kiem tra|tinh hinh|thuc hien") Then
         kq = "TrichYeu"
+    ElseIf truoc = "TenLoai" And LaHoa(t) And Len(k) > 15 And Len(k) < 300 And DauMuc(t) = "" And Not (k Like "*[:;]") And Not (k Like "phan *") And Not (k Like "muc *") Then
+        kq = "TrichYeu"       ' trích yếu viết hoa hết, căn lề nào cũng vậy
     ElseIf giua And Not LaHoa(t) And (truoc = "TenLoai" Or truoc = "TrichYeu") Then
         kq = "TrichYeu"
     Else
@@ -222,12 +233,12 @@ Private Function PhanThan(ByVal t As String, ByVal k As String, ByVal he As Stri
         kq = IIf(LaHoa(t), "TenChuong", "")
     ElseIf k Like "dieu #*" And Not (k Like "*[.;:]") And Len(k) < 200 Then
         kq = IIf(dam, "Dieu", "NoiDung")   ' chưa đậm thì TimTieuDe xét tiếp theo dòng bên dưới
-    ElseIf giua Then
-        kq = ""
     ElseIf ChiGom(m, "IVXL") And m <> "" Then
-        kq = IIf(LaHoa(t), "MucLaMa", "")
-    ElseIf ChiGom(m, "0123456789") And dam And Len(k) < 200 Then
-        kq = "KhoanTieuDe"
+        kq = IIf(LaHoa(t) Or (Len(k) < 150 And Not (k Like "*[.;:]")), "MucLaMa", "")       ' gõ chữ thường thì Kiểm tra viết hoa
+    ElseIf ChiGom(m, "0123456789") And (dam Or giua) And Len(k) < 200 And (Mid$(t, Len(m) + 1, 1) = "." Or Not (k Like "*[.;:]")) Then
+        kq = IIf(giua And k Like "*[.;:]", "NoiDung", "KhoanTieuDe")
+    ElseIf giua Then
+        kq = IIf(Not LaHoa(t) And ((Len(k) > 60 And k Like "*[.;:]") Or k Like "?* nhu sau:"), "NoiDung", "")       ' câu dài có dấu cuối câu là lời văn bị căn giữa
     Else
         kq = "NoiDung"
     End If
@@ -285,7 +296,7 @@ End Function
 
 ' Trả về lý do nếu không làm được. n là số đoạn đã gắn.
 Public Function NhanDienVanBan(doc As Document, n As Long) As String
-    Dim p As Paragraph, he As String, loai As String, cot As Long, s As String, loi As String, dai As Long, ma As Double, theo As Boolean
+    Dim p As Paragraph, he As String, loai As String, cot As Long, s As String, loi As String, dai As Long, ma As Double, theo As Boolean, hetKy As Long, soLieu As Boolean
     Dim dsDoan As New Collection, dsLoai As New Collection, coQuan As New Collection
     If LaBia(doc) Then
         NhanDienVanBan = NhanDienBia(doc, n)
@@ -315,13 +326,17 @@ Public Function NhanDienVanBan(doc As Document, n As Long) As String
         cot = 0
         If p.Range.Information(wdWithInTable) Then cot = p.Range.Information(wdStartOfRangeColumnNumber)
         s = CStr(p.Style)
+        soLieu = False                 ' bảng kẻ khung nằm sau bảng chữ ký là bảng kèm theo, không phải nơi nhận hay người ký
+        If hetKy > 0 And cot > 0 Then
+            If p.Range.Start >= hetKy Then soLieu = (p.Range.Tables(1).Borders.Enable <> 0)
+        End If
         If Left$(s, 5) = he & " " Then
             GhiNhan Mid$(s, 6), cot
             If cot = 0 And Mid$(s, 6) = "NoiDung" Then      ' lần trước chưa nhận ra tiêu đề khoản thì lần này xét lại
                 dsDoan.Add p
                 dsLoai.Add "NoiDung"
             End If
-        ElseIf p.Range.ListFormat.ListType = 0 And Not (UCase$(s) Like "TOC*") Then
+        ElseIf p.Range.ListFormat.ListType = 0 And Not (UCase$(s) Like "TOC*") And Not soLieu Then
             ' Đoạn đánh số tự động: đổi style làm mất số, nên để người dùng tự gắn
             loai = DoanLoai(p.Range.Text, he, cot, p.Alignment = wdAlignParagraphCenter, p.Range.Font.Bold = True)
             GhiNhan loai, cot
@@ -332,6 +347,7 @@ Public Function NhanDienVanBan(doc As Document, n As Long) As String
                 dsLoai.Add loai
             End If
         End If
+        If hetKy = 0 And cot > 0 And pha = 2 Then hetKy = p.Range.Tables(1).Range.End
     Next
     XepCoQuan coQuan, dsDoan, dsLoai
     TimTieuDe he, dsDoan, dsLoai
@@ -369,7 +385,7 @@ Private Sub TimTieuDe(ByVal he As String, dsDoan As Collection, dsLoai As Collec
         End If
         dieu = loai(i) = "NoiDung" And (coChuong Or Not coLenh) And KhongDau(Left$(s, 9)) Like "dieu #*" And Len(s) < 200 And Not s Like "*[.;:,/!?]"
         If cho And loai(i) = "NoiDung" And Not s Like "#*" Then loai(i - 1) = "KhoanTieuDe"
-        cho = he = "ND30" And loai(i) = "NoiDung" And (s Like "#.[!0-9]*" Or s Like "##.[!0-9]*") And Len(s) < 120 And Not s Like "*[.;:,/!?]"
+        cho = he = "ND30" And loai(i) = "NoiDung" And (s Like "#.[!0-9]*" Or s Like "##.[!0-9]*" Or s Like "#[-)/:] *" Or s Like "##[-)/:] *") And Len(s) < 120 And Not s Like "*[.;:,/!?]"
     Next
     i = 0
     For Each p In dsDoan
@@ -494,7 +510,8 @@ Private Function XetBangKy(doc As Document, p As Paragraph) As Boolean
             If n = 1 Then
                 phai = Gon(Mid$(s, b))
             ElseIf Not (k Like "noi nhan*" Or k Like "[-+] *" Or k Like "-[a-z]*") Then
-                If Len(k) > 60 Or Not LechPhai(q, s) Then Exit For
+                ' chức vụ viết hoa gõ sát lề trái ngay dưới Nơi nhận vẫn là khối ký
+                If Len(k) > 60 Or Not (LechPhai(q, s) Or soPhai > 0 Or (LaHoa(Gon(s)) And LaChucVu(Gon(s)))) Then Exit For
                 phai = Gon(s)
             End If
             If phai <> "" Then
@@ -568,6 +585,17 @@ Private Sub VaoBang(doc As Document, dau As Paragraph, cuoi As Paragraph, ByVal 
     Set r = doc.Range(dau.Range.Start, cuoi.Range.End)
     If r.Revisions.Count > 0 Then Exit Sub
     daDoi = True
+    a = r.Start: b = r.End               ' sát một bảng khác thì Word gộp hai bảng làm một, phải chen dòng trống
+    If TrongBang(cuoi.Next) Then
+        doc.Range(b - 1, b - 1).InsertBefore vbCr
+        Set cuoi = doc.Range(b - 1, b - 1).Paragraphs(1)
+    End If
+    If TrongBang(dau.Previous) Then
+        doc.Range(a, a).InsertBefore vbCr
+        Set dau = doc.Range(a + 1, a + 1).Paragraphs(1)
+        Set cuoi = doc.Range(b, b).Paragraphs(1)
+    End If
+    Set r = doc.Range(dau.Range.Start, cuoi.Range.End)
     For i = r.Paragraphs.Count To 1 Step -1
         Set p = r.Paragraphs(i)
         s = Loi1(p.Range)
@@ -612,6 +640,10 @@ Private Sub VaoBang(doc As Document, dau As Paragraph, cuoi As Paragraph, ByVal 
     End If
     If ky And KhongDau(Gon(t.Cell(1, 1).Range.Text)) Like "noi nhan*" Then t.Cell(1, 1).Range.ParagraphFormat.Alignment = wdAlignParagraphLeft
 End Sub
+
+Private Function TrongBang(p As Paragraph) As Boolean
+    If Not p Is Nothing Then TrongBang = p.Range.Information(wdWithInTable)
+End Function
 
 ' Bỏ khoảng trắng ở đầu
 Private Function BoDau(ByVal s As String) As String

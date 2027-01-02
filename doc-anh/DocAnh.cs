@@ -273,7 +273,7 @@ static class DocAnh
             { "_rels/.rels", "<Relationships xmlns=\"" + PK + "relationships\"><Relationship Id=\"r1\" Type=\"" + OD + "officeDocument\" Target=\"word/document.xml\"/></Relationships>" },
             { "word/_rels/document.xml.rels", "<Relationships xmlns=\"" + PK + "relationships\"><Relationship Id=\"r1\" Type=\"" + OD + "styles\" Target=\"styles.xml\"/><Relationship Id=\"r2\" Type=\"" + OD + "settings\" Target=\"settings.xml\"/></Relationships>" },
             // Không có dòng này thì Word mở ở chế độ tương thích
-            { "word/settings.xml", "<w:settings xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:compat><w:compatSetting w:name=\"compatibilityMode\" w:uri=\"http://schemas.microsoft.com/office/word\" w:val=\"15\"/></w:compat></w:settings>" },
+            { "word/settings.xml", "<w:settings xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:compat><w:compatSetting w:name=\"compatibilityMode\" w:uri=\"http://schemas.microsoft.com/office/word\" w:val=\"15\"/></w:compat><w:docVars><w:docVar w:name=\"ND30DocAnh\" w:val=\"1\"/></w:docVars></w:settings>" },
             { "word/styles.xml", "<w:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii=\"Times New Roman\" w:hAnsi=\"Times New Roman\" w:eastAsia=\"Times New Roman\" w:cs=\"Times New Roman\"/><w:sz w:val=\"28\"/><w:szCs w:val=\"28\"/><w:lang w:val=\"vi-VN\"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/></w:style></w:styles>" },
             { "word/document.xml", b.ToString() } };
         using (var f = new FileStream(ra, FileMode.Create))

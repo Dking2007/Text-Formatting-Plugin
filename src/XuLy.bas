@@ -4,8 +4,14 @@ Option Explicit
 ' Mỗi bước vẫn tự so chữ và tự hoàn tác nếu lệch, bước hỏng thì ghi lại rồi đi tiếp.
 
 ' Những mục có cách sửa nhưng phải người dùng quyết, nút Xử lý không tự làm: số Điều có thể là trích một phần văn bản khác
-Public Function CanHoi(ByVal ma As String) As Boolean
-    CanHoi = (ma = "to_sang" Or ma = "so_dieu")
+' Chữ tô vàng của văn bản đọc từ ảnh là chỗ máy đọc chưa chắc, phải để lại cho người dùng dò.
+Public Function CanHoi(doc As Document, ByVal ma As String) As Boolean
+    Dim bien As Variable
+    CanHoi = (ma = "so_dieu")
+    If ma <> "to_sang" Then Exit Function
+    For Each bien In doc.Variables
+        If bien.Name = "ND30DocAnh" Then CanHoi = True
+    Next
 End Function
 
 ' ghi: các việc đã làm, dòng bắt đầu bằng "!" là việc chưa làm được. lan: số bước Ctrl+Z để về như cũ.
@@ -59,14 +65,18 @@ Public Function XuLyHet(doc As Document, ByVal tuDien As String, ghi As Collecti
         sua = lan
         Set ds = New Collection
         For Each l In kq
-            If l.Loai = "xem" And l.Ma <> "phong_cu" And l.Ma <> "tu_dong" And Not CanHoi(l.Ma) Then
+            If l.Loai = "xem" And l.Ma <> "phong_cu" And l.Ma <> "tu_dong" And Not CanHoi(doc, l.Ma) Then
                 If CoTheSua(he, l) Then ds.Add l
             End If
         Next
         If ds.Count > 0 And he <> "" Then
+            s = ChuSang(ds)
             daDoi = False
             Xong SuaViec(doc, he, ds), "", ghi, lan
-            If lan > sua Then GhiThay thay, ds
+            If lan > sua Then
+                GhiThay thay, ds
+                If s <> "" Then ghi.Add s
+            End If
             Set kq = KiemTraVanBan(doc)       ' đoạn vừa sửa chữ thì vị trí các lỗi định dạng đã lệch
         End If
         Set ds = New Collection
@@ -146,10 +156,27 @@ Private Sub Xong(ByVal lyDo As String, ByVal chu As String, ghi As Collection, l
     End If
 End Sub
 
+' Chỗ tô sáng có khi là dấu nhắc của người soạn, nên bỏ rồi vẫn kể lại là chỗ nào
+Private Function ChuSang(ds As Collection) As String
+    Dim l As clsLoi, r As Range, n As Long
+    For Each l In ds
+        If l.Ma = "to_sang" Then
+            For Each r In l.Vung
+                n = n + 1
+                If n < 6 Then ChuSang = ChuSang & IIf(n > 1, "; ", "") & Left$(ChuTrong(r.Text), 40)
+            Next
+        End If
+    Next
+    If n > 0 Then ChuSang = "Bỏ tô sáng " & n & " chỗ: " & ChuSang & IIf(n > 5, "...", "")
+End Function
+
 Private Sub GhiThay(thay As Collection, ds As Collection)
     Dim l As clsLoi
     For Each l In ds
-        If Not DaGhi(thay, l.Ma & "|" & l.Ten) Then thay.Add Array(l.Ma & "|" & l.Ten, l.Ten, l.Vung.Count), l.Ma & "|" & l.Ten
+        If l.Ma = "to_sang" Then
+            ' đã ghi riêng kèm chữ từng chỗ
+        ElseIf Not DaGhi(thay, l.Ma & "|" & l.Ten) Then thay.Add Array(l.Ma & "|" & l.Ten, l.Ten, l.Vung.Count), l.Ma & "|" & l.Ten
+        End If
     Next
 End Sub
 

@@ -1,5 +1,15 @@
 # Lịch sử thay đổi
 
+## 0.15.2, thử nghiệm, 02/01/2027
+
+- **Đoạn bị căn giữa không còn bị bỏ qua.** Trước đây lời văn căn giữa thì nút Xử lý văn bản không nhận ra, nên dấu cách thừa và cỡ chữ to nhỏ ở đó còn nguyên.
+- **Đề mục gõ kiểu nào cũng nhận:** “I/”, “III:”, “1-”, “2)” được đưa về “I.”, “1.”; “a.”, “c/” được đưa về “a)”, “c)”.
+- **Trích yếu viết hoa hết được nhận ra** dù không căn giữa. Công cụ nhắc chứ không tự đổi sang chữ thường, vì không biết chữ nào là tên riêng.
+- **Tự bỏ tô sáng** khi bấm Xử lý văn bản, và kể lại đã bỏ ở chỗ nào. Văn bản đọc từ ảnh thì giữ chữ tô vàng, vì đó là chỗ cần dò lại.
+- **Khối ký gõ sát lề trái** dưới “Nơi nhận” cũng được đưa về hai cột. Khối ký nằm sát một bảng khác không còn làm lệnh bị trả lại.
+- **Bảng số liệu nằm sau chữ ký** không còn bị nhận nhầm là nơi nhận và người ký.
+- **Dọn thêm:** dấu cách trong ngoặc “( tăng 12% )”, gạch chân cả đoạn, in đậm cả câu dài, xuống dòng giữa đoạn làm chữ bị kéo giãn, dấu cách thừa trước “Kính gửi”, “KT.GIÁM ĐỐC” thiếu dấu cách, “Lưu: vt” viết thường, đậm nghiêng lẫn lộn trong bảng.
+
 ## 0.15.1, thử nghiệm, 01/01/2027
 
 - **Bản in nhạt, bản scan xám đọc đúng hơn hẳn.** Mực nhạt được làm đậm lại trước khi đọc. Trang mực đậm bình thường giữ nguyên như trước.

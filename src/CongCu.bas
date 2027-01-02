@@ -251,7 +251,11 @@ Public Function XetBang(t As Table, ByVal sua As Boolean, Optional ByVal hetMuc 
     Dim hang() As Long, cot() As Long, loai() As Long, canLe() As Long, thut() As Boolean
     Dim soO(63) As Long, soSo(63) As Long, stt(63) As Boolean, le(63) As Long, dem(400) As Long
     Dim lechPhong As Boolean, phongCu As Boolean, lechCo As Boolean, lechCot As Long, coThut As Boolean, co1 As Double, coDung As Double, dauLech As Boolean, soCot As Long
+    Dim kieu() As Long, lac() As Boolean, hangDam() As Long, hangNg() As Long, hangO() As Long, cotDam(63) As Long, cotNg(63) As Long, soLac As Long, dauDam As Long, dauNg As Long, dauO As Long, tong() As Boolean
     n = t.Range.Cells.Count
+    ReDim kieu(1 To n): ReDim lac(1 To n): 
+    k = n + t.Rows.Count                       ' ô gộp dọc thì số hàng có thể nhiều hơn số ô
+    ReDim hangDam(1 To k): ReDim hangNg(1 To k): ReDim hangO(1 To k): ReDim tong(1 To k)
     ReDim hang(1 To n): ReDim cot(1 To n): ReDim loai(1 To n): ReDim canLe(1 To n): ReDim thut(1 To n)
     For j = 0 To 63
         stt(j) = True
@@ -285,7 +289,18 @@ Public Function XetBang(t As Table, ByVal sua As Boolean, Optional ByVal hetMuc 
             If co1 = 0 Then co1 = x
             If x <> co1 Or x > 1000 Then lechCo = True
             If x < 200 Then dem(CLng(x * 2)) = dem(CLng(x * 2)) + 1
+            If f.Bold = True Then kieu(i) = 1
+            If f.Italic = True Then kieu(i) = kieu(i) + 2
             j = cot(i)
+            k = hang(i)
+            hangO(k) = hangO(k) + 1
+            hangDam(k) = hangDam(k) + (kieu(i) And 1)
+            hangNg(k) = hangNg(k) + (kieu(i) \ 2)
+            If KhongDau(s) Like "tong*" Or KhongDau(s) Like "cong*" Then tong(k) = True
+            If k > 1 Then
+                cotDam(j) = cotDam(j) + (kieu(i) And 1)
+                cotNg(j) = cotNg(j) + (kieu(i) \ 2)
+            End If
             If hang(i) = 1 Then
                 If le(0) = -1 Then le(0) = canLe(i)
                 If canLe(i) <> le(0) Then dauLech = True
@@ -301,10 +316,23 @@ Public Function XetBang(t As Table, ByVal sua As Boolean, Optional ByVal hetMuc 
     For j = 1 To 63
         If le(j) = -2 Then lechCot = lechCot + 1
     Next
+    ' Đậm, nghiêng cả hàng, cả cột hay ở hàng tổng là có chủ ý. Từ hai ô lẻ trở lên thì là gõ lẫn lộn.
+    dauO = hangO(1): dauDam = hangDam(1): dauNg = hangNg(1)
+    For i = 1 To n
+        If loai(i) > 0 Then
+            k = hang(i): j = cot(i)
+            If k > 1 And Not tong(k) Then
+                If (kieu(i) And 1) = 1 And hangDam(k) < hangO(k) And cotDam(j) < soO(j) Then lac(i) = True
+                If kieu(i) > 1 And hangNg(k) < hangO(k) And cotNg(j) < soO(j) Then lac(i) = True
+                If lac(i) Then soLac = soLac + 1
+            End If
+        End If
+    Next
     If lechPhong Then XetBang = "Lẫn phông chữ. "
     If lechCo Then XetBang = XetBang & "Nhiều cỡ chữ. "
     If lechCot > 0 Or dauLech Then XetBang = XetBang & "Căn lề lệch nhau trong cột. "
     If coThut Then XetBang = XetBang & "Chữ trong ô bị thụt đầu dòng. "
+    If soLac > 1 Or (dauDam > 0 And dauDam < dauO) Or (dauNg > 0 And dauNg < dauO) Then XetBang = XetBang & "Đậm, nghiêng lẫn lộn. "
     XetBang = Trim$(XetBang)
     If Not sua Or (XetBang = "" And Not hetMuc) Then Exit Function
 
@@ -333,7 +361,8 @@ Public Function XetBang(t As Table, ByVal sua As Boolean, Optional ByVal hetMuc 
             k = canLe(i)
             If hang(i) = 1 Then
                 If hetMuc Or dauLech Then k = wdAlignParagraphCenter
-                If hetMuc Then c.Range.Font.Bold = True
+                If hetMuc Or (dauDam > 0 And dauDam < dauO) Or (dauNg > 0 And dauNg < dauO) Then c.Range.Font.Bold = True
+                If dauNg > 0 And dauNg < dauO Then c.Range.Font.Italic = False
             ElseIf hetMuc Or le(j) = -2 Then
                 If stt(j) Then
                     k = wdAlignParagraphCenter
@@ -344,6 +373,10 @@ Public Function XetBang(t As Table, ByVal sua As Boolean, Optional ByVal hetMuc 
                 End If
             End If
             If k <> canLe(i) Then c.Range.ParagraphFormat.Alignment = k
+            If lac(i) And soLac > 1 Then
+                If hangDam(hang(i)) < hangO(hang(i)) And cotDam(j) < soO(j) Then c.Range.Font.Bold = False
+                If hangNg(hang(i)) < hangO(hang(i)) And cotNg(j) < soO(j) Then c.Range.Font.Italic = False
+            End If
         End If
     Next
 End Function

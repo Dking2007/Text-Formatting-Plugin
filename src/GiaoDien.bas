@@ -571,7 +571,7 @@ Private Function DemViec() As Long
     Dim l As clsLoi
     For Each l In loi
         If l.Loai = "xem" Then
-            If CoTheSua(HeCua(vb), l) And Not CanHoi(l.Ma) Then DemViec = DemViec + 1
+            If CoTheSua(HeCua(vb), l) And Not CanHoi(vb, l.Ma) Then DemViec = DemViec + 1
         End If
     Next
 End Function

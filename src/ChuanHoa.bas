@@ -89,10 +89,11 @@ Public Function TongMa(ByVal s As String) As Double
 End Function
 
 Private Function GopTrang1(ByVal s As String) As String
-    s = Replace(Replace(Replace(s, vbCr, " "), vbTab, " "), ChrW(160), " ")
+    s = Replace(Replace(Replace(Replace(s, vbCr, " "), vbTab, " "), ChrW(160), " "), Chr$(11), " ")
     Do While InStr(s, "  ") > 0
         s = Replace(s, "  ", " ")
     Loop
+    s = Replace(Replace(s, "( ", "("), " )", ")")
     GopTrang1 = Trim$(Replace(Replace(s, " " & vbFormFeed, vbFormFeed), vbFormFeed & " ", vbFormFeed))
 End Function
 

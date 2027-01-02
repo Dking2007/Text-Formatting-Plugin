@@ -1,9 +1,9 @@
 Option Explicit
-' Dọn khoảng trắng. Chỉ đụng phần đã gắn loại, vì khoảng trắng ở chỗ khác có thể đang giữ bố cục.
-Public Const LOI_VAN As String = ",NoiDung,CanCu,Dieu,KhoanTieuDe,MucLaMa,KinhGuiMuc,NoiNhanMuc,"
+' Dọn khoảng trắng. Dòng chưa gắn loại mà có tab hay ba dấu cách liền thì để nguyên, vì khoảng trắng có thể đang giữ bố cục.
+Public Const LOI_VAN As String = ",NoiDung,CanCu,Dieu,KhoanTieuDe,MucLaMa,KinhGui,KinhGuiMuc,TenLoai,TrichYeu,NoiNhan,NoiNhanMuc,ChucVu,HoTen,"
 
 Public Function DonVanBan(doc As Document, n As Long) As String
-    Dim p As Paragraph, he As String, s As String, trong As Collection, xoa As New Collection, van As New Collection, ten As New Collection, t As String, i As Long, k As Long
+    Dim p As Paragraph, he As String, s As String, trong As Collection, xoa As New Collection, van As New Collection, ngat As New Collection, ten As New Collection, t As String, i As Long, k As Long
     Dim truocOk As Boolean, ok As Boolean, q As Paragraph, loi As String, thongMinh As Boolean
     he = HeCua(doc)
     If he = "KHAC" Then Exit Function          ' dòng trống trên bìa là cách trình bày
@@ -25,7 +25,12 @@ Public Function DonVanBan(doc As Document, n As Long) As String
             Set trong = New Collection
             truocOk = ok
             If s Like he & " CoQuan*" And InStr(1, p.Range.Text, "[", vbBinaryCompare) = 0 Then ten.Add p       ' ô chờ điền thì Word không cho sửa
-            If Left$(s, 5) = he & " " And InStr(1, LOI_VAN, "," & Mid$(s, 6) & ",", vbBinaryCompare) > 0 Then van.Add p
+            If Left$(s, 5) = he & " " And InStr(1, LOI_VAN, "," & Mid$(s, 6) & ",", vbBinaryCompare) > 0 Then
+                van.Add p
+                If Mid$(s, 6) = "NoiDung" And InStr(1, p.Range.Text, Chr$(11), vbBinaryCompare) > 0 And Not p.Range.Information(wdWithInTable) Then ngat.Add p
+            ElseIf Left$(s, 5) <> he & " " Then
+                If CachThua(p.Range.Text) Then van.Add p
+            End If
         End If
     Next
     MoDau doc, "Dọn khoảng trắng"
@@ -35,6 +40,9 @@ Public Function DonVanBan(doc As Document, n As Long) As String
     On Error GoTo Hong
     For Each p In van
         If DonDoan(doc, p) > 0 Then n = n + 1: daDoi = True
+    Next
+    For k = ngat.Count To 1 Step -1
+        n = n + NgatThanhDoan(doc, ngat(k))
     Next
     For Each p In ten
         s = p.Range.Text
@@ -81,8 +89,28 @@ Public Function GiuTen(ByVal s As String) As String
     GiuTen = kq
 End Function
 
+Private Function CachThua(ByVal s As String) As Boolean
+    s = Replace(s, ChrW(160), " ")
+    CachThua = InStr(1, s, vbTab, vbBinaryCompare) + InStr(1, s, "   ", vbBinaryCompare) = 0 And (InStr(1, s, "  ", vbBinaryCompare) + InStr(1, s, "( ", vbBinaryCompare) + InStr(1, s, " )", vbBinaryCompare) > 0)
+End Function
+
+' Hết câu rồi bấm Shift+Enter: dòng trên bị kéo giãn ra hai lề, nên tách thành đoạn riêng
+Private Function NgatThanhDoan(doc As Document, p As Paragraph) As Long
+    Dim r As Range, i As Long, s As String
+    s = p.Range.Text
+    If Len(s) <> p.Range.End - p.Range.Start Then Exit Function       ' có trường ẩn thì vị trí chữ không khớp
+    For i = Len(s) - 2 To 2 Step -1
+        If Mid$(s, i, 1) = Chr$(11) And RTrim$(Left$(s, i - 1)) Like "*[.;:!?]" Then
+            Set r = doc.Range(p.Range.Start + i - 1, p.Range.Start + i)
+            r.Text = vbCr
+            daDoi = True
+            NgatThanhDoan = 1
+        End If
+    Next
+End Function
+
 Private Function DonDoan(doc As Document, p As Paragraph) As Long
-    Dim r As Range, i As Long, c As String, n As Long
+    Dim r As Range, i As Long, c As String, n As Long, s As String
     For i = 1 To 200
         c = Left$(p.Range.Text, 1)
         If c <> " " And c <> vbTab And c <> ChrW(160) Then Exit For
@@ -97,6 +125,15 @@ Private Function DonDoan(doc As Document, p As Paragraph) As Long
         doc.Range(r.Start, r.Start + 1).Delete
         n = 1
     Next
+    s = p.Range.Text
+    If Len(s) = p.Range.End - p.Range.Start And Not s Like "*[[]*" Then       ' "( tăng 12% )" thành "(tăng 12%)"
+        For i = Len(s) - 1 To 2 Step -1
+            If Mid$(s, i, 1) = " " And (Mid$(s, i - 1, 1) = "(" Or Mid$(s, i + 1, 1) = ")") Then
+                doc.Range(p.Range.Start + i - 1, p.Range.Start + i).Delete
+                n = 1
+            End If
+        Next
+    End If
     DonDoan = n
 End Function
 

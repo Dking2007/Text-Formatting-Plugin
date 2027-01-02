@@ -17,6 +17,11 @@ Public Function Loi1(r As Range) As String
     Loi1 = Replace(Replace(r.Text, vbCr, ""), Chr$(7), "")
 End Function
 
+' "KT.GIÁM ĐỐC": dấu chấm dính liền chức vụ
+Public Function KyDinh(ByVal s As String) As Boolean
+    KyDinh = UCase$(s) Like "T[LM].[! ]*" Or UCase$(s) Like "KT.[! ]*" Or UCase$(s) Like "TUQ.[! ]*"
+End Function
+
 ' Câu đúng thay cho s, hoặc "" nếu không chắc phải sửa thế nào
 Public Function ChuDung(ByVal he As String, ByVal ma As String, ByVal s As String) As String
     Dim k As String, i As Long, kq As String, m() As String
@@ -49,7 +54,11 @@ Public Function ChuDung(ByVal he As String, ByVal ma As String, ByVal s As Strin
         Case "kinh_gui": kq = KinhGuiDung(s)
         Case "ky_cham"
             i = InStr(Len(s) - Len(LTrim$(s)) + 1, s, " ")
-            If i > 1 Then kq = Left$(s, i - 1) & "." & Mid$(s, i)
+            If KyDinh(s) Then
+                kq = Replace(s, ".", ". ", 1, 1, vbBinaryCompare)
+            ElseIf i > 1 Then
+                kq = Left$(s, i - 1) & "." & Mid$(s, i)
+            End If
         Case "nhan_phay": kq = BoDuoi(s, " ,.") & ";"
         Case "diem_a": kq = Replace(s, "A.", "a)", 1, 1, vbBinaryCompare)
         Case "cach_muc"
@@ -72,6 +81,11 @@ Public Function ChuDung(ByVal he As String, ByVal ma As String, ByVal s As Strin
         Case "luu"
             i = InStr(1, k, "luu", vbBinaryCompare)
             If i > 0 And Len(k) = Len(Trim$(s)) Then kq = "- Lưu: " & LTrim$(Mid$(Trim$(s), i + 3))
+        Case "luu_vt"
+            If LCase$(s) Like "*lưu: vt[,.; ]*" Or LCase$(s) Like "*lưu: vt" Then
+                i = InStr(1, LCase$(s), ": vt", vbBinaryCompare)
+                kq = Left$(s, i + 1) & "VT" & Mid$(s, i + 4)
+            End If
         Case "hoc_vi": kq = BoHocVi(s)
         Case "luu_cham": kq = BoDuoi(s, " ;,") & "."
         Case "ket"
@@ -104,6 +118,13 @@ Public Function ChuDung(ByVal he As String, ByVal ma As String, ByVal s As Strin
                 k = LTrim$(Mid$(s, i))
                 If Left$(k, 1) = ":" Or (Left$(k, 1) = "." And Mid$(s, i, 1) = " ") Then kq = Left$(s, i - 1) & ". " & LTrim$(Mid$(k, 2))
             End If
+        Case "dau_muc"
+            k = DauMuc(s)
+            If k <> "" Then
+                If Mid$(s, Len(k) + 1, 1) <> "." Then kq = k & ". " & LTrim$(Mid$(s, Len(k) + 2))
+            End If
+        Case "dau_diem"
+            If Len(s) > 6 And InStr(1, "abcdđeghik", Left$(s, 1), vbBinaryCompare) > 0 And Mid$(s, 2, 2) Like "[./:] " Then kq = Left$(s, 1) & ")" & Mid$(s, 3)
         Case "dau_khoan"
             If k Like "#) ?*" Then kq = Replace(s, ")", ".", 1, 1, vbBinaryCompare)
             If k Like "[a-z], ?*" Then kq = Replace(s, ",", ")", 1, 1, vbBinaryCompare)
