@@ -879,7 +879,7 @@ End Sub
 Private Sub ThuLoiCanBan()
     Dim ghi As Collection, lan As Long, s As String, x As Variant, p As Paragraph, t As Table, i As Long, l As clsLoi, r As Range
     MoTam "Ubnd xã an mẫu" & vbTab & vbTab & "Cộng hòa xã hội chủ nghĩa việt nam" & vbCr & "Trung tâm Văn hóa Mẫu         độc lập - tự do - hạnh phúc" & vbCr & "Số : 7/bc-ttvh" & vbTab & vbTab & "An mẫu, ngày 5 tháng 1 năm 2027" & vbCr & _
-        "Báo cáo" & vbCr & "KẾT QUẢ HOẠT ĐỘNG VĂN HÓA, THỂ THAO NĂM 2026." & vbCr & "     Kính gửi: Ủy ban nhân dân xã An Mẫu." & vbCr & "Trung tâm báo cáo kết quả như sau :" & vbCr & _
+        "Báo cáo" & vbCr & "KẾT QUẢ HOẠT ĐỘNG VĂN HÓA, THỂ THAO XÃ AN MẪU NĂM 2026." & vbCr & "     Kính gửi: Ủy ban nhân dân xã An Mẫu." & vbCr & "Trung tâm báo cáo kết quả như sau :" & vbCr & _
         "I/ kết quả đạt được" & vbCr & "1- Hoạt động văn hóa" & vbCr & "     Thư viện  xã phục vụ 3.200 lượt bạn đọc,  bổ sung 450 đầu sách mới trong năm." & vbCr & "2) Hoạt động thể thao" & vbCr & _
         "Trung tâm đã tổ chức 06 giải đấu cấp xã." & Chr$(11) & "Có 740 vận động viên ( tăng 12% so với năm trước )." & vbCr & "* Lớp năng khiếu: 5 lớp" & vbCr & "+ Câu lạc bộ: 9 câu lạc bộ" & vbCr & ChrW(8226) & " Sân bãi: 2 sân" & vbCr & "III: Phương hướng" & vbCr & "a. Tổ chức 26 buổi biểu diễn." & vbCr & "c/ Mở thêm 2 lớp năng khiếu." & vbCr & "Nơi nhận:" & vbCr & "- Như trên;" & vbCr & "- Lưu: vt." & vbCr & "KT.GIÁM ĐỐC" & vbCr & "PHÓ GIÁM ĐỐC" & vbCr & "Trần Văn Mẫu"
     For Each p In tam.Paragraphs
@@ -903,7 +903,7 @@ Private Sub ThuLoiCanBan()
         Can Left$(x, 1) <> "!", x
     Next
     s = tam.Content.Text
-    For Each x In Array("I. KẾT QUẢ ĐẠT ĐƯỢC" & vbCr, "1. Hoạt động văn hóa" & vbCr & "Thư viện xã phục vụ 3.200 lượt bạn đọc, bổ sung 450", "2. Hoạt động thể thao" & vbCr, "cấp xã." & vbCr & "Có 740 vận động viên (tăng 12% so với năm trước).", ". PHƯƠNG HƯỚNG" & vbCr, "a) Tổ chức 26", ") Mở thêm", "- Lưu: VT.", "KT. GIÁM ĐỐC", vbCr & "Kính gửi: Ủy ban", "Kết quả hoạt động văn hóa, thể thao năm 2026" & vbCr, "- Lớp năng khiếu", "- Câu lạc bộ", "- Sân bãi", "STT", "Nội dung", "3.000")
+    For Each x In Array("I. KẾT QUẢ ĐẠT ĐƯỢC" & vbCr, "1. Hoạt động văn hóa" & vbCr & "Thư viện xã phục vụ 3.200 lượt bạn đọc, bổ sung 450", "2. Hoạt động thể thao" & vbCr, "cấp xã." & vbCr & "Có 740 vận động viên (tăng 12% so với năm trước).", ". PHƯƠNG HƯỚNG" & vbCr, "a) Tổ chức 26", ") Mở thêm", "- Lưu: VT.", "KT. GIÁM ĐỐC", vbCr & "Kính gửi: Ủy ban", "Kết quả hoạt động văn hóa, thể thao xã An Mẫu năm 2026" & vbCr, "- Lớp năng khiếu", "- Câu lạc bộ", "- Sân bãi", "STT", "Nội dung", "3.000")
         Can InStr(1, s, x, vbBinaryCompare) > 0, "thiếu “" & x & "” trong: " & Mid$(s, 150)
     Next
     Can InStr(1, s, "  ", vbBinaryCompare) = 0, "còn dấu cách đôi"
@@ -927,6 +927,11 @@ Private Sub ThuLoiCanBan()
     t.Borders.Enable = True
     s = NhanDienVanBan(tam, i)
     Can s = "" And tam.Tables.Count = 2, "khối ký sát dưới bảng: " & tam.Tables.Count & " bảng. " & s
+    DongTam
+    MoTam "Căn cứ Luật Lưu trữ;" & vbCr & "Phòng báo cáo số liệu văn bản của quý vừa qua để lãnh đạo xem xét." & vbCr & "BẢNG 1: số liệu văn bản"
+    tam.Paragraphs(3).Alignment = wdAlignParagraphCenter
+    XuLyHet tam, "", New Collection, i
+    Can InStr(1, tam.Content.Text, "Bảng 1: Số liệu văn bản", vbBinaryCompare) > 0, "tên bảng căn giữa chưa sửa: " & tam.Content.Text
     DongTam
     ' Văn bản đọc từ ảnh: chữ tô vàng là chỗ phải dò lại, không được bỏ
     MoTam "Trung tâm đã tổ chức 06 giải đấu cấp xã."

@@ -1,5 +1,10 @@
 # Lịch sử thay đổi
 
+## 0.15.4, thử nghiệm, 03/01/2027
+
+- **Trích yếu:** sửa lỗi của 0.15.3 làm tên riêng thành chữ thường, như “xã an mẫu”, khi tên cơ quan ở đầu văn bản cũng gõ chữ thường.
+- **Tên bảng căn giữa** cũng được sửa: “BẢNG 1: số liệu” thành “Bảng 1: Số liệu”.
+
 ## 0.15.3, thử nghiệm, 03/01/2027
 
 - **Trích yếu viết hoa hết được đưa về chữ thường.** Tên riêng dò từ chính lời văn bên dưới, danh sách tên tỉnh, cơ quan nhà nước và chữ viết tắt. Còn tên nào không chắc thì công cụ không đoán mà nhắc bạn tự gõ.

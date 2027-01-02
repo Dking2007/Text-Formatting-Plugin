@@ -522,6 +522,8 @@ Private Sub KiemNoiDung(doc As Document, ByVal he As String, kq As Collection)
             If p.Range.ListFormat.ListType <> 0 Then
                 ThemLoi kq, "xem", "tu_dong", "Đánh số tự động, chưa kiểm", Left$(s, 40), _
                     "Đổi thành số gõ tay thì tool mới kiểm được. Mục lục trỏ tới số này phải cập nhật lại", 1, "than", p.Range
+            ElseIf LaTenBang(s) Then
+                Bao1 kq, "bang_ten", "Tên bảng viết chưa đúng", s, ChuDung(he, "bang_ten", s), "than", p.Range
             Else
                 BaoChuaGan kq, p.Range
             End If
@@ -600,7 +602,7 @@ Private Sub KiemChuViet(kq As Collection, ByVal he As String, ByVal loai As Stri
     If he = "ND30" And (loai = "MucLaMa" Or loai = "KhoanTieuDe") And ChuDung(he, "dau_muc", s) <> "" Then
         Bao1 kq, "dau_muc", "Sau số đề mục phải là dấu chấm", Left$(s, 30), Left$(ChuDung(he, "dau_muc", s), 30), "than", p.Range
     End If
-    If loai = "NoiDung" And s Like "BẢNG #*[:.] ?*" And Len(s) < 200 And UCase$(s) <> s Then Bao1 kq, "bang_ten", "Tên bảng viết chưa đúng", s, ChuDung(he, "bang_ten", s), "than", p.Range
+    If loai = "NoiDung" And LaTenBang(s) Then Bao1 kq, "bang_ten", "Tên bảng viết chưa đúng", s, ChuDung(he, "bang_ten", s), "than", p.Range
     If loai = "NoiDung" And ChuDung(he, "dau_diem", s) <> "" Then Bao1 kq, "dau_diem", "Sau chữ điểm phải là dấu )", Left$(s, 30), Left$(ChuDung(he, "dau_diem", s), 30), "than", p.Range
     Select Case loai
         Case "CoQuanBanHanh", "CoQuanChuQuan"
@@ -632,7 +634,7 @@ Private Sub KiemChuViet(kq As Collection, ByVal he As String, ByVal loai As Stri
         Case "TrichYeu"
             If he = "ND30" And ChuDung(he, "trich_yeu", s) <> "" Then Bao1 kq, "trich_yeu", "Trích yếu viết chưa đúng", s, "Ghi “Về việc”, không viết tắt V/v, không có dấu chấm cuối", "trich", p.Range
             If he = "ND30" And Len(s) > 15 And UCase$(s) = s And LCase$(s) <> s Then
-                thanBai = p.Range.Document.Content.Text
+                thanBai = p.Range.Document.Range(p.Range.End, p.Range.Document.Content.End).Text      ' khối đầu hay gõ "Ubnd xã an mẫu", không dùng để dò tên
                 t = ChuDung(he, "trich_hoa", s)
                 If t <> "" Then
                     Bao1 kq, "trich_hoa", "Trích yếu viết hoa toàn bộ, đổi sang chữ thường rồi xem lại tên riêng", s, t, "trich", p.Range
@@ -712,6 +714,11 @@ Private Sub KiemChuViet(kq As Collection, ByVal he As String, ByVal loai As Stri
             End If
     End Select
 End Sub
+
+' "BẢNG 1: kết quả": chữ BẢNG viết hoa mà phần tên thì không
+Private Function LaTenBang(ByVal s As String) As Boolean
+    LaTenBang = s Like "BẢNG #*[:.] ?*" And Len(s) < 200 And UCase$(s) <> s
+End Function
 
 ' Dấu đầu dòng của đoạn: "-", "+", "*" (mọi dấu lạ khác), "" là không có
 Public Function DauGach(ByVal s As String) As String
